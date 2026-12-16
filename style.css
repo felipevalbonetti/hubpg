@@ -543,3 +543,36 @@ a.btn { display: inline-block; text-decoration: none; }
 .bloco-ed > h3.faixa { display: inline-block; margin: 0 0 12px; font-size: 1rem; }
 .editor .item-lista input[type="date"] { flex: 0 1 160px; }
 .painel code { font-family: var(--maquina); }
+
+/* Gestão de campanhas */
+[hidden] { display: none !important; }
+.linha-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.linha-topo .subtitulo, .linha-topo h2 { margin: 0; }
+.gerenciar, .admin .subtitulo a { color: var(--texto); font-family: var(--maquina); text-underline-offset: 4px; }
+.gerenciar:hover, .admin .subtitulo a:hover { color: var(--destaque); }
+.admin .topo { border-bottom: 2px solid var(--borda); padding-bottom: 16px; }
+.admin .btn { font-size: 0.92rem; min-height: 44px; }
+.admin .btn:focus-visible, .gerenciar:focus-visible { outline: 3px solid var(--destaque); outline-offset: 3px; }
+.admin .btn-claro:hover { background: var(--faixa-bg); color: var(--faixa-fg); }
+.admin .btn-claro { border-width: 1px; }
+.admin .lista-admin li { padding: 16px; }
+.admin .lista-admin .nome { font-size: 1.1rem; }
+.admin .lista-admin .detalhe { margin-top: 6px; font-size: 0.91rem; color: #515151; }
+.admin .acoes-linha { flex: none; }
+.admin .item-lista textarea, .admin .campo, .admin .campo > * { min-width: 0; max-width: 100%; }
+.admin .campo label { color: #464646; }
+.admin .bloco-ed button + button { margin-top: 6px; }
+.admin .bloco-ed > button { margin-right: 8px; }
+.admin .editor { padding: 20px; }
+.admin .editor > h2.faixa { margin-top: 0; }
+#local-info { font-family: var(--maquina); color: #525252; }
+#local-arquivo { margin-top: 32px; border-top: 1px dashed var(--suave); }
+#local-arquivo h3 { margin-bottom: 6px; }
+#local-arquivo p { margin: 0; max-width: 74ch; }
+.moldura { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .admin .btn { padding: 8px 12px; }
+  .admin .editor { padding: 12px; }
+  .admin .grade-campos { grid-template-columns: minmax(0, 1fr); }
+  .admin .acoes-editor .btn { width: 100%; }
+}

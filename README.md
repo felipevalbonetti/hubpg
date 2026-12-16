@@ -9,7 +9,16 @@ Site das campanhas de RPG, no estilo de Ordem Paranormal. Cada campanha é uma s
 3. Em Settings → Pages, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`, e clique em Save.
 4. O site fica em `seuusuario.github.io/hubpg`.
 
-O site pede aos buscadores para não listá-lo (`noindex`), então só abre para quem tiver o link.
+O site é público. A instrução `noindex` pede aos buscadores que não o listem. Qualquer pessoa com acesso ao endereço ou ao repositório pode ler as campanhas publicadas.
+
+## Editar campanhas sem Firebase
+
+1. Abra **Gerenciar campanhas** no HubPG. Sem Firebase, o painel começa com as campanhas publicadas.
+2. Selecione **Nova campanha** ou **Editar**, preencha os campos e use **Salvar campanha**. O painel grava a lista completa só neste navegador e neste endereço. A página inicial e as fichas passam a usar essa cópia.
+3. Clique em **Ver campanhas** para conferir o resultado. Para publicar para a mesa, use **Baixar campanhas.js**, confira o conteúdo e substitua o arquivo de mesmo nome na raiz do repositório, na branch publicada pelo GitHub Pages.
+4. Depois que o Pages atualizar, confira o site em uma janela anônima. **Voltar à versão publicada** apaga a cópia local das campanhas e volta a acompanhar as atualizações do site. As fichas individuais continuam no navegador.
+
+Se limpar os dados do navegador, você perde a cópia local. Baixe o arquivo antes. Ao configurar o Firebase, o site passa a consultar a nuvem. Para levar as alterações locais para um banco vazio, publique o arquivo antes de ativar o Firebase e importe as campanhas no painel.
 
 ## Admin com conta e Google (Firebase)
 
@@ -31,7 +40,7 @@ Detalhes:
 - Nome de usuário: 3 a 30 caracteres (letras sem acento, números, `.`, `-`, `_`). Senha: no mínimo 6 caracteres (o Firebase não aceita `1234`; `123456` funciona).
 - Não há recuperação de senha nem confirmação de e-mail para contas de usuário. Se esquecer a senha, crie outra conta (ou apague a antiga no console do Firebase).
 - **Qualquer pessoa que criar uma conta consegue editar o site.** Depois de criar a sua, dá para desativar novos cadastros no console do Firebase (Authentication > Settings > User actions).
-- Sem o `firebase-config.js` preenchido, o admin só mostra um aviso, e o site lê o `campanhas.js`. Se a nuvem falhar, o site público mostra o `campanhas.js` com um aviso.
+- Sem o `firebase-config.js` preenchido, o painel funciona em modo local. Se a nuvem falhar, o site público mostra o `campanhas.js` com um aviso.
 
 ## Criar personagem
 
@@ -54,8 +63,8 @@ O ícone provisório é o `favicon.png` (mais `favicon.ico` e `apple-touch-icon.
 
 ## Editar à mão
 
-Todo o conteúdo está em `campanhas.js`, em formato JSON. Personagens e sessões de cada campanha são editados nesse arquivo (o painel cria a campanha com essas listas vazias). Copie um item existente para usar de modelo. O campo `id` não pode ter espaços nem acentos.
+Todo o conteúdo está em `campanhas.js`, em formato JSON. O painel também permite editar os personagens e as sessões de cada campanha. Copie um item existente para usar de modelo. O campo `id` não pode ter espaços nem acentos.
 
 ## Ver no computador
 
-Dê dois cliques no `index.html`. Sem internet, as fontes deixam de carregar e o navegador usa uma fonte padrão no lugar. O painel admin precisa de internet e do site já publicado.
+Na pasta do projeto, execute `python3 -m http.server 3000` e abra <http://localhost:3000/>. Use sempre o mesmo endereço para acessar os dados salvos. Ao abrir os arquivos com duplo clique, alguns navegadores separam o armazenamento de cada página. O modo local dispensa o Firebase e funciona sem as fontes externas.

@@ -40,9 +40,8 @@
   var campanha = null;
   var sis = H.SISTEMAS.livre;
   var campanhaId = "";
-  var nuvem = !!(window.HubPGDados && window.HubPGDados.configurado());
 
-  // Roda quando as campanhas chegam (do arquivo ou da nuvem)
+  // Roda quando as campanhas chegam do arquivo, do navegador ou da nuvem.
   function configurar(lista) {
     campanha = porId(lista, params.get("campanha"));
     sis = H.acharSistema(params.get("sistema") || (campanha && (campanha.sistemaId || campanha.sistema)));
@@ -677,15 +676,12 @@
   function copiarResumo() {
     var texto = resumoParaCampanha();
     function plano() {
-      window.prompt(nuvem ? "Copie este bloco e use \"Colar personagem\" no painel admin:"
-                          : "Copie este bloco e cole em personagens, no campanhas.js:", texto);
+      window.prompt('Copie este bloco e use "Colar personagem" no painel admin:', texto);
     }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(texto).then(
         function () {
-          setStatus(nuvem
-            ? "Resumo copiado. No painel admin, edite a campanha e use \"Colar personagem\"."
-            : "Resumo copiado. Cole em \"personagens\" da campanha, no campanhas.js.");
+          setStatus('Resumo copiado. No painel admin, edite a campanha e use "Colar personagem".');
         },
         plano
       );

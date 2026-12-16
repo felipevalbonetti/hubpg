@@ -112,6 +112,12 @@
       return;
     }
 
+    if (origem.origem === "local") {
+      conteudo.appendChild(el("p", "aviso ok", "Você está vendo sua cópia local. Só este navegador mostra essas alterações."));
+    } else if (origem.erroLocal) {
+      conteudo.appendChild(el("p", "aviso", "Não foi possível abrir a cópia local. Exibindo as campanhas publicadas."));
+    }
+
     if (origem.erro) {
       conteudo.appendChild(el("p", "aviso",
         "Não consegui falar com a nuvem agora. Estas são as campanhas da cópia local; recarregue a página para tentar de novo."));
@@ -120,12 +126,13 @@
     if (!lista.length) {
       conteudo.appendChild(el("p", "vazio", origem.origem === "nuvem"
         ? "Nenhuma campanha ainda. Entre no admin para criar a primeira."
-        : "Nenhuma campanha cadastrada. Edite o arquivo campanhas.js."));
+        : "Nenhuma campanha por aqui. Clique em “Gerenciar campanhas” para criar uma."));
       menu.textContent = "";
       return;
     }
 
-    var id = decodeURIComponent(location.hash.replace(/^#/, ""));
+    var id = location.hash.slice(1);
+    try { id = decodeURIComponent(id); } catch (e) { id = ""; }
     var atual = lista.filter(function (c) { return c.id === id; })[0] || lista[0];
 
     montarMenu(lista, atual.id);

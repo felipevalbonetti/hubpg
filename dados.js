@@ -1,7 +1,8 @@
 // =====================================================================
 //  DE ONDE VÊM AS CAMPANHAS
 //  - Firebase configurado (firebase-config.js): lê do Firestore.
-//  - Senão, ou se o Firebase não responder: lê do arquivo campanhas.js.
+//  - Sem Firebase: usa a cópia salva no navegador ou o arquivo campanhas.js.
+//  - Se a nuvem falhar, usa apenas o arquivo publicado.
 //  O SDK do Firebase só é baixado quando está configurado.
 // =====================================================================
 (function () {
@@ -85,9 +86,40 @@
     return (typeof CAMPANHAS !== "undefined" && CAMPANHAS) || [];
   }
 
-  // Para as páginas públicas. Sempre resolve: { lista, origem: "nuvem" | "arquivo", erro? }
+  // O GitHub Pages pode hospedar mais de um site na mesma origem.
+  var chave = "hubpg-campanhas:" + location.pathname.replace(/[^/]*$/, "");
+
+  function lerLocal() {
+    try {
+      var texto = localStorage.getItem(chave);
+      if (texto !== null) {
+        var lista = JSON.parse(texto);
+        if (!Array.isArray(lista) || !lista.every(function (c) {
+          return c && typeof c.id === "string" && typeof c.titulo === "string" &&
+            [c.personagens, c.sessoes].every(function (itens) {
+              return itens == null || (Array.isArray(itens) && itens.every(function (item) {
+                return item && typeof item === "object";
+              }));
+            });
+        })) throw new Error("Cópia local inválida.");
+        return { lista: lista, origem: "local" };
+      }
+    } catch (erro) {
+      return { lista: doArquivo(), origem: "arquivo", erroLocal: erro };
+    }
+    return { lista: doArquivo(), origem: "arquivo" };
+  }
+
+  function salvarLocal(lista) {
+    localStorage.setItem(chave, JSON.stringify(lista));
+  }
+
+  function limparLocal() {
+    localStorage.removeItem(chave);
+  }
+
   function carregar() {
-    if (!configurado()) return Promise.resolve({ lista: doArquivo(), origem: "arquivo" });
+    if (!configurado()) return Promise.resolve(lerLocal());
     return iniciar(false)
       .then(function (fb) { return lerCampanhas(fb.db); })
       .then(function (lista) { return { lista: lista, origem: "nuvem" }; })
@@ -99,6 +131,9 @@
     iniciar: iniciar,
     lerCampanhas: lerCampanhas,
     carregar: carregar,
+    lerLocal: lerLocal,
+    salvarLocal: salvarLocal,
+    limparLocal: limparLocal,
     doArquivo: doArquivo
   };
 })();

@@ -1,20 +1,11 @@
-// =====================================================================
-//  PAINEL ADMIN COM LOGIN (Firebase)
-//  Criar conta / entrar com nome de usuário e senha (ou com o Google);
-//  qualquer conta logada pode editar. As campanhas ficam no Firestore.
-// =====================================================================
+// O painel usa o Firestore quando configurado e o navegador nos demais casos.
 (function () {
   "use strict";
 
   var D = window.HubPGDados;
   var A = window.HubPGAdmin;
   if (!D || !A) return;
-  if (!D.configurado()) {
-    // Sem Firebase não existe onde guardar contas nem campanhas: explica em vez de ficar em branco
-    $("carregando").hidden = true;
-    $("sem-config").hidden = false;
-    return;
-  }
+  var local = !D.configurado();
 
   function $(id) { return document.getElementById(id); }
 
@@ -37,6 +28,7 @@
     a.textContent = msg;
     a.className = "aviso" + (ok ? " ok" : "");
     a.hidden = false;
+    a.scrollIntoView({ block: "nearest" });
   }
 
   function msgErro(e) {
@@ -176,6 +168,7 @@
   function marcarSujo(v) {
     S.sujo = v;
     $("n-salvar").disabled = !v;
+    if (local) $("n-salvar").hidden = !v;
   }
 
   function botao(txt, cls, aoClicar) {
@@ -193,25 +186,25 @@
       var li = el("li");
       var info = el("div");
       info.appendChild(el("div", "nome", c.titulo));
-      info.appendChild(el("div", "detalhe",
-        [c.sistema, c.status, "tema: " + (c.tema || "ordem"),
-         (c.personagens || []).length + " personagens", (c.sessoes || []).length + " sessões"]
-          .filter(Boolean).join(" · ")));
+      var np = (c.personagens || []).length, ns = (c.sessoes || []).length;
+      info.appendChild(el("div", "detalhe", [c.sistema, c.status, "tema " + (c.tema || "ordem"),
+        np + (np === 1 ? " personagem" : " personagens"),
+        ns + (ns === 1 ? " sessão" : " sessões")].filter(Boolean).join(" · ")));
       var acoes = el("div", "acoes-linha");
       acoes.appendChild(botao("Editar", "btn btn-claro", function () { abrirEditor(idx, false); }));
       acoes.appendChild(botao("Remover", "btn btn-claro", function () {
-        if (!confirm("Remover a campanha \"" + c.titulo + "\"? Isso só vale depois de salvar.")) return;
+        var msg = 'Remover a campanha "' + c.titulo + '"';
+        if (!confirm(msg + (local ? " da cópia local?" : "? Isso só vale depois de salvar."))) return;
         S.lista.splice(idx, 1);
         fecharEditor();
-        marcarSujo(true);
-        desenharLista();
+        concluirAlteracao();
       }));
       li.appendChild(info);
       li.appendChild(acoes);
       ul.appendChild(li);
     });
     // se o banco está vazio e existe o arquivo antigo, oferece importar
-    $("n-importar").hidden = !(S.lista.length === 0 && D.doArquivo().length > 0);
+    $("n-importar").hidden = local || !(S.lista.length === 0 && D.doArquivo().length > 0);
   }
 
   // ---------- editor ----------
@@ -220,6 +213,7 @@
     var box = $("n-editor");
     box.textContent = "";
     box.hidden = true;
+    $("n-campanhas").hidden = false;
   }
 
   function campo(rotulo, ctl) {
@@ -294,7 +288,12 @@
   }
 
   function abrirEditor(idx, novo) {
-    var c = JSON.parse(JSON.stringify(S.lista[idx]));
+    aviso("");
+    $("n-campanhas").hidden = true;
+    var c = novo ? {
+      titulo: "", sistema: "", sistemaId: "livre", mestre: "", status: "Em andamento",
+      tema: "ordem", resumo: "", personagens: [], sessoes: []
+    } : JSON.parse(JSON.stringify(S.lista[idx]));
     c.personagens = c.personagens || [];
     c.sessoes = c.sessoes || [];
     var box = $("n-editor");
@@ -345,7 +344,7 @@
     }));
 
     var rodape = el("div", "acoes-editor");
-    rodape.appendChild(botao("Concluir edição", "btn", function () {
+    rodape.appendChild(botao(local ? "Salvar campanha" : "Concluir edição", "btn", function () {
       c.titulo = String(c.titulo || "").trim();
       if (!c.titulo) { aviso("A campanha precisa de um título."); return; }
       var outras = S.lista.filter(function (x, j) { return j !== idx; });
@@ -354,28 +353,20 @@
       c.personagens = c.personagens.filter(function (p) { return p.nome; });
       c.sessoes = c.sessoes.filter(function (s) { return s.titulo || s.texto; });
       S.lista[idx] = c;
-      marcarSujo(true);
       fecharEditor();
-      desenharLista();
-      aviso("Alterações guardadas na lista. Clique em \"Salvar na nuvem\" para publicar.", true);
+      concluirAlteracao();
     }));
     rodape.appendChild(botao("Cancelar", "btn btn-claro", function () {
-      if (novo) S.lista.splice(idx, 1);
       fecharEditor();
       desenharLista();
       aviso("");
     }));
     box.appendChild(rodape);
-    box.scrollIntoView && box.scrollIntoView({ block: "nearest" });
+    g.querySelector("input").focus();
   }
 
   function novaCampanha() {
-    fecharEditor();
-    S.lista.push({
-      id: "nova", titulo: "", sistema: "", sistemaId: "livre", mestre: "", status: "Em andamento",
-      tema: "ordem", resumo: "", personagens: [], sessoes: []
-    });
-    abrirEditor(S.lista.length - 1, true);
+    abrirEditor(S.lista.length, true);
   }
 
   function importarArquivo() {
@@ -387,7 +378,59 @@
 
   // ---------- salvar ----------
 
+  function concluirAlteracao() {
+    marcarSujo(true);
+    desenharLista();
+    if (local) salvar();
+    else aviso('Clique em "Salvar na nuvem" para publicar as alterações.', true);
+  }
+
+  function baixarArquivo() {
+    var codigo = "// Campanhas exportadas pelo HubPG.\nconst CAMPANHAS = " + JSON.stringify(S.lista, null, 2) + ";\n";
+    var url = URL.createObjectURL(new Blob([codigo], { type: "text/javascript;charset=utf-8" }));
+    var link = el("a");
+    link.href = url;
+    link.download = "campanhas.js";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function iniciarLocal() {
+    var dados = D.lerLocal();
+    S.lista = JSON.parse(JSON.stringify(dados.lista));
+    $("conta").hidden = $("n-sair").hidden = true;
+    $("local-info").hidden = $("local-arquivo").hidden = false;
+    $("restaurar").hidden = dados.origem !== "local" && !dados.erroLocal;
+    $("n-salvar").textContent = "Tentar salvar novamente";
+    $("baixar").addEventListener("click", baixarArquivo);
+    $("restaurar").addEventListener("click", function () {
+      if (!confirm("Excluir a cópia local das campanhas e voltar à versão publicada? As fichas individuais serão mantidas.")) return;
+      try {
+        D.limparLocal();
+        marcarSujo(false);
+        location.reload();
+      } catch (e) { aviso("Não foi possível remover a cópia deste navegador."); }
+    });
+    marcarSujo(false);
+    telas("n-painel");
+    desenharLista();
+    if (dados.erroLocal) aviso("Não foi possível ler a cópia local. Ao salvar, você tentará substituí-la.");
+  }
+
   function salvar() {
+    if (local) {
+      try {
+        D.salvarLocal(S.lista);
+        marcarSujo(false);
+        $("restaurar").hidden = false;
+        aviso("Alterações salvas neste navegador.", true);
+      } catch (e) {
+        aviso("Não foi possível salvar neste navegador. Baixe campanhas.js antes de sair para guardar as alterações.");
+      }
+      return;
+    }
     aviso("");
     var b = $("n-salvar");
     b.disabled = true;
@@ -415,7 +458,7 @@
 
   function iniciar() {
     $("carregando").hidden = true;
-    $("modo-nuvem").hidden = false;
+    $("admin").hidden = false;
     telas("n-aguarde");
 
     if (window.HubPGSistemas) {
@@ -437,9 +480,10 @@
     $("n-importar").addEventListener("click", importarArquivo);
     $("n-salvar").addEventListener("click", salvar);
     window.addEventListener("beforeunload", function (e) {
-      if (S.sujo) { e.preventDefault(); e.returnValue = ""; }
+      if (S.sujo || !$("n-editor").hidden) { e.preventDefault(); e.returnValue = ""; }
     });
 
+    if (local) { iniciarLocal(); return; }
     aba(false);
 
     D.iniciar(true).then(function (fb) {
