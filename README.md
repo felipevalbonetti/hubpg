@@ -5,7 +5,7 @@
 - **Início** permite buscar um sistema e criar uma ficha avulsa.
 - **Minhas fichas** mostra os personagens salvos neste navegador, inclusive os de campanhas. O link de uma ficha só abre os dados no navegador em que ela foi salva.
 - **Campanhas** reúne o resumo, os personagens e o diário de cada mesa. Para vincular uma nova ficha à campanha, use **Criar personagem** dentro dela.
-- **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador.
+- **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador. O d100 usa dezenas e unidades, com 00 e 0 valendo 100. O total considera todos os resultados, mesmo quando a bandeja mostra apenas os primeiros dados. O site respeita a preferência de movimento reduzido do dispositivo.
 
 O site usa ilustrações originais, o símbolo de dado em `assets/d20.svg` e fontes locais DM Sans e Lora. As licenças das fontes estão em `assets/`.
 
@@ -64,9 +64,18 @@ A ficha avisa quando algo foge das regras, mas não bloqueia. As fichas ficam sa
 
 Para criar um sistema novo, copie um bloco `SISTEMAS.xxx = {...}` em `sistemas.js` e ajuste. Quando as regras de A Conduta forem definidas, troque o `max: null` de PV, SAN e PE por uma conta, como em Ordem Paranormal.
 
+## Baixar PDF
+
+Abra uma ficha e escolha **Baixar PDF**. O navegador gera o arquivo com os valores atuais e o retrato. O site carrega localmente o pdf-lib 1.17.1 (licença MIT em `assets/vendor/`). Para testar, use um servidor HTTP como indicado abaixo.
+
+- **A Conduta** usa um formulário A4 baseado no modelo fornecido, sem o retrato de exemplo nem os scripts do original. Campos muito longos e linhas extras vão para um anexo. As marcas são representadas por X. O download mantém os campos do formulário editáveis.
+- **Ordem Paranormal, D&D 5e e Ficha livre** usam um modelo do HubPG com seções que continuam em novas páginas quando necessário.
+
+Alterações feitas no PDF não voltam ao editor. Use **Exportar JSON** para reabrir a ficha em outro navegador.
+
 ## Ícone do site
 
-O ícone principal é `assets/d20.svg`. Para navegadores antigos, há o `favicon.png` (mais `favicon.ico` e `apple-touch-icon.png`). Para trocar, substitua esses três arquivos mantendo os nomes. Confira se você tem licença de uso da imagem atual.
+O ícone da aba é `assets/icone.svg`. O logotipo do cabeçalho fica em `assets/d20.svg`. Para navegadores antigos, há o `favicon.png` (mais `favicon.ico` e `apple-touch-icon.png`). Para trocar, substitua esses três arquivos mantendo os nomes. Confira se você tem licença de uso da imagem atual.
 
 ## Editar à mão
 

@@ -764,6 +764,21 @@
     ferr.appendChild(botao("Importar JSON", "btn btn-claro", function () { arq.click(); }));
 
     ferr.appendChild(botao("Copiar resumo", "btn btn-claro", copiarResumo));
+    var baixar = botao("Baixar PDF", "btn", async function () {
+      baixar.disabled = true;
+      baixar.textContent = "Gerando PDF…";
+      try {
+        await window.HubPGExportarPDF(sis, f, calcular(), campanha && campanha.titulo, slug(f.ident.nome) + "-" + sis.id);
+        setStatus("PDF gerado neste navegador.");
+      } catch (erro) {
+        console.error("Erro ao gerar PDF", erro);
+        setStatus("Não foi possível baixar o PDF. Confira a conexão ou use Imprimir e escolha Salvar como PDF.");
+      } finally {
+        baixar.disabled = false;
+        baixar.textContent = "Baixar PDF";
+      }
+    });
+    ferr.appendChild(baixar);
     ferr.appendChild(botao("Imprimir", "btn btn-claro", function () { window.print(); }));
 
     statusEl = el("span", "status-salvo", "Nada salvo ainda.");

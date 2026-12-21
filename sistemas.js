@@ -241,6 +241,8 @@ var HUBPG_CARTAO = [
       { tipo: "identidade" },
       { tipo: "atributos" },
       { tipo: "recursos" },
+      { tipo: "numeros", titulo: "Pontos temporários", itens: [
+          manual("temp-pv", "PV"), manual("temp-san", "SAN"), manual("temp-pe", "PE")] },
       { tipo: "marcas", titulo: "Condições", grupos: [
           { id: "morrendo", rotulo: "Turnos morrendo", qtd: 4 },
           { id: "enlouquecendo", rotulo: "Enlouquecendo", qtd: 3 },
@@ -248,7 +250,7 @@ var HUBPG_CARTAO = [
       { tipo: "lista", id: "condicoes", titulo: "Outras condições", campos: [
           { k: "nome", ph: "Condição", tipo: "texto" }] },
       { tipo: "numeros", titulo: "Defesa", itens: [
-          manual("bloquear", "Bloquear"), manual("esquivar", "Esquivar"), manual("protecao", "Proteção")] },
+          manual("defesa", "Defesa"), manual("bloquear", "Bloquear"), manual("esquivar", "Esquivar"), manual("protecao", "Proteção")] },
       { tipo: "escolha", id: "protecao-tipo", titulo: "Tipo de proteção", opcoes: [
           ["leve", "Leve"], ["media", "Média"], ["pesada", "Pesada"], ["especial", "???"], ["nenhuma", "Nenhuma"]] },
       { tipo: "numeros", titulo: "Movimento", itens: [

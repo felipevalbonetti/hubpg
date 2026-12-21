@@ -38,6 +38,7 @@
   dialog.setAttribute("aria-labelledby", "titulo-dados");
   dialog.innerHTML = `<div class="linha-topo"><h2 id="titulo-dados">Rolar dados</h2>
     <button class="fechar" type="button" aria-label="Fechar" data-icone="fechar"></button></div>
+    <div class="bandeja"><canvas width="960" height="416" aria-hidden="true"></canvas></div>
     <form>
       <div class="tipo-dado">${[4,6,8,10,12,20,100].map(n => '<label><input type="radio" name="faces" value="'+n+'" '+(n===20?'checked':'')+'><span>d'+n+'</span></label>').join("")}</div>
       <div class="linha-dados"><label>Quantidade<input name="quantidade" type="number" value="1" min="1" max="100" required></label>
@@ -46,17 +47,43 @@
       <output aria-live="polite"></output>
     </form>`;
   document.body.appendChild(dialog);
-  dialog.querySelector("form").addEventListener("submit", event => {
+  const animar = window.HubPGDados3D ? HubPGDados3D(dialog.querySelector("canvas")) : () => {};
+  let revelar;
+  const saida = dialog.querySelector("output");
+  const formDados = dialog.querySelector("form");
+  function previa() {
+    clearTimeout(revelar);
+    const faces = Number(formDados.elements.faces.value);
+    animar(faces,[faces],false);
+    saida.textContent = faces === 100 ? "Dourado indica dezenas e azul, unidades. Dois zeros valem 100." : "";
+  }
+  previa();
+  formDados.addEventListener("input", previa);
+  formDados.addEventListener("submit", event => {
     event.preventDefault();
     const form = new FormData(event.target);
     const n = Number(form.get("quantidade")), faces = Number(form.get("faces")), mod = Number(form.get("modificador"));
     const resultados = Array.from({length:n}, () => Math.floor(Math.random() * faces) + 1);
     const total = resultados.reduce((t,x) => t+x, mod);
     const bonus = mod ? (mod < 0 ? " − " : " + ") + Math.abs(mod) : "";
-    const saida = dialog.querySelector("output");
+    animar(faces,resultados,true);
     const valor = document.createElement("strong");
     valor.textContent = total;
-    saida.replaceChildren(valor, n + "d" + faces + bonus + " · " + resultados.join(" + ") + bonus);
+    const limite = faces === 100 ? 3 : 6;
+    clearTimeout(revelar);
+    const mostrar = () => {
+      saida.replaceChildren(valor, n + "d" + faces + bonus + " · " + resultados.join(" + ") + bonus);
+      if (n > limite) {
+        const nota = document.createElement("small");
+        nota.textContent = "A animação mostra os primeiros " + limite + " resultados. O total inclui todos os dados.";
+        saida.appendChild(nota);
+      }
+    };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.HubPGDados3D) mostrar();
+    else {
+      saida.textContent = "Rolando…";
+      revelar = setTimeout(mostrar, 920 + 38 * (Math.min(n,limite) * (faces===100 ? 2 : 1) - 1));
+    }
   });
   document.querySelectorAll("[data-icone]").forEach(e => e.insertAdjacentHTML("afterbegin", icon(e.dataset.icone)));
   document.querySelectorAll("[data-abrir]").forEach(b => b.addEventListener("click", () => document.getElementById(b.dataset.abrir).showModal()));

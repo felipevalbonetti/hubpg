@@ -268,3 +268,11 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   .ficha-bloco + .ficha-bloco { margin-top: 12px; }
   .barra i { background: black !important; }
 }
+
+/* Bandeja de dados */
+.bandeja { border: 1px solid #58432d; border-radius: 12px; overflow: hidden; background: radial-gradient(ellipse at 50% 42%,#44322a 0%,#1c1718 60%,#0e0d10 100%); }
+.bandeja canvas { width: 100%; display: block; }
+#dados output { min-height: 86px; padding-top: 6px; max-height: 144px; overflow-y: auto; }
+#dados output strong { font-size: 2.5rem; margin: 9px 0 1px; }
+#dados small { display: block; color: var(--suave); margin-top: 8px; }
+#dados .tipo-dado span { min-width: 37px; }
