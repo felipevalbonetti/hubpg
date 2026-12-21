@@ -1,6 +1,13 @@
 # HubPG
 
-Site das campanhas de RPG, no estilo de Ordem Paranormal. Cada campanha é uma seção do site, com resumo, personagens e diário de sessões. Cada uma pode ter um tema visual próprio (ordem, fantasia, cyberpunk, terror, espaço, sangue).
+[HubPG](https://felipevalbonetti.github.io/hubpg/) reúne fichas de personagens, campanhas e um rolador de dados.
+
+- **Início** permite buscar um sistema e criar uma ficha avulsa.
+- **Minhas fichas** mostra os personagens salvos neste navegador, inclusive os de campanhas. O link de uma ficha só abre os dados no navegador em que ela foi salva.
+- **Campanhas** reúne o resumo, os personagens e o diário de cada mesa. Para vincular uma nova ficha à campanha, use **Criar personagem** dentro dela.
+- **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador.
+
+O site usa ilustrações originais, o símbolo de dado em `assets/d20.svg` e fontes locais DM Sans e Lora. As licenças das fontes estão em `assets/`.
 
 ## Publicar no GitHub Pages
 
@@ -22,7 +29,7 @@ Se limpar os dados do navegador, você perde a cópia local. Baixe o arquivo ant
 
 ## Admin com conta e Google (Firebase)
 
-O admin (`admin.html`, link "admin" no rodapé) tem **criar conta com nome de usuário e senha** e **entrar com o Google**.
+O admin (`admin.html`, link "Gerenciar campanhas") tem **criar conta com nome de usuário e senha** e **entrar com o Google**.
 Quem entra pode adicionar, editar e remover campanhas (título, sistema, mestre, status, tema, resumo, personagens e diário de sessões).
 As campanhas ficam no Firebase (Firestore), então o site atualiza na hora ao salvar, sem token do GitHub.
 
@@ -34,7 +41,7 @@ Configuração (uma vez só, depende da sua conta Google):
 4. **Firestore Database > Criar banco** (modo produção, região `southamerica-east1`).
 5. Cole o conteúdo de `firestore.rules` em **Firestore > Regras** e publique. Não precisa trocar nada.
 6. **Configurações do projeto > Seus apps > Web (`</>`)**: registre um app e copie o `firebaseConfig` para o `firebase-config.js`. Faça commit.
-7. Abra `admin.html`, crie a conta e use **Importar as campanhas do campanhas.js** na primeira vez.
+7. Abra `admin.html`, crie a conta e use **Importar campanhas do site** na primeira vez.
 
 Detalhes:
 - Nome de usuário: 3 a 30 caracteres (letras sem acento, números, `.`, `-`, `_`). Senha: no mínimo 6 caracteres (o Firebase não aceita `1234`; `123456` funciona).
@@ -59,7 +66,7 @@ Para criar um sistema novo, copie um bloco `SISTEMAS.xxx = {...}` em `sistemas.j
 
 ## Ícone do site
 
-O ícone provisório é o `favicon.png` (mais `favicon.ico` e `apple-touch-icon.png`). Para trocar, substitua esses três arquivos mantendo os nomes. Confira se você tem licença de uso da imagem atual.
+O ícone principal é `assets/d20.svg`. Para navegadores antigos, há o `favicon.png` (mais `favicon.ico` e `apple-touch-icon.png`). Para trocar, substitua esses três arquivos mantendo os nomes. Confira se você tem licença de uso da imagem atual.
 
 ## Editar à mão
 

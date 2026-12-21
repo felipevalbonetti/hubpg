@@ -12,6 +12,67 @@
     return e;
   }
 
+  var categorias = {
+    ordem: "Investigação e terror", dnd5e: "Fantasia medieval",
+    conduta: "Mistério sobrenatural", livre: "Sistema personalizado"
+  };
+  var sistemas = HubPGSistemas.SISTEMAS;
+  function cartao(id, titulo, detalhe, destino, compacto) {
+    var link = el("a", compacto ? "modelo" : "sistema");
+    link.href = destino;
+    var img = el("img");
+    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp";
+    img.alt = "";
+    var texto = el("span", "legenda");
+    texto.append(el("strong", "", titulo), el("span", "", detalhe));
+    link.append(img, texto);
+    return link;
+  }
+
+  var grade = document.getElementById("sistemas");
+  Object.keys(sistemas).forEach(function (id) {
+    var sistema = sistemas[id];
+    var detalhe = categorias[id] || sistema.resumo;
+    var href = "personagem.html?sistema=" + encodeURIComponent(id);
+    var link = cartao(id, sistema.nome, detalhe, href);
+    link.dataset.busca = hubpgNorm([sistema.nome, detalhe, id].concat(sistema.aliases).join(" "));
+    grade.appendChild(link);
+    document.getElementById("modelos").appendChild(cartao(id, sistema.nome, detalhe, href, true));
+  });
+
+  document.getElementById("busca").addEventListener("input", function (e) {
+    var termo = hubpgNorm(e.target.value);
+    Array.from(grade.children).forEach(function (link) {
+      link.hidden = !link.dataset.busca.includes(termo);
+    });
+    document.getElementById("sem-resultado").hidden = !!grade.querySelector("a:not([hidden])");
+  });
+
+  function mostrarFichas() {
+    var salvas = document.getElementById("salvas");
+    salvas.replaceChildren();
+    var fichas;
+    try {
+      fichas = JSON.parse(localStorage.getItem("hubpg-fichas") || "[]");
+      if (!Array.isArray(fichas)) throw new Error();
+    } catch (e) {
+      salvas.appendChild(el("p", "vazio", "Não foi possível ler as fichas salvas neste navegador."));
+      return;
+    }
+    fichas.filter(function (f) { return f && f.id && Object.hasOwn(sistemas, f.sistema); })
+      .sort(function (a,b) { return String(b.atualizado).localeCompare(String(a.atualizado)); })
+      .forEach(function (f) {
+        var c = lista.find(function (item) { return item.id === f.campanha; });
+        var params = new URLSearchParams({ sistema: f.sistema, ficha: f.id });
+        if (f.campanha) params.set("campanha", f.campanha);
+        var detalhe = sistemas[f.sistema].nome + (c ? " · " + c.titulo : "");
+        var link = cartao(f.sistema, (f.ident && f.ident.nome) || "Sem nome", detalhe, "personagem.html?" + params);
+        if (typeof f.foto === "string" && f.foto.startsWith("data:image/")) link.querySelector("img").src = f.foto;
+        salvas.appendChild(link);
+      });
+    if (!salvas.children.length) salvas.appendChild(el("p", "vazio", "Você ainda não tem fichas. Crie um personagem e preencha o nome para salvar a primeira."));
+  }
+
   function linhaInfo(rotulo, valor) {
     var d = el("div");
     d.appendChild(el("span", null, rotulo));
@@ -28,7 +89,7 @@
     menu.textContent = "";
     lista.forEach(function (c) {
       var a = el("a", null, c.titulo);
-      a.href = "#" + c.id;
+      a.href = "#" + encodeURIComponent(c.id);
       if (c.id === ativoId) a.setAttribute("aria-current", "true");
       menu.appendChild(a);
     });
@@ -106,6 +167,16 @@
   var carregado = false;
 
   function mostrar() {
+    var biblioteca = location.hash === "#/fichas";
+    document.getElementById("inicio").hidden = !!location.hash;
+    document.getElementById("mesas").hidden = biblioteca;
+    document.getElementById("biblioteca").hidden = !biblioteca;
+    if (biblioteca) {
+      document.title = "Minhas fichas · HubPG";
+      mostrarFichas();
+      return;
+    }
+    document.title = location.hash ? "Campanhas · HubPG" : "HubPG · Fichas e campanhas de RPG";
     conteudo.textContent = "";
     if (!carregado) {
       conteudo.appendChild(el("p", "vazio", "Carregando campanhas…"));
@@ -137,8 +208,8 @@
 
     montarMenu(lista, atual.id);
     conteudo.appendChild(montarCampanha(atual));
-    document.body.setAttribute("data-tema", atual.tema || "ordem");
-    document.title = atual.titulo + " · HubPG";
+    document.getElementById("mesas").setAttribute("data-tema", atual.tema || "ordem");
+    if (location.hash) document.title = atual.titulo + " · HubPG";
   }
 
   window.addEventListener("hashchange", function () {
@@ -146,6 +217,12 @@
     window.scrollTo(0, 0);
   });
 
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted && location.hash === "#/fichas") mostrarFichas();
+  });
+  window.addEventListener("storage", function (e) {
+    if (location.hash === "#/fichas" && e.key === "hubpg-fichas") mostrarFichas();
+  });
   mostrar();
 
   var D = window.HubPGDados;

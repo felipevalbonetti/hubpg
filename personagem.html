@@ -8,15 +8,15 @@
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Cinzel:wght@400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261020">
+  <link rel="icon" href="assets/d20.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#101013">
+  <link rel="stylesheet" href="style.css?v=portal1">
 </head>
-<body>
+<body class="personagem" data-pagina="fichas">
+  <header class="portal"></header>
   <div class="moldura">
     <header class="topo">
-      <h1 class="faixa faixa-grande">Personagem</h1>
+      <h1 id="sistema-ficha">Ficha de personagem</h1>
       <p class="subtitulo" id="sub-ficha"></p>
     </header>
 
@@ -29,10 +29,11 @@
     </footer>
   </div>
 
+  <script src="portal.js?v=portal1"></script>
   <script src="campanhas.js?v=20261019"></script>
   <script src="firebase-config.js?v=20261019"></script>
   <script src="sistemas.js?v=20261019"></script>
-  <script src="dados.js?v=20261020"></script>
-  <script src="personagem.js?v=20261020"></script>
+  <script src="dados.js?v=portal1"></script>
+  <script src="personagem.js?v=portal1"></script>
 </body>
 </html>

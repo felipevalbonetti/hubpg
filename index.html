@@ -4,38 +4,69 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>HubPG</title>
+  <title>HubPG · Fichas e campanhas de RPG</title>
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Special+Elite&family=Cinzel:wght@400;700&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261020">
+  <link rel="icon" href="assets/d20.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#101013">
+  <link rel="stylesheet" href="style.css?v=portal1">
 </head>
-<body>
-  <div class="moldura">
-    <header class="topo">
-      <h1 class="faixa faixa-grande">HubPG</h1>
+<body class="index">
+  <header class="portal"></header>
+  <main>
+    <div id="inicio">
+      <section class="capa" aria-labelledby="titulo">
+        <div class="limite">
+          <h1 id="titulo">Sua mesa de <em>RPG</em></h1>
+          <p>Crie personagens, organize suas fichas e acompanhe suas campanhas em um só lugar.</p>
+          <div class="acoes-capa">
+            <button class="btn" type="button" data-icone="mais" data-abrir="criar">Criar personagem</button>
+            <a class="btn btn-claro" href="#/fichas" data-icone="fichas">Minhas fichas</a>
+          </div>
+        </div>
+      </section>
+      <section class="limite secao" aria-labelledby="titulo-sistemas">
+        <div class="linha-topo">
+          <h2 id="titulo-sistemas" data-icone="espada">Fichas por sistema</h2>
+          <label class="busca" data-icone="buscar"><input type="search" id="busca" aria-label="Buscar sistema" placeholder="Buscar sistema"></label>
+        </div>
+        <div class="galeria" id="sistemas"></div>
+        <p id="sem-resultado" class="vazio" hidden>Nenhum sistema encontrado.</p>
+      </section>
+    </div>
+    <section id="biblioteca" class="limite secao" hidden>
       <div class="linha-topo">
-        <p class="subtitulo">Registro das campanhas</p>
+        <h1>Minhas fichas</h1>
+        <button class="btn" type="button" data-icone="mais" data-abrir="criar">Criar personagem</button>
+      </div>
+      <p>Fichas salvas neste navegador. Para levar uma ficha a outro dispositivo, abra a ficha e use “Exportar JSON”.</p>
+      <div id="salvas" class="galeria"></div>
+    </section>
+    <section id="mesas" class="limite secao" aria-labelledby="titulo-mesas">
+      <div class="linha-topo">
+        <h2 id="titulo-mesas" data-icone="campanhas">Campanhas</h2>
         <a href="admin.html" class="gerenciar">Gerenciar campanhas</a>
       </div>
-    </header>
-
-    <nav id="menu" class="menu" aria-label="Campanhas"></nav>
-
-    <main id="conteudo" tabindex="-1"></main>
-
-    <footer class="rodape">
-      <p>HubPG &middot; feito para a mesa &middot; <a href="admin.html">admin</a></p>
-    </footer>
-  </div>
-
+      <nav id="menu" class="menu" aria-label="Campanhas"></nav>
+      <div id="conteudo" tabindex="-1"></div>
+    </section>
+  </main>
+  <dialog id="criar" aria-labelledby="titulo-criar">
+    <div class="linha-topo"><h2 id="titulo-criar">Criar personagem</h2>
+      <button class="fechar" type="button" aria-label="Fechar" data-icone="fechar"></button>
+    </div>
+    <p>Escolha um sistema para começar uma ficha avulsa.</p>
+    <div id="modelos"></div>
+    <p>Vai jogar em uma campanha?</p>
+    <a href="#/campanhas" class="btn btn-claro" data-icone="campanhas">Escolher campanha</a>
+  </dialog>
+  <footer class="limite rodape">HubPG · Fichas e campanhas de RPG</footer>
+  <script src="portal.js?v=portal1"></script>
   <script src="campanhas.js?v=20261019"></script>
   <script src="firebase-config.js?v=20261019"></script>
   <script src="sistemas.js?v=20261019"></script>
-  <script src="dados.js?v=20261020"></script>
-  <script src="main.js?v=20261020"></script>
+  <script src="dados.js?v=portal1"></script>
+  <script src="main.js?v=portal1"></script>
 </body>
 </html>

@@ -45,11 +45,12 @@
   function configurar(lista) {
     campanha = porId(lista, params.get("campanha"));
     sis = H.acharSistema(params.get("sistema") || (campanha && (campanha.sistemaId || campanha.sistema)));
-    campanhaId = campanha ? campanha.id : "";
+    campanhaId = campanha ? campanha.id : (params.get("ficha") && params.get("campanha")) || "";
 
     document.body.setAttribute("data-tema", (campanha && campanha.tema) || sis.tema || "ordem");
     document.title = "Criar personagem · " + sis.nome + " · HubPG";
-    sub.textContent = sis.nome + (campanha ? " · " + campanha.titulo : "") + " — " + (sis.resumo || "");
+    document.getElementById("sistema-ficha").textContent = sis.nome;
+    sub.textContent = (campanha ? campanha.titulo + " · " : "") + (sis.resumo || "");
   }
 
   // ---------- ficha (estado) ----------
@@ -123,6 +124,7 @@
       setStatus("Não consegui salvar neste navegador. Exporte o JSON para não perder a ficha.");
     }
     atualizarSeletor();
+    if (seletor.value) atualizarEndereco(seletor.value);
   }
 
   // ---------- cálculo ----------
@@ -260,7 +262,7 @@
     return b;
   }
 
-  function blocoIdentidade() { return blocoCampos("Identidade", sis.identidade, !!sis.foto); }
+  function blocoIdentidade() { return blocoCampos("Identidade", sis.identidade, true); }
 
   // Números digitados à mão (defesa, resistências...)
   function blocoNumeros(d) {
@@ -635,6 +637,14 @@
     return (x.ident && x.ident.nome) || "Sem nome";
   }
 
+  // Mantém a ficha exibida ao recarregar ou voltar à página.
+  function atualizarEndereco(id) {
+    if (location.protocol === "file:" || (params.get("ficha") || "") === id) return;
+    if (id) params.set("ficha", id);
+    else params.delete("ficha");
+    history.replaceState(null, "", location.pathname + "?" + params.toString());
+  }
+
   function atualizarSeletor() {
     if (!seletor) return;
     seletor.textContent = "";
@@ -722,22 +732,22 @@
 
   function montarFerramentas() {
     ferr.textContent = "";
-    var voltar = el("a", "btn btn-claro", "← Campanha");
-    voltar.href = campanha ? "index.html#" + encodeURIComponent(campanha.id) : "index.html";
+    var voltar = el("a", "btn btn-claro", campanha ? "Campanha" : "Minhas fichas");
+    voltar.href = campanha ? "index.html#" + encodeURIComponent(campanha.id) : "index.html#/fichas";
     ferr.appendChild(voltar);
 
     seletor = el("select");
     seletor.setAttribute("aria-label", "Meus personagens");
     seletor.addEventListener("change", function () {
-      if (!seletor.value) { novaFicha(); render(); atualizarSeletor(); setStatus("Nova ficha em branco."); return; }
+      if (!seletor.value) { novaFicha(); render(); atualizarSeletor(); atualizarEndereco(""); setStatus("Nova ficha em branco."); return; }
       var achada = null;
       lerFichas().forEach(function (x) { if (x.id === seletor.value) achada = x; });
-      if (achada) { f = normalizar(achada); render(); setStatus("Ficha carregada."); }
+      if (achada) { f = normalizar(achada); render(); atualizarEndereco(f.id); setStatus("Ficha carregada."); }
     });
     ferr.appendChild(seletor);
 
     ferr.appendChild(botao("Novo", "btn btn-claro", function () {
-      novaFicha(); render(); atualizarSeletor(); setStatus("Nova ficha em branco.");
+      novaFicha(); render(); atualizarSeletor(); atualizarEndereco(""); setStatus("Nova ficha em branco.");
     }));
     ferr.appendChild(botao("Exportar JSON", "btn btn-claro", exportar));
 
@@ -767,6 +777,13 @@
     configurar(lista);
     novaFicha();
     montarFerramentas();
+    if (params.get("ficha")) {
+      var salva = fichasDaCampanha().find(function (x) { return x.id === params.get("ficha"); });
+      if (salva) {
+        f = normalizar(salva);
+        setStatus("Ficha carregada.");
+      } else setStatus("Ficha não encontrada neste navegador. Uma nova ficha foi aberta.");
+    }
     atualizarSeletor();
     render();
 
