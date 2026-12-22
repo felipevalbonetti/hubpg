@@ -296,10 +296,11 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   #sistemas .sistema { aspect-ratio: auto; min-height: clamp(215px,18vw,262px); }
   #sistemas .legenda { padding: clamp(12px,1.08vw,18px); }
 }
-@media (min-width: 1200px) {
-  #sistemas { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px; }
-  #sistemas strong { font-size: clamp(1rem,1.28vw,1.14rem); }
-  #sistemas .legenda span { font-size: .855rem; line-height: 1.3; }
+@media (min-width: 1250px) {
+  #sistemas { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 10px; }
+  #sistemas .legenda { padding-inline: 11px; }
+  #sistemas strong { font-size: clamp(1rem,1.16vw,1.09rem); }
+  #sistemas .legenda span { font-size: .81rem; line-height: 1.3; }
 }
 .creditos { margin: 14px auto 0; max-width: 660px; }
 .creditos summary { color: var(--ouro); cursor: pointer; }
@@ -335,6 +336,11 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
     --fundo: #0e0e0d; --painel: #191917; --campo: #10100f; --suave: #ccc9be;
     --arte: url(assets/conduta.webp?v=arte4); --foco: 12%; --linha: 2px solid #a6a296; --raio: 0px;
   }
+  [data-sistema="jojo"] {
+    --titulo: Bangers, Impact, sans-serif; --tom: #ffd978; --ouro: #ff88c1; --borda: #5d3e6e;
+    --fundo: #130e1d; --painel: #23172f; --campo: #140f21; --suave: #d3c2df;
+    --arte: url(assets/jojo.webp); --foco: 44%; --linha: 3px solid #ff80ba; --raio: 3px;
+  }
   [data-sistema="shadowdark"] {
     --titulo: Fell, Georgia, serif; --tom: #f8e7c3; --ouro: #e8a54b; --borda: #716048;
     --fundo: #100f0e; --painel: #1d1b17; --campo: #10100f; --suave: #cec5b5;
@@ -358,8 +364,8 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   .personagem .ferramentas { border-top: none; }
   .personagem .ferramentas .btn { padding-inline: 11px; }
   @media (min-width: 1250px) {
-    [data-sistema="ordem"] .ferramentas .btn { padding-inline: 8px; font-size: .88rem; }
-    [data-sistema="ordem"] .ferramentas select { min-width: 155px; }
+    :is([data-sistema="ordem"],[data-sistema="jojo"]) .ferramentas .btn { padding-inline: 8px; font-size: .88rem; }
+    :is([data-sistema="ordem"],[data-sistema="jojo"]) .ferramentas select { min-width: 155px; }
   }
   @media (min-width: 651px) and (max-width: 1249px) {
     .personagem .ferramentas .btn { flex: 1 0 auto; }
@@ -388,13 +394,24 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   [data-sistema="conduta"] :is(h1,h3,.legenda strong,.valor,.faixa) {
     font-weight: 400; text-transform: uppercase; letter-spacing: .01em;
   }
-  [data-sistema="conduta"] :is(#sistema-ficha,h3.faixa), #sistemas [data-sistema="conduta"] strong {
-    color: white; background: #000 url(assets/tinta.webp) left center / auto 100% repeat-x;
-    line-height: 1.1; padding: .23em .44em; text-shadow: 0 1px 2px #000;
+  [data-sistema="conduta"] :is(#sistema-ficha,h3.faixa,.legenda strong), .campanha[data-sistema="conduta"] h2 {
+    color: white; line-height: 1.12;
   }
-  [data-sistema="conduta"] #sistema-ficha, #sistemas [data-sistema="conduta"] strong { width: fit-content; }
-  [data-sistema="conduta"] h3.faixa { font-size: 1.55rem; }
+  [data-sistema="conduta"] h3.faixa { font-size: 1.55rem; padding-bottom: 12px; position: relative; }
   [data-sistema="conduta"] .campo label { font: 1.14rem var(--titulo); }
+  /* A textura da ficha fica restrita às bordas e aos separadores. */
+  [data-sistema="conduta"] :is(.topo,.ficha-bloco,.atributo,.derivado,.bloco,.ferramentas),
+  .campanha[data-sistema="conduta"], .sistema[data-sistema="conduta"] {
+    border-image: url(assets/tinta.webp) 28 6 repeat;
+  }
+  [data-sistema="conduta"] h3.faixa::after {
+    content:""; position:absolute; inset:auto 0 0; height:4px; opacity:.85;
+    background:url(assets/tinta.webp) left top / 105px auto repeat-x;
+  }
+  .personagem[data-sistema="conduta"] .ficha-grade > .ficha-bloco,
+  .personagem[data-sistema="conduta"] .topo, .campanha[data-sistema="conduta"] .bloco {
+    border-width: 3px; border-image: url(assets/tinta.webp) 28 6 repeat;
+  }
   [data-sistema="shadowdark"] :is(#sistema-ficha,.legenda strong,.campanha h2) {
     font-family: Unifraktur, Georgia, serif; font-weight: 700; letter-spacing: .012em;
   }
@@ -435,5 +452,65 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
     }
     .personagem .topo h1 { font-size: clamp(1.8rem,7vw,2.6rem); }
     .personagem .ferramentas .btn { padding-inline: 6px; }
+  }
+}
+
+@font-face { font-family: Bangers; font-display: swap; src: url(assets/bangers.ttf); }
+@media (max-width: 1249px) {
+  #sistemas:has(> a:nth-child(7 of :not([hidden]))) [data-sistema="livre"] {
+    grid-column: 1/-1; aspect-ratio: auto; min-height: 145px;
+  }
+  #sistemas:has(> a:nth-child(7 of :not([hidden]))) [data-sistema="livre"] img { object-position: 50% 19%; }
+}
+@media (min-width: 840px) and (max-width: 1249px) {
+  #sistemas { grid-template-columns: repeat(12,minmax(0,1fr)); }
+  #sistemas > a { grid-column: span 3; }
+  #sistemas:has(> a:nth-child(7 of :not([hidden]))) > a:nth-child(n+5) { grid-column: span 4; min-height: 215px; }
+}
+.pares-jojo { display:grid; gap: 18px 36px; }
+.largo .pares-jojo { grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr)); }
+.pares-jojo table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.pares-jojo th { font-weight: 550; text-align:left; font-size: .95rem; }
+.pares-jojo th:not(:first-child) { width: clamp(60px,20%,95px); text-align:center; }
+.pares-jojo thead th { padding-bottom:8px; color:var(--tom); font-size:.88rem; }
+.pares-jojo th:last-child { color:var(--ouro); }
+.pares-jojo td,.pares-jojo tbody th { border-top:1px solid var(--borda); padding:6px 3px; }
+.pares-jojo td input { width:100%; text-align:center; padding:6px 2px; font-weight:700; color:var(--tom); }
+.pares-jojo td:last-child input { color:var(--ouro); }
+.perfil-aura { display:grid; grid-template-columns: minmax(0,2fr) minmax(0,3fr); align-items:center; gap:24px; }
+.perfil-aura canvas { width:100%; max-width:440px; justify-self:center; background:#23172f; }
+.perfil-aura .grade-campos { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+.colar-jojo textarea { width:100%; min-height: min(33vh,260px); }
+@media (max-width: 800px) {
+  .perfil-aura { grid-template-columns:minmax(0,1fr); }
+  .perfil-aura .grade-campos { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .perfil-aura select { font-size:.91rem; padding-left:6px; padding-right:26px; }
+}
+@media screen {
+  [data-sistema="jojo"] :is(#sistema-ficha,.faixa,.legenda strong,.valor) {
+    font-weight:400; letter-spacing:.055em; line-height:1.1;
+  }
+  #sistemas [data-sistema="jojo"] strong { font-size:1.33rem; }
+  .personagem[data-sistema="jojo"] #sistema-ficha { font-size:clamp(2.6rem,5.4vw,4.8rem); text-shadow:3px 3px #862965; }
+  [data-sistema="jojo"] h3.faixa { color:#ffe28b; font-size:1.75rem; }
+  [data-sistema="jojo"] h3.faixa::before { content:"★"; font: 1.2rem sans-serif; margin-right:12px; color:var(--ouro); }
+  .personagem[data-sistema="jojo"] .ficha-bloco { box-shadow:5px 5px #100914; }
+  .personagem[data-sistema="jojo"] :is(.ficha-bloco,.topo) {
+    background-image:radial-gradient(#db95ff30 1px,transparent 1.5px),linear-gradient(100deg,var(--painel) 46%,transparent);
+    background-size:7px 7px,auto;
+  }
+  .personagem[data-sistema="jojo"] .topo {
+    background:radial-gradient(#db95ff30 1px,transparent 1.5px) 0 0/7px 7px,
+      linear-gradient(106deg,#2a153d 50%,#b83e81 50% 51%,#ffd978 51% 51.6%,#381f4a88 52%,transparent 73%),
+      var(--arte) right 43% / 56% auto no-repeat,var(--painel);
+    padding-right:57%; border-bottom-color:var(--tom);
+  }
+  .sistema[data-sistema="jojo"] img { object-position:center 39%; }
+  @media (max-width:760px) {
+    .personagem[data-sistema="jojo"] .topo {
+      background:linear-gradient(0deg,#23172f 22%,#23172fc7 52%,transparent 90%),
+        var(--arte) center 44% / cover;
+      padding:100px 18px 20px;
+    }
   }
 }

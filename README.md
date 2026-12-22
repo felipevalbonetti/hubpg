@@ -7,9 +7,9 @@
 - **Campanhas** reúne o resumo, os personagens e o diário de cada mesa. Para vincular uma nova ficha à campanha, use **Criar personagem** dentro dela.
 - **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador. O d100 usa dezenas e unidades, com 00 e 0 valendo 100. O total considera todos os resultados, mesmo quando a bandeja mostra apenas os primeiros dados. O botão **Rolar** anima os dados até pararem no resultado. A opção **Animar rolagem** segue a preferência de movimento reduzido até você fazer uma escolha própria neste navegador.
 
-O rodapé **Créditos das ilustrações** identifica cada obra, artista e fonte. A capa e os seis sistemas usam imagens encontradas no Yandex Imagens, com arquivos do Wikimedia Commons e do artista Ansimuz. As reproduções foram redimensionadas e convertidas para WebP. A fotografia de *Circe Invidiosa* é de [Sailko](https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg), sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A arte de [Ansimuz](https://ansimuz.itch.io/cyberpunk-street-environment) está sob CC0.
+O rodapé **Créditos das ilustrações** identifica cada obra, artista e fonte. A capa e os sete sistemas usam imagens encontradas no Yandex Imagens, com arquivos do Wikimedia Commons e do artista Ansimuz. As reproduções foram redimensionadas e convertidas para WebP. A fotografia de *Circe Invidiosa* é de [Sailko](https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg), sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A arte de [Ansimuz](https://ansimuz.itch.io/cyberpunk-street-environment) está sob CC0.
 
-A Conduta usa Tinos e uma amostra da faixa de tinta da ficha fornecida. Shadowdark usa UnifrakturCook e IM Fell English SC. As fontes e suas licenças ficam em `assets/`.
+A Conduta usa Tinos em branco e reserva a textura de tinta para bordas e divisórias. JoJo usa Bangers nos títulos. Shadowdark usa UnifrakturCook e IM Fell English SC. As fontes e suas licenças ficam em `assets/`.
 
 ## Publicar no GitHub Pages
 
@@ -62,7 +62,10 @@ Cada campanha tem o botão **Criar personagem**, que abre a ficha do sistema de 
 | `dnd5e` | D&D 5e | Livro do Jogador 2014, nível 1: compra de pontos ou rolagem, bônus de raça, PV, CA, salvaguardas e perícias |
 | `cyberpunk` | Cyberpunk RED | Pontos de vida, humanidade, sorte, limiar de ferimento grave, teste de morte e bases das perícias. Aplique modificadores de implantes e armaduras manualmente. |
 | `shadowdark` | Shadowdark | Rolagem de 3d6 por atributo, modificadores, CA sem armadura e espaços de equipamento. Informe os PV, a CA equipada e o progresso de nível. |
+| `jojo` | JoJo’s Bizarre Adventure | Cinco atributos, 26 perícias e vida em colunas de Usuário e Aura. Poderes e notas de A a E ficam a critério da mesa. |
 | `livre` | Ficha livre | Nada: você escreve atributos, recursos e perícias do jeito do seu sistema |
+
+Em **JoJo**, use **Colar ficha** e cole o texto desde o campo Nome. O importador reconhece valores como `Vida: 12/14 | 15/22` e `Intuição: +2 / +4`. Para facilitar a leitura dos poderes, comece cada um em uma linha com o nome seguido de dois-pontos. Confira o resumo e selecione **Criar nova ficha**. Confira os valores após importar. O texto é processado no navegador.
 
 A ficha avisa quando algo foge das regras, mas não bloqueia. As fichas ficam salvas **no navegador de quem as criou**, então para guardar ou mandar para o mestre use **Exportar JSON** (e **Importar JSON** para abrir de novo) ou **Imprimir** (também serve para salvar em PDF). **Copiar resumo** gera o bloco para colar em `personagens` no `campanhas.js`.
 
@@ -76,6 +79,7 @@ Abra uma ficha e escolha **Baixar PDF**. O navegador gera o arquivo com os valor
 - **Ordem Paranormal** usa os dois arquivos de *Sobrevivendo ao Horror* fornecidos pelo responsável pelo projeto, com a versão editável de Kyuu. A ficha de agente usa NEX 5% e as regras de criação do livro básico. O retrato e os detalhes adicionais vão para um anexo. Para a outra ficha, abra **Ficha de série**, preencha a mesa e marque as regras opcionais. **Baixar PDF da série** exporta os dados da mesa separadamente. Eles são salvos com o personagem e as opções não alteram os cálculos do agente.
 - **D&D 5e** usa a [ficha de 2014 em inglês do D&D Beyond](https://media.dndbeyond.com/compendium-images/marketing/dnd_5e_charactersheet_formfillable.pdf). O editor cria personagens de nível 1. O nome de cada magia vai para o círculo escolhido e a descrição vai para o anexo.
 - **Cyberpunk RED** usa o modelo em português fornecido pelo responsável pelo projeto. Outras identidades vão para as notas e o campo Aliados tem espaço próprio. O seletor de localização distribui o cyberware pelos espaços da terceira página.
+- **JoJo** usa um modelo da comunidade com 104 campos editáveis em duas páginas. O gráfico reflete as notas no momento da exportação. Poderes além do sexto e textos que excedem o espaço seguem em anexo.
 - **Shadowdark** usa o modelo PT-BR fornecido, com 50 campos editáveis. Se a CA equipada estiver vazia, a exportação usa a CA sem armadura. Os 20 primeiros itens ficam na folha original. O excedente, o nome do jogador, o retrato e a história vão para um anexo quando preenchidos.
 - **Ficha livre** usa um PDF do HubPG com paginação automática.
 

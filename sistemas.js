@@ -576,6 +576,46 @@ var HUBPG_CARTAO = [
   };
 })();
 
+// JoJo · o sistema da mesa usa dois valores independentes para cada teste.
+(function () {
+  const campos = obj => Object.entries(obj).map(([id,rotulo])=>({id,rotulo}));
+  const pares = nomes => nomes.map(rotulo=>({id:hubpgNorm(rotulo).replace(/ /g,"-"),rotulo}));
+  const atributos = pares(["Destreza","Força","Constituição","Intelecto","Frequência"]);
+  const pericias = pares(["Acrobacia","Adestramento","Autocontrole","Bloquear","Carga","Ciências",
+    "Criação","Crime","Diplomacia","Esquiva","Fortitude","Furtividade","Intimidação","Intuição",
+    "Investigação","Lábia","Luta (Briga)","Luta (Arma)","Medicina","Percepção","Pilotagem","Precisão",
+    "Sobrevivência","Tecnologia","Tradição","Vontade"]);
+  const eixos = pares(["Poder","Velocidade","Alcance","Durabilidade","Precisão","Potencial"]);
+  SISTEMAS.jojo = {
+    id:"jojo", nome:"JoJo’s Bizarre Adventure", tema:"jojo",
+    aliases:["jojo","jojos","jo jo","jojo s bizarre adventure","jjba","bizar adventure","bizarre adventure"],
+    resumo:"Registre o usuário e sua Aura lado a lado. Preencha os valores conforme as regras da mesa.",
+    modelo:"Ficha da comunidade · Usuário e Aura em duas páginas",
+    identidade:campos({nome:"Nome",jogador:"Jogador",aura:"Aura / Stand",genero:"Gênero e sexualidade",
+      idade:"Idade",nacionalidade:"Nacionalidade",antecedente:"Antecedente",dinheiro:"Dinheiro",fichas:"Fichas"}),
+    pares:[...atributos,...pericias], eixos,
+    recursos:()=>[
+      {id:"pv",rotulo:"PV",nome:"Vida do usuário",max:null},
+      {id:"pvAura",rotulo:"PV",nome:"Vida da Aura",max:null}
+    ],
+    layout:[
+      {tipo:"identidade"},
+      {tipo:"pares",titulo:"Atributos",itens:atributos},
+      {tipo:"recursos"},
+      {tipo:"campos",titulo:"Combate",itens:campos({defesa:"Defesa",resistencias:"Resistências",
+        iniciativa:"Iniciativa",deslocamento:"Deslocamento",sobrevida:"Sobrevida da Aura",
+        alcanceAura:"Alcance da Aura",alcance:"Bônus de alcance",poder:"Bônus de poder"})},
+      {tipo:"pares",titulo:"Perícias",itens:pericias,bonus:true},
+      {tipo:"radar",titulo:"Perfil da Aura"},
+      {tipo:"lista",id:"poderes",titulo:"Poderes de Aura",campos:HUBPG_CARTAO},
+      {tipo:"texto",id:"qualidades",titulo:"Qualidades e defeitos"},
+      {tipo:"texto",id:"inventario",titulo:"Inventário"},
+      {tipo:"texto",id:"aparencia",titulo:"Aparência"},
+      {tipo:"texto",id:"historia",titulo:"História e anotações"}
+    ]
+  };
+})();
+
 // ---------------------------------------------------------------------
 //  FICHA LIVRE (qualquer outro sistema)
 // ---------------------------------------------------------------------
@@ -635,7 +675,7 @@ var HubPGSistemas = {
     // Campanhas anteriores à inclusão destes sistemas usavam o modelo livre.
     if (c.sistemaId === "livre") {
       const reconhecido = acharSistema(c.sistema);
-      if (["cyberpunk","shadowdark"].includes(reconhecido.id)) return reconhecido;
+      if (["cyberpunk","shadowdark","jojo"].includes(reconhecido.id)) return reconhecido;
     }
     return acharSistema(c.sistemaId || c.sistema);
   },

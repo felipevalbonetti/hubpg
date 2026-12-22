@@ -685,6 +685,8 @@
     sis.layout.forEach(function (d) {
       var no = null;
       if (d.tipo === "identidade") no = blocoIdentidade();
+      else if (d.tipo === "pares") no = HubPGJojo.pares(d, f, salvar);
+      else if (d.tipo === "radar") no = HubPGJojo.radar(sis, f, salvar);
       else if (d.tipo === "avisos") no = blocoAvisos(ctx);
       else if (d.tipo === "atributos") no = blocoAtributos(ctx);
       else if (d.tipo === "recursos") no = blocoRecursos(ctx);
@@ -751,7 +753,7 @@
   }
 
   function resumoParaCampanha() {
-    var classe = textoOpcao("classe", f.ident.classe) || f.ident["arvore-classe"] || "";
+    var classe = textoOpcao("classe", f.ident.classe) || f.ident["arvore-classe"] || f.ident.aura || "";
     var hist = (f.textos.historia || "").replace(/\s+/g, " ").trim();
     var obj = {
       nome: f.ident.nome || "Sem nome",
@@ -829,6 +831,17 @@
     ferr.appendChild(botao("Novo", "btn btn-claro", function () {
       novaFicha(); render(); atualizarSeletor(); atualizarEndereco(""); setStatus("Nova ficha em branco.");
     }));
+    if (sis.id === "jojo") {
+      ferr.appendChild(botao("Colar ficha", "btn btn-claro", function () {
+        HubPGJojo.colar(sis, function (dados) {
+          novaFicha();
+          Object.assign(f, dados);
+          salvar();
+          render();
+          raiz.focus();
+        });
+      }));
+    }
     ferr.appendChild(botao("Exportar JSON", "btn btn-claro", exportar));
 
     var arq = el("input");

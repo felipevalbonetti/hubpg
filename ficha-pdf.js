@@ -94,7 +94,7 @@
       dados[r.id+"-max"]=r.max;
       dados[r.id]=f.atuais[r.id] ?? r.max;
     }
-    const calculados=sistema.derivados(f,v);
+    const calculados=sistema.derivados?.(f,v) || [];
     const valores=Object.fromEntries(calculados.map(d=>[d.rotulo,d.valor]));
     const itens=id=>f.listas[id] || [];
     const juntar=id=>itens(id).map(item=>[item.nome,item.texto].filter(Boolean).join(" — ")).join("\n");
@@ -159,6 +159,25 @@
       }
       anexar("Magias",descricoes);
     }
+    if (sistema.id==="jojo") {
+      function vida(id) {
+        const max=f.maximos[id] ?? 0;
+        return (f.atuais[id] ?? max)+" / "+max;
+      }
+      dados.vida=vida("pv");
+      dados.vidaAura=vida("pvAura");
+      dados.aura2=f.ident.aura;
+      for (const eixo of sistema.eixos) dados["nota-"+eixo.id]=f.escolhas[eixo.id];
+      const pericias=sistema.layout.find(b=>b.tipo==="pares" && b.bonus);
+      for (const {id} of pericias.itens) {
+        for (const prefixo of ["usuario-","aura-"]) {
+          const n=f.numeros[prefixo+id];
+          if (n!=="" && n!=null && Number(n)>=0) dados[prefixo+id]="+"+Number(n);
+        }
+      }
+      tabela("poderes",6);
+      return dados;
+    }
     if (sistema.id==="shadowdark") {
       for (const a of sistema.atributos.lista) {
         dados["mod-"+a.id]=hubpgSinal(sistema.atributos.modificador(v[a.id]));
@@ -205,10 +224,10 @@
   async function gerar(sistema,f,ctx,campanha,serie) {
     const { PDFDocument,StandardFonts,rgb }=await biblioteca();
     const conduta=sistema.id==="conduta";
-    const modelo=["ordem","cyberpunk","dnd5e","conduta","shadowdark"].includes(sistema.id);
+    const modelo=["ordem","cyberpunk","dnd5e","conduta","shadowdark","jojo"].includes(sistema.id);
     let pdf;
     if (modelo) {
-      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf?v=arte4");
+      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf?v=aura5");
       if (!resposta.ok) throw new Error("Modelo indisponível.");
       pdf=await PDFDocument.load(await resposta.arrayBuffer());
     } else pdf=await PDFDocument.create();
@@ -270,6 +289,22 @@
         }
       } else {
         valores=preencherModelo(sistema,f,ctx,form,grupos);
+        if (sistema.id==="jojo") {
+          retrato(pagina,443,652,122,105);
+          // Centro e divisões do gráfico impresso na segunda página do modelo.
+          const perfil=pdf.getPage(1);
+          const pontos=sistema.eixos.map(({id},i)=>{
+            const r=15*HubPGJojo.raio(f.escolhas[id]);
+            return r ? {x:150+r*Math.sin(i*Math.PI/3),y:657+r*Math.cos(i*Math.PI/3)} : null;
+          });
+          const color=rgb(.71,.16,.42);
+          pontos.forEach((start,i)=>{
+            if (!start) return;
+            const end=pontos[(i+1)%pontos.length];
+            if (end) perfil.drawLine({start,end,color,thickness:1.8});
+            perfil.drawCircle({...start,size:3,color});
+          });
+        }
         if (sistema.id==="dnd5e") retrato(pdf.getPage(1),36,444,162,218);
         if (sistema.id==="cyberpunk") retrato(pagina,18,394,181,128);
         if (foto && ["ordem","shadowdark"].includes(sistema.id)) grupos.unshift(["Retrato",[]]);

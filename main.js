@@ -15,7 +15,7 @@
   var categorias = {
     ordem: "Investigação e terror", dnd5e: "Fantasia medieval",
     conduta: "Mistério sobrenatural", cyberpunk: "Distopia futurista",
-    shadowdark: "Masmorras e terror", livre: "Sistema personalizado"
+    shadowdark: "Masmorras e terror", jojo: "Usuário e Aura", livre: "Sistema personalizado"
   };
   var sistemas = HubPGSistemas.SISTEMAS;
   function cartao(id, titulo, detalhe, destino, compacto) {
