@@ -159,8 +159,18 @@
       }
       anexar("Magias",descricoes);
     }
+    if (sistema.id==="shadowdark") {
+      for (const a of sistema.atributos.lista) {
+        dados["mod-"+a.id]=hubpgSinal(sistema.atributos.modificador(v[a.id]));
+      }
+      const max=f.maximos.pv;
+      dados.vida=[f.atuais.pv ?? max,max].filter(n=>n!=null && n!=="").join(" / ");
+      if (dados.ca==null || dados.ca==="") dados.ca=valores["CA sem armadura"];
+      tabela("equipamentos",20);
+      anexar("Anotações",[dados.jogador && "Jogador: "+dados.jogador,dados.historia].filter(Boolean));
+    }
     if (sistema.id==="cyberpunk") {
-      dados.notas=[dados.jogador && "Jogador: "+dados.jogador,dados.notas].filter(Boolean).join("\n");
+      dados.notas=[dados.jogador && "Jogador: "+dados.jogador,dados.aliases && "Outras identidades: "+dados.aliases,dados.notas].filter(Boolean).join("\n");
       dados.grave=valores["Limiar de ferimento grave"];
       dados.morte=valores["Teste de morte"];
       dados["emp-max"]=v.emp;
@@ -171,7 +181,7 @@
         dados["base-"+(i+1)]=Number(dados[p.attr])+Number(dados[p.id]);
       });
       tabela("armas",6);
-      tabela("equipamentos",18);
+      tabela("equipamentos",19);
       tabela("amigos",3);
       tabela("amores",3);
       tabela("inimigos",3);
@@ -195,10 +205,10 @@
   async function gerar(sistema,f,ctx,campanha,serie) {
     const { PDFDocument,StandardFonts,rgb }=await biblioteca();
     const conduta=sistema.id==="conduta";
-    const modelo=["ordem","cyberpunk","dnd5e","conduta"].includes(sistema.id);
+    const modelo=["ordem","cyberpunk","dnd5e","conduta","shadowdark"].includes(sistema.id);
     let pdf;
     if (modelo) {
-      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf");
+      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf?v=arte4");
       if (!resposta.ok) throw new Error("Modelo indisponível.");
       pdf=await PDFDocument.load(await resposta.arrayBuffer());
     } else pdf=await PDFDocument.create();
@@ -261,8 +271,8 @@
       } else {
         valores=preencherModelo(sistema,f,ctx,form,grupos);
         if (sistema.id==="dnd5e") retrato(pdf.getPage(1),36,444,162,218);
-        if (sistema.id==="cyberpunk") retrato(pagina,59,457,142,134);
-        if (sistema.id==="ordem" && foto) grupos.unshift(["Retrato do agente",[]]);
+        if (sistema.id==="cyberpunk") retrato(pagina,18,394,181,128);
+        if (foto && ["ordem","shadowdark"].includes(sistema.id)) grupos.unshift(["Retrato",[]]);
       }
       const extras=[];
       for (const campo of form.getFields()) {
@@ -329,7 +339,7 @@
     for (const [titulo,itens] of grupos) {
       if (!pagina || y<103) novaPagina();
       secao(titulo);
-      if (titulo==="Retrato do agente") {
+      if (titulo==="Retrato") {
         retrato(pagina,36,y-154,154,154);
         y-=174;
         continue;

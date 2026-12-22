@@ -61,7 +61,7 @@ textarea { resize: vertical; min-height: 114px; }
 .rolar { background: #f6ba6909; border-color: #b28651; color: var(--ouro); font-weight: 600; }
 
 /* Entrada e galeria */
-.capa { background: linear-gradient(0deg,var(--fundo),transparent 28%),linear-gradient(90deg,#0e0e11ad,transparent 65%),url(assets/aventura.webp) center 48%/cover; }
+.capa { background: linear-gradient(0deg,var(--fundo),transparent 28%),linear-gradient(90deg,#0e0e11ad,transparent 65%),url(assets/aventura.webp?v=arte4) center 53%/cover; }
 .capa .limite { padding-block: clamp(76px,7vw,118px) clamp(82px,8vw,140px); }
 .capa h1 { font-size: clamp(3.25rem,5vw,4.9rem); font-weight: 600; letter-spacing: -.05em; line-height: 1.07; }
 .capa h1 em { font-style: normal; color: var(--ouro); }
@@ -222,7 +222,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   .portal nav { gap: 0; justify-content: space-between; }
   .portal nav a { font-size: .89rem; gap: 6px; }
   .rolar { font-size: .9rem; min-height: 40px; padding: 8px 12px; }
-  .capa { background: linear-gradient(to top,var(--fundo) 0%,#0e0e11eb 33%,transparent 76%),url(assets/aventura.webp) 82% top/auto 77% no-repeat; }
+  .capa { background: linear-gradient(to top,var(--fundo) 0%,#0e0e11eb 33%,transparent 76%),url(assets/aventura.webp?v=arte4) 82% top/auto 77% no-repeat; }
   .capa .limite { padding-block: clamp(142px,40vw,200px) 26px; }
   .capa p { margin: 13px 0 20px; max-width: 95%; color: #eceae6; }
   .capa h1 { font-size: clamp(2rem,9.6vw,3.2rem); text-shadow: 0 2px 8px #060506; }
@@ -291,45 +291,59 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 .treino input { padding: 6px; text-align: center; }
 .treino small,.treino output { text-align: center; color: var(--tom); font-weight: 700; }
 .treino output { color: var(--ouro); font-size: 1.1rem; }
-@media (min-width: 881px) {
-  #sistemas { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; }
-  #sistemas .sistema { aspect-ratio: auto; min-height: clamp(206px,17vw,245px); }
-  #sistemas .legenda { padding: clamp(12px,1.15vw,18px); }
-  #sistemas strong { font-size: clamp(1.04rem,1.5vw,1.34rem); }
+@media (min-width: 651px) {
+  #sistemas { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+  #sistemas .sistema { aspect-ratio: auto; min-height: clamp(215px,18vw,262px); }
+  #sistemas .legenda { padding: clamp(12px,1.08vw,18px); }
 }
-@media (max-width: 880px) {
-  #sistemas .sistema:last-child { grid-column: 1/-1; aspect-ratio: auto; min-height: 160px; }
+@media (min-width: 1200px) {
+  #sistemas { grid-template-columns: repeat(6,minmax(0,1fr)); gap: 12px; }
+  #sistemas strong { font-size: clamp(1rem,1.28vw,1.14rem); }
+  #sistemas .legenda span { font-size: .855rem; line-height: 1.3; }
 }
+.creditos { margin: 14px auto 0; max-width: 660px; }
+.creditos summary { color: var(--ouro); cursor: pointer; }
+.creditos ul { text-align: left; padding: 0; list-style: none; }
+.creditos li { border-bottom: 1px solid var(--borda); padding: 8px 0; }
+.creditos a { text-decoration: underline; text-underline-offset: 3px; color: var(--texto); }
+.creditos p { text-align: left; }
 
 @font-face { font-family: Cinzel; font-weight: 400 900; font-display: swap; src: url(assets/cinzel.ttf); }
 @font-face { font-family: Chakra; font-weight: 700; font-display: swap; src: url(assets/chakrapetch.ttf); }
 @font-face { font-family: Elite; font-display: swap; src: url(assets/specialelite.ttf); }
-@font-face { font-family: BlackOps; font-display: swap; src: url(assets/blackopsone.ttf); }
+@font-face { font-family: Tinos; font-display: swap; src: url(assets/tinos.ttf); }
+@font-face { font-family: Unifraktur; font-weight: 700; font-display: swap; src: url(assets/unifrakturcook.ttf); }
+@font-face { font-family: Fell; font-display: swap; src: url(assets/imfellenglishsc.ttf); }
 @media screen {
   [data-sistema="dnd5e"] {
     --titulo: Cinzel, Georgia, serif; --tom: #f1c783; --ouro: #f3bb70; --borda: #79532f;
     --fundo: #160f0c; --painel: #251914; --campo: #170f0d; --suave: #d5c3af;
-    --arte: url(assets/dnd5e.webp); --foco: 13%; --linha: 4px double var(--borda); --raio: 4px;
+    --arte: url(assets/dnd5e.webp?v=arte4); --foco: 12%; --linha: 4px double var(--borda); --raio: 4px;
   }
   [data-sistema="ordem"] {
     --titulo: Elite, "Courier New", monospace; --tom: #f1eae2; --ouro: #ff8277; --borda: #60575a;
     --fundo: #101011; --painel: #1b1b1d; --campo: #121214; --suave: #c8c5c3;
-    --arte: url(assets/ordem.webp); --linha: 1px dashed #887b76; --raio: 0px;
+    --arte: url(assets/ordem.webp?v=arte4); --linha: 1px dashed #887b76; --raio: 0px;
   }
   [data-sistema="cyberpunk"] {
     --titulo: Chakra, sans-serif; --tom: #63e9ef; --ouro: #ff6570; --borda: #453446;
     --fundo: #090d15; --painel: #131826; --campo: #090e18; --suave: #c5cadb;
-    --arte: url(assets/cyberpunk.webp); --foco: 19%; --linha: 2px solid #f03c53; --raio: 1px;
+    --arte: url(assets/cyberpunk.webp?v=arte4); --foco: 60%; --linha: 2px solid #f03c53; --raio: 1px;
   }
   [data-sistema="conduta"] {
-    --titulo: BlackOps, Impact, sans-serif; --tom: #d4ded6; --ouro: #bad8c9; --borda: #455952;
-    --fundo: #0a100f; --painel: #141d1c; --campo: #0b1312; --suave: #bbcac5;
-    --arte: url(assets/conduta.webp); --linha: 3px solid #97afa4; --raio: 3px;
+    --titulo: Tinos, "Times New Roman", serif; --tom: #f7f5ed; --ouro: #ded7bd; --borda: #504e48;
+    --fundo: #0e0e0d; --painel: #191917; --campo: #10100f; --suave: #ccc9be;
+    --arte: url(assets/conduta.webp?v=arte4); --foco: 12%; --linha: 2px solid #a6a296; --raio: 0px;
+  }
+  [data-sistema="shadowdark"] {
+    --titulo: Fell, Georgia, serif; --tom: #f8e7c3; --ouro: #e8a54b; --borda: #716048;
+    --fundo: #100f0e; --painel: #1d1b17; --campo: #10100f; --suave: #cec5b5;
+    --arte: url(assets/shadowdark.webp?v=arte4); --foco: 39%; --linha: 2px solid #a18c69; --raio: 1px;
   }
   [data-sistema="livre"] {
     --titulo: Lora, Georgia, serif; --tom: #d5baff; --ouro: #cbabfa; --borda: #53416c;
     --fundo: #110e1b; --painel: #1f192d; --campo: #151121; --suave: #cbc4da;
-    --arte: url(assets/livre.webp); --foco: 17%; --linha: 1px solid #8c70b3; --raio: 20px;
+    --arte: url(assets/livre.webp?v=arte4); --foco: 15%; --linha: 1px solid #8c70b3; --raio: 20px;
   }
   .personagem .portal { --titulo: Lora, Georgia, serif; --ouro: #f6ba69; }
   .personagem .moldura { padding-top: 26px; }
@@ -371,12 +385,33 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   [data-sistema="ordem"] h3.faixa { border-left: 6px solid #c34c49; padding: 5px 0 0 12px; text-transform: uppercase; }
   [data-sistema="ordem"] :is(.pericia,.atributo,.derivado,.retrato-vazio) { border-style: dashed; }
   [data-sistema="ordem"] .campo :is(input,select) { border-width: 0 0 1px; border-bottom-color: #958887; }
-  [data-sistema="conduta"] :is(h1,h3,.legenda strong,.valor,.faixa) { font-weight: 400; text-transform: uppercase; }
-  [data-sistema="conduta"] h3.faixa { padding-bottom: 8px; border-bottom: 1px solid var(--borda); }
-  [data-sistema="conduta"] h3.faixa::after {
-    content: ""; display: inline-block; margin-left: 14px; width: 42px; height: .62em;
-    background: repeating-linear-gradient(120deg,transparent 0 3px,var(--borda) 3px 6px);
+  [data-sistema="conduta"] :is(h1,h3,.legenda strong,.valor,.faixa) {
+    font-weight: 400; text-transform: uppercase; letter-spacing: .01em;
   }
+  [data-sistema="conduta"] :is(#sistema-ficha,h3.faixa), #sistemas [data-sistema="conduta"] strong {
+    color: white; background: #000 url(assets/tinta.webp) left center / auto 100% repeat-x;
+    line-height: 1.1; padding: .23em .44em; text-shadow: 0 1px 2px #000;
+  }
+  [data-sistema="conduta"] #sistema-ficha, #sistemas [data-sistema="conduta"] strong { width: fit-content; }
+  [data-sistema="conduta"] h3.faixa { font-size: 1.55rem; }
+  [data-sistema="conduta"] .campo label { font: 1.14rem var(--titulo); }
+  [data-sistema="shadowdark"] :is(#sistema-ficha,.legenda strong,.campanha h2) {
+    font-family: Unifraktur, Georgia, serif; font-weight: 700; letter-spacing: .012em;
+  }
+  [data-sistema="shadowdark"] #sistema-ficha { font-size: clamp(2.45rem,5vw,4.25rem); line-height: 1; }
+  #sistemas [data-sistema="shadowdark"] strong { font-size: clamp(1.25rem,6.45vw,1.55rem); }
+  [data-sistema="shadowdark"] .ficha-bloco { border: 2px solid var(--borda); outline: 1px solid #92826155; outline-offset: -6px; }
+  [data-sistema="shadowdark"] h3.faixa { font: 400 1.55rem var(--titulo); display: flex; align-items: center; gap: .6em; }
+  [data-sistema="shadowdark"] h3.faixa::after { content: ""; flex: 1; height: 5px; background: linear-gradient(2deg,var(--borda), transparent 70%); clip-path: polygon(0 30%,100% 0,92% 50%,100% 80%,0 75%); }
+  [data-sistema="shadowdark"] .atributo { background: #e0d4bd; color: #1c1713; border: 2px solid #100f0d; outline: 1px solid #cec09f; }
+  [data-sistema="shadowdark"] .atributo :is(.sigla,.mod,.nome) { color: #3d291a; }
+  [data-sistema="shadowdark"] .atributo .sigla { font: 1.2rem var(--titulo); }
+  [data-sistema="shadowdark"] .atributo .valor { font-weight: 400; }
+  .sistema[data-sistema="conduta"] img, .sistema[data-sistema="livre"] img { object-position: center 15%; }
+  .sistema[data-sistema="dnd5e"] img { object-position: center 21%; }
+  .sistema[data-sistema="ordem"] img { object-position: 61% center; }
+  .sistema[data-sistema="cyberpunk"] img { object-position: 63% center; }
+  .sistema[data-sistema="shadowdark"] img { object-position: center 42%; }
   [data-sistema="cyberpunk"] :is(h1,h3,.legenda strong,.valor,.faixa) { font-weight: 700; text-transform: uppercase; }
   [data-sistema="cyberpunk"] h3.faixa::before { content: "// "; color: var(--ouro); }
   [data-sistema="cyberpunk"] .ficha-bloco, [data-sistema="cyberpunk"] .topo, .sistema[data-sistema="cyberpunk"] {
@@ -391,9 +426,11 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   }
   [data-sistema="livre"] .ficha-bloco { box-shadow: inset 0 3px 0 #b991ff30; }
   @media (max-width: 760px) {
+    .personagem[data-sistema="shadowdark"] { --foco: 68%; }
+    .personagem[data-sistema="conduta"] { --foco: 26%; }
     .personagem .topo,.campanha[data-sistema] > h2 {
       background: linear-gradient(0deg,var(--painel) 10%,color-mix(in srgb,var(--painel) 83%,transparent) 57%,transparent),
-                  var(--arte) center 35% / cover;
+                  var(--arte) center var(--foco,30%) / cover;
       padding: 84px 18px 20px;
     }
     .personagem .topo h1 { font-size: clamp(1.8rem,7vw,2.6rem); }

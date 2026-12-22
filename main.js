@@ -14,7 +14,8 @@
 
   var categorias = {
     ordem: "Investigação e terror", dnd5e: "Fantasia medieval",
-    conduta: "Mistério sobrenatural", cyberpunk: "Distopia futurista", livre: "Sistema personalizado"
+    conduta: "Mistério sobrenatural", cyberpunk: "Distopia futurista",
+    shadowdark: "Masmorras e terror", livre: "Sistema personalizado"
   };
   var sistemas = HubPGSistemas.SISTEMAS;
   function cartao(id, titulo, detalhe, destino, compacto) {
@@ -22,7 +23,7 @@
     link.dataset.sistema = id;
     link.href = destino;
     var img = el("img");
-    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp";
+    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=arte4";
     img.alt = "";
     var texto = el("span", "legenda");
     texto.append(el("strong", "", titulo), el("span", "", detalhe));

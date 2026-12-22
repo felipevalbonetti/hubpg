@@ -52,6 +52,21 @@
   }
   marcar();
   window.addEventListener("hashchange", marcar);
+  const rodape = document.querySelector(".rodape");
+  if (rodape) rodape.insertAdjacentHTML("beforeend", `<details class="creditos">
+    <summary>Créditos das ilustrações</summary>
+    <ul>
+      <li>Capa · John Martin, <a href="https://commons.wikimedia.org/wiki/File:John_Martin_Le_Pandemonium_Louvre.JPG">Pandemonium</a></li>
+      <li>Ordem Paranormal · Henry Fuseli, <a href="https://commons.wikimedia.org/wiki/File:John_Henry_Fuseli_-_The_Nightmare.JPG">The Nightmare</a></li>
+      <li>A Conduta · Arnold Böcklin, <a href="https://commons.wikimedia.org/wiki/File:Arnold_Boecklin-fiedelnder_Tod.jpg">Autorretrato com a Morte tocando violino</a></li>
+      <li>D&amp;D 5e · Frank Dicksee, <a href="https://commons.wikimedia.org/wiki/File:Dicksee-Chivalry-1885.jpg">Chivalry</a></li>
+      <li>Cyberpunk RED · Ansimuz, <a href="https://ansimuz.itch.io/cyberpunk-street-environment">Cyberpunk Street Environment</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+      <li>Shadowdark · Gustave Doré, <a href="https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_Death_on_the_Pale_Horse_%281865%29.jpg">Death on the Pale Horse</a></li>
+      <li>Ficha livre · John William Waterhouse, <a href="https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg">Circe Invidiosa</a>. Fotografia de Sailko, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</li>
+    </ul>
+    <p>As obras históricas estão em domínio público. Imagens redimensionadas, convertidas para WebP e enquadradas para o HubPG.</p>
+  </details>`);
+
   const dialog = document.createElement("dialog");
   dialog.id = "dados";
   dialog.setAttribute("aria-labelledby", "titulo-dados");

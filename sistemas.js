@@ -466,6 +466,7 @@ var HUBPG_CARTAO = [
     int:"Inteligência", ref:"Reflexos", dex:"Destreza", tech:"Técnica", cool:"Presença",
     will:"Vontade", luck:"Sorte", move:"Movimento", body:"Corpo", emp:"Empatia"
   };
+  const siglas={int:"INT",ref:"REF",dex:"DES",tech:"TEC",cool:"COOL",will:"FVO",luck:"SOR",move:"MOV",body:"TCO",emp:"EMP"};
   const papeis = ["Rockerboy","Solo","Netrunner","Tech","Medtech","Media","Exec","Lawman","Fixer","Nomad"];
   const treinos = [
     "will Concentração", "int Ocultar e revelar objetos", "int Leitura labial", "int Percepção", "int Rastrear",
@@ -494,28 +495,28 @@ var HUBPG_CARTAO = [
   const lista = (id,titulo,obj) => ({tipo:"lista",id,titulo,campos:Object.entries(obj).map(([k,ph])=>({k,ph,tipo:"texto"}))});
   const vida = v => 10 + 5*Math.ceil((v.body + v.will)/2);
   SISTEMAS.cyberpunk = {
-    id:"cyberpunk", nome:"Cyberpunk RED", tema:"cyberpunk", aliases:["cyberpunk red","cyberpunk","cpred","cp red"],
+    id:"cyberpunk", nome:"Cyberpunk RED", siglas, tema:"cyberpunk", aliases:["cyberpunk red","cyberpunk","cpred","cp red"],
     resumo:"Crie seu edgerunner. Ajuste os atributos, níveis de perícia e implantes para a sua mesa.",
     identidade:[
-      ...campos({nome:"Apelido", jogador:"Jogador"}),
+      ...campos({nome:"Nome ou apelido", jogador:"Jogador"}),
       {id:"classe",rotulo:"Papel",tipo:"select",opcoes:papeis.map(p=>[p,p])},
-      ...campos({habilidade:"Habilidade de papel",rank:"Graduação",aliases:"Outras identidades"})
+      ...campos({habilidade:"Habilidade de papel",rank:"Graduação",aliados:"Aliados",aliases:"Outras identidades"})
     ],
     atributos:{
-      lista:Object.entries(atributos).map(([id,nome])=>({id,sigla:id.toUpperCase(),nome})),
+      lista:Object.entries(atributos).map(([id,nome])=>({id,sigla:siglas[id],nome})),
       modos:[{id:"livre",nome:"Manual",inicio:6,min:2,max:8, dica:"Use os valores de criação de 2 a 8. Registre os efeitos de implantes e armaduras nas anotações."}]
     },
     recursos:(f,v)=>[
       {id:"pv",rotulo:"PV",nome:"Pontos de vida",max:vida(v)},
       {id:"hum",rotulo:"HUM",nome:"Humanidade",max:v.emp*10},
-      {id:"sorte",rotulo:"LUCK",nome:"Sorte",max:v.luck}
+      {id:"sorte",rotulo:"SOR",nome:"Sorte",max:v.luck}
     ],
     derivados:(f,v)=>[
       {rotulo:"Limiar de ferimento grave",valor:Math.ceil(vida(v)/2)},
       {rotulo:"Teste de morte",valor:v.body}
     ],
     atributoTreino:(f,v,attr)=>attr==="emp" ? Math.min(v.emp,Math.floor((f.atuais.hum ?? v.emp*10)/10)) : v[attr],
-    treinos, implantes, modelo:"PDF oficial em inglês · R. Talsorian Games",
+    treinos, implantes, modelo:"Ficha em português · Personagem, trajetória e cyberware",
     layout:[
       {tipo:"identidade"},{tipo:"atributos"},{tipo:"recursos"},{tipo:"derivados"},
       grupo("Condições",{feridas:"Lesões críticas",vicios:"Vícios"}),
@@ -523,19 +524,54 @@ var HUBPG_CARTAO = [
       {tipo:"treinos"},
       grupo("Especialidades",{idioma2:"Idioma 2",idioma3:"Idioma 3",area2:"Área 2",area3:"Área 3",ciencia1:"Ciência 1",ciencia2:"Ciência 2",instrumento1:"Instrumento 1",instrumento2:"Instrumento 2"}),
       lista("armas","Armas",{nome:"Arma",dano:"Dano",municao:"Munição",cadencia:"Cadência",texto:"Notas"}),
-      ...[["cabeca","Cabeça"],["torso","Corpo"],["escudo","Escudo"]].map(([id,nome])=>grupo("Armadura · "+nome,{[id]:"Modelo",[id+"SP"]:"Proteção (SP)",[id+"Pen"]:"Penalidade"})),
+      ...[["cabeca","Cabeça"],["torso","Corpo"],["escudo","Escudo"],["outra","Outra"]].map(([id,nome])=>grupo("Armadura · "+nome,{[id]:"Modelo",[id+"SP"]:"Proteção (PB)",[id+"Pen"]:"Penalidade"})),
       {tipo:"lista",id:"equipamentos",titulo:"Equipamentos",campos:HUBPG_CARTAO},
       grupo("Recursos e moradia",{municao:"Munição extra",dinheiro:"Eurodólares",roupas:"Vestuário",moradia:"Moradia",aluguel:"Aluguel",estilo:"Estilo de vida"}),
       {tipo:"lista",id:"implantes",titulo:"Cyberware",campos:[
         {k:"local",ph:"Local",tipo:"select",opcoes:Object.entries(implantes)},
         {k:"nome",ph:"Implante",tipo:"texto"},{k:"texto",ph:"Dados",tipo:"texto"}
       ]},
-      grupo("Reputação e evolução",{pi:"PI atuais",piTotal:"PI totais",rep:"Reputação",eventos:"Eventos marcantes"}),
+      grupo("Reputação e evolução",{pi:"Experiência atual",piTotal:"Experiência total",rep:"Reputação",eventos:"Eventos marcantes"}),
       grupo("Trajetória",{origem:"Origem cultural",personalidade:"Personalidade",vestimenta:"Estilo de roupa",cabelo:"Cabelo",pessoas:"Visão das pessoas",valor:"O que mais valoriza",quem:"Pessoa importante",objeto:"Objeto especial",familia:"Família",infancia:"Infância",crise:"Crise familiar",objetivos:"Objetivos"}),
       lista("amigos","Amigos",{nome:"Nome e vínculo"}),
       lista("amores","Relacionamentos",{nome:"Nome e vínculo"}),
       lista("inimigos","Inimigos",{nome:"Quem",causa:"Motivo",recursos:"Recursos",reacao:"Reação ao encontro"}),
       {tipo:"texto",id:"historia",titulo:"História do papel"}
+    ]
+  };
+})();
+
+// Shadowdark PT-BR. O modelo de uma página inclui 20 linhas de equipamento.
+(function () {
+  const campos = itens => Object.entries(itens).map(([id,rotulo])=>({id,rotulo}));
+  const atributos = {for:"Força",des:"Destreza",con:"Constituição",int:"Inteligência",sab:"Sabedoria",car:"Carisma"};
+  SISTEMAS.shadowdark = {
+    id:"shadowdark", nome:"Shadowdark", tema:"shadowdark",
+    aliases:["shadowdark","shadow dark","shadowdark rpg"],
+    resumo:"Explore as masmorras à luz de uma tocha. Role os atributos e prepare seu equipamento.",
+    modelo:"Ficha editável em português · Shadowdark RPG",
+    identidade:campos({nome:"Nome", jogador:"Jogador", ancestralidade:"Ancestralidade", classe:"Classe",
+      titulo:"Título", alinhamento:"Alinhamento", antecedente:"Antecedente", divindade:"Divindade"}),
+    atributos:{
+      lista:Object.entries(atributos).map(([id,nome])=>({id,sigla:id.toUpperCase(),nome})),
+      modificador:valor=>Math.max(-4,Math.min(4,Math.floor((valor-10)/2))),
+      modos:[{id:"padrao",nome:"3d6 em ordem",inicio:10,min:1,max:18,dados:3,
+        dica:"Role 3d6 para cada atributo, em ordem. Se nenhum chegar a 14, você pode rolar o conjunto de novo. Use + e − para ajustar os valores."}]
+    },
+    recursos:()=>[{id:"pv",rotulo:"PV",nome:"Pontos de vida",max:null}],
+    derivados:(f,v)=>[
+      {rotulo:"CA sem armadura",valor:10+SISTEMAS.shadowdark.atributos.modificador(v.des)},
+      {rotulo:"Espaços de equipamento",valor:Math.max(10,v.for)}
+    ],
+    layout:[
+      {tipo:"identidade"}, {tipo:"atributos"}, {tipo:"derivados"}, {tipo:"recursos"},
+      {tipo:"numeros",titulo:"Defesa e evolução",itens:campos({ca:"CA equipada",nivel:"Nível",xp:"XP atual",xpMax:"Próximo nível (XP)"})},
+      {tipo:"texto",id:"ataques",titulo:"Ataques"},
+      {tipo:"texto",id:"talentos",titulo:"Talentos e magias"},
+      {tipo:"numeros",titulo:"Moedas",largo:true,itens:campos({po:"Ouro (PO)",pp:"Prata (PP)",pc:"Cobre (PC)"})},
+      {tipo:"lista",id:"equipamentos",titulo:"Equipamentos",campos:[{k:"nome",ph:"Item ou conjunto",tipo:"texto"}]},
+      {tipo:"texto",id:"livres",titulo:"Carga livre"},
+      {tipo:"texto",id:"historia",titulo:"História e anotações (anexo)"}
     ]
   };
 })();
@@ -596,8 +632,11 @@ var HubPGSistemas = {
   acharSistema: acharSistema,
   daCampanha: function (c) {
     if (!c) return SISTEMAS.livre;
-    // Campanhas antigas de Cyberpunk RED usavam o modelo livre.
-    if (c.sistemaId === "livre" && acharSistema(c.sistema).id === "cyberpunk") return SISTEMAS.cyberpunk;
+    // Campanhas anteriores à inclusão destes sistemas usavam o modelo livre.
+    if (c.sistemaId === "livre") {
+      const reconhecido = acharSistema(c.sistema);
+      if (["cyberpunk","shadowdark"].includes(reconhecido.id)) return reconhecido;
+    }
     return acharSistema(c.sistemaId || c.sistema);
   },
   nomes: function () {

@@ -6,6 +6,7 @@
     ["ordem", "Ordem Paranormal (preto e branco)"],
     ["fantasia", "Fantasia medieval"],
     ["cyberpunk", "Cyberpunk"],
+    ["shadowdark", "Shadowdark (masmorras)"],
     ["terror", "Terror"],
     ["espaco", "Ficção científica / espaço"],
     ["sangue", "Escuro e vermelho (ficha digital)"]

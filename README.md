@@ -7,7 +7,9 @@
 - **Campanhas** reúne o resumo, os personagens e o diário de cada mesa. Para vincular uma nova ficha à campanha, use **Criar personagem** dentro dela.
 - **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador. O d100 usa dezenas e unidades, com 00 e 0 valendo 100. O total considera todos os resultados, mesmo quando a bandeja mostra apenas os primeiros dados. O botão **Rolar** anima os dados até pararem no resultado. A opção **Animar rolagem** segue a preferência de movimento reduzido até você fazer uma escolha própria neste navegador.
 
-O site usa ilustrações originais, o símbolo de dado em `assets/d20.svg` e fontes locais DM Sans, Lora, Cinzel, Special Elite, Black Ops One e Chakra Petch. As licenças das fontes estão em `assets/`.
+O rodapé **Créditos das ilustrações** identifica cada obra, artista e fonte. A capa e os seis sistemas usam imagens encontradas no Yandex Imagens, com arquivos do Wikimedia Commons e do artista Ansimuz. As reproduções foram redimensionadas e convertidas para WebP. A fotografia de *Circe Invidiosa* é de [Sailko](https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg), sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A arte de [Ansimuz](https://ansimuz.itch.io/cyberpunk-street-environment) está sob CC0.
+
+A Conduta usa Tinos e uma amostra da faixa de tinta da ficha fornecida. Shadowdark usa UnifrakturCook e IM Fell English SC. As fontes e suas licenças ficam em `assets/`.
 
 ## Publicar no GitHub Pages
 
@@ -59,6 +61,7 @@ Cada campanha tem o botão **Criar personagem**, que abre a ficha do sistema de 
 | `conduta` | A Conduta | Segue a ficha oficial em PDF (AGI, FOR, INT, FRE, VIG, resistências, ataques, árvore). **Sem cálculos**: PV, SAN, PE e defesa são digitados à mão, porque as regras ainda não foram informadas |
 | `dnd5e` | D&D 5e | Livro do Jogador 2014, nível 1: compra de pontos ou rolagem, bônus de raça, PV, CA, salvaguardas e perícias |
 | `cyberpunk` | Cyberpunk RED | Pontos de vida, humanidade, sorte, limiar de ferimento grave, teste de morte e bases das perícias. Aplique modificadores de implantes e armaduras manualmente. |
+| `shadowdark` | Shadowdark | Rolagem de 3d6 por atributo, modificadores, CA sem armadura e espaços de equipamento. Informe os PV, a CA equipada e o progresso de nível. |
 | `livre` | Ficha livre | Nada: você escreve atributos, recursos e perícias do jeito do seu sistema |
 
 A ficha avisa quando algo foge das regras, mas não bloqueia. As fichas ficam salvas **no navegador de quem as criou**, então para guardar ou mandar para o mestre use **Exportar JSON** (e **Importar JSON** para abrir de novo) ou **Imprimir** (também serve para salvar em PDF). **Copiar resumo** gera o bloco para colar em `personagens` no `campanhas.js`.
@@ -72,7 +75,8 @@ Abra uma ficha e escolha **Baixar PDF**. O navegador gera o arquivo com os valor
 - **A Conduta** usa um formulário A4 baseado no modelo fornecido, sem o retrato de exemplo nem os scripts do original. Campos muito longos e linhas extras vão para um anexo. As marcas são representadas por X. O download mantém os campos do formulário editáveis.
 - **Ordem Paranormal** usa os dois arquivos de *Sobrevivendo ao Horror* fornecidos pelo responsável pelo projeto, com a versão editável de Kyuu. A ficha de agente usa NEX 5% e as regras de criação do livro básico. O retrato e os detalhes adicionais vão para um anexo. Para a outra ficha, abra **Ficha de série**, preencha a mesa e marque as regras opcionais. **Baixar PDF da série** exporta os dados da mesa separadamente. Eles são salvos com o personagem e as opções não alteram os cálculos do agente.
 - **D&D 5e** usa a [ficha de 2014 em inglês do D&D Beyond](https://media.dndbeyond.com/compendium-images/marketing/dnd_5e_charactersheet_formfillable.pdf). O editor cria personagens de nível 1. O nome de cada magia vai para o círculo escolhido e a descrição vai para o anexo.
-- **Cyberpunk RED** usa a [ficha em inglês da R. Talsorian Games](https://rtalsoriangames.com/wp-content/uploads/2020/11/RTG-CPR-CharacterSheet-Fillable.pdf). O seletor de localização distribui o cyberware pelos espaços da terceira página.
+- **Cyberpunk RED** usa o modelo em português fornecido pelo responsável pelo projeto. Outras identidades vão para as notas e o campo Aliados tem espaço próprio. O seletor de localização distribui o cyberware pelos espaços da terceira página.
+- **Shadowdark** usa o modelo PT-BR fornecido, com 50 campos editáveis. Se a CA equipada estiver vazia, a exportação usa a CA sem armadura. Os 20 primeiros itens ficam na folha original. O excedente, o nome do jogador, o retrato e a história vão para um anexo quando preenchidos.
 - **Ficha livre** usa um PDF do HubPG com paginação automática.
 
 Os formulários mantêm a arte das páginas de origem e têm novos campos editáveis sem scripts incorporados. As marcações usam X. Os cálculos são feitos pelo site no momento da exportação. Respeite os avisos de uso pessoal das fichas das editoras.

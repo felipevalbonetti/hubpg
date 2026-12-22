@@ -79,6 +79,7 @@
     sis.identidade.forEach(function (c) {
       if (c.tipo === "select") nf.ident[c.id] = c.opcoes[0][0];
     });
+    if (sis.id === "shadowdark") nf.numeros = {nivel:1,xp:0,xpMax:10};
     if (sis.regrasSerie && campanha) {
       nf.ident.serie = campanha.titulo;
       nf.ident.mestre = campanha.mestre;
@@ -367,12 +368,12 @@
     render();
   }
 
-  function rolar4d6() {
+  function rolarAtributos() {
     var m = modoAtual();
     sis.atributos.lista.forEach(function (a) {
-      var d = [0, 0, 0, 0].map(function () { return 1 + Math.floor(Math.random() * 6); });
-      d.sort(function (x, y) { return x - y; });
-      f.base[a.id] = Math.max(m.min, Math.min(m.max, d[1] + d[2] + d[3]));
+      var d = Array.from({length:m.dados || 4}, function () { return 1 + Math.floor(Math.random() * 6); });
+      d.sort(function (x, y) { return y - x; });
+      f.base[a.id] = Math.max(m.min, Math.min(m.max, d[0] + d[1] + d[2]));
     });
     salvar();
     render();
@@ -403,7 +404,10 @@
       });
       topo.appendChild(sel);
     }
-    if (m.rolagem) topo.appendChild(botao("Rolar 4d6 (descarta o menor)", "btn btn-claro", rolar4d6, "rolar"));
+    if (m.rolagem || m.dados) {
+      var texto = m.dados === 3 ? "Rolar 3d6 por atributo" : "Rolar 4d6 (descarta o menor)";
+      topo.appendChild(botao(texto, "btn btn-claro", rolarAtributos, "rolar"));
+    }
     if (m.orcamento != null) {
       topo.appendChild(el("span", "orcamento", "Pontos restantes: " + ctx.restante + " de " + m.orcamento));
     }
@@ -601,7 +605,7 @@
       });
       if (p.attr === "emp") b.addEventListener("humanidade", atualizar);
       atualizar();
-      linha.append(el("span", "", p.nome), el("small", "", p.attr.toUpperCase()), nivel, base);
+      linha.append(el("span", "", p.nome), el("small", "", sis.siglas[p.attr]), nivel, base);
       grade.appendChild(linha);
     }
     b.appendChild(grade);

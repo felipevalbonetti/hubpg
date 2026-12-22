@@ -1,7 +1,7 @@
 // Arquivo gerado pelo painel admin do HubPG (admin.html).
 // Pode ser editado a mão, desde que o conteúdo continue em formato JSON valido.
-// Temas disponiveis: ordem, fantasia, cyberpunk, terror, espaco, sangue.
-// Sistemas (sistemaId): ordem, conduta, dnd5e, cyberpunk, livre. Cada campanha ganha o botao
+// Temas disponiveis: ordem, fantasia, cyberpunk, shadowdark, terror, espaco, sangue.
+// Sistemas (sistemaId): ordem, conduta, dnd5e, cyberpunk, shadowdark, livre. Cada campanha ganha o botao
 // "Criar personagem" com a ficha do sistema escolhido.
 const CAMPANHAS = [
   {
