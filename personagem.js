@@ -273,7 +273,7 @@
       env.appendChild(g);
       if (sis.id === "jojo") {
         env.classList.add("identidade-jojo");
-        env.appendChild(HubPGJojo.retratos(f, salvar, reduzirImagem));
+        env.appendChild(HubPGJojo.retratos(f, salvar, setStatus));
       } else env.appendChild(blocoRetrato());
       b.appendChild(env);
     } else {
@@ -789,8 +789,8 @@
     }
   }
 
-  function exportar() {
-    var blob = new Blob([JSON.stringify(f, null, 2)], { type: "application/json" });
+  async function exportar() {
+    var blob = new Blob([JSON.stringify(await HubPGRetratos.pack(f), null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
     a.href = url;
@@ -803,7 +803,7 @@
 
   function importar(arquivo) {
     var leitor = new FileReader();
-    leitor.onload = function () {
+    leitor.onload = async function () {
       var obj;
       try { obj = JSON.parse(String(leitor.result)); } catch (e) { setStatus("Arquivo inválido."); return; }
       if (!obj || typeof obj !== "object" || Array.isArray(obj) || obj.sistema !== sis.id) {
@@ -813,6 +813,7 @@
       obj.id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       obj.campanha = campanhaId;
       delete obj.atualizado;
+      try { await HubPGRetratos.unpack(obj); } catch { setStatus("Não há espaço para importar os retratos."); return; }
       f = normalizar(obj);
       salvar();
       render();

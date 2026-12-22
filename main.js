@@ -59,43 +59,67 @@
   document.body.append(cursor);
   titulo.after(nome);
   const capa = document.querySelector(".capa");
-  const revelacao = el("div","arte-ativa");
-  capa.prepend(revelacao);
+  const slides = el("div","artes-capa");
+  capa.prepend(slides);
   const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
-  let ativo;
+  const desktop = matchMedia("(min-width:800px) and (hover:hover)");
+  let ativo, retorno;
+  function deslizar(link) {
+    const anterior=slides.lastElementChild;
+    const novo=el("div","arte-ativa");
+    const img=link?.querySelector("img");
+    if(img){
+      novo.style.backgroundImage='url("'+img.src+'")';
+      novo.style.backgroundPosition=getComputedStyle(img).objectPosition;
+    }
+    // A próxima arte cobre a anterior inteira, inclusive ao cruzar vários cartões rapidamente.
+    const direcao=ativo && link && (ativo.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_PRECEDING) ? -1 : 1;
+    if(anterior) {
+      for(const anim of anterior.getAnimations()) anim.cancel();
+      slides.replaceChildren(anterior);
+    }
+    slides.append(novo);
+    if(!anterior||reduzir.matches||!desktop.matches){anterior?.remove();return}
+    const anim=novo.animate([{transform:"translateX("+direcao*100+"%)"},{transform:"translateX(0)"}],
+        {duration:440,easing:"cubic-bezier(.2,.78,.25,1)"});
+    anim.onfinish=()=>anterior.remove();
+  }
+  deslizar(null);
   function revelar(link) {
+    clearTimeout(retorno);
     if (link === ativo) return;
+    deslizar(link);
     ativo=link;
     grade.classList.toggle("explorando",!!link);
     for (const item of grade.children) item.classList.toggle("em-foco",item===link);
     titulo.parentElement.classList.toggle("com-nome",!!link);
-    revelacao.classList.toggle("visivel",!!link);
     if (!link) {
       cursor.hidden=true;
       return;
     }
-    const img=link.querySelector("img");
-    revelacao.style.backgroundImage='url("'+img.src+'")';
-    revelacao.style.backgroundPosition=getComputedStyle(img).objectPosition;
     nome.textContent=link.querySelector("strong").textContent;
     if (!reduzir.matches) {
       nome.animate([{opacity:0,transform:"translateY(55%)"},{opacity:1,transform:"translateY(0)"}],{duration:360,easing:"cubic-bezier(.15,.74,.3,1)"});
-      revelacao.animate([{opacity:0,transform:"scale(1.08)"},{opacity:.95,transform:"scale(1)"}],{duration:470});
     }
+  }
+  function sair(){
+    cursor.hidden=true;
+    clearTimeout(retorno);
+    retorno=setTimeout(()=>revelar(null),95);
   }
   cursor.hidden=true;
   for (const link of grade.children) {
     link.addEventListener("pointermove",e=>{
-      if(e.pointerType==="touch") return;
+      if(e.pointerType==="touch" || !desktop.matches) return;
       revelar(link);
       if (!reduzir.matches) {
         cursor.hidden=false;
         cursor.style.transform="translate3d("+(e.clientX-21)+"px,"+(e.clientY-21)+"px,0)";
       }
     });
-    link.addEventListener("pointerleave",()=>revelar(null));
+    link.addEventListener("pointerleave",sair);
     link.addEventListener("focus",()=>{if(link.matches(":focus-visible"))revelar(link)});
-    link.addEventListener("blur",()=>revelar(null));
+    link.addEventListener("blur",sair);
   }
   window.addEventListener("scroll",()=>{if(ativo&&!ativo.matches(":hover,:focus-visible"))revelar(null)},{passive:true});
 

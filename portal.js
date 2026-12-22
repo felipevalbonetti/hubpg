@@ -13,6 +13,7 @@
         return false;
       }
       localStorage.setItem(chave, JSON.stringify(lista.filter(f => f.id !== ficha.id)));
+      if (ficha.sistema==="jojo") HubPGRetratos.remove(ficha.id);
       return true;
     } catch {
       alert("Não foi possível excluir a ficha neste navegador.");
@@ -129,7 +130,11 @@
     else mostrar();
   });
   document.querySelectorAll("[data-icone]").forEach(e => e.insertAdjacentHTML("afterbegin", icon(e.dataset.icone)));
-  document.querySelectorAll("[data-abrir]").forEach(b => b.addEventListener("click", () => document.getElementById(b.dataset.abrir).showModal()));
+  document.querySelectorAll("[data-abrir]").forEach(b => b.addEventListener("click", () => {
+    const alvo=document.getElementById(b.dataset.abrir);
+    alvo.showModal();
+    if(alvo===dialog)previa();
+  }));
   document.querySelectorAll("dialog").forEach(d => {
     d.querySelector(".fechar").addEventListener("click", () => d.close());
     d.addEventListener("click", e => {

@@ -237,15 +237,16 @@
     ctx.beginPath();
     ctx.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2);
     ctx.clip();
+    ctx.imageSmoothingQuality="high";
     ctx.drawImage(img, -dx * q.x, -dy * q.y, w + dx, w + dy);
     ctx.restore();
     return { dx, dy };
   }
   async function recorte(f, key, canvas = document.createElement("canvas")) {
-    canvas.width = canvas.height = 420;
+    canvas.width = canvas.height = canvas.isConnected ? 768 : 1200;
     if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(f[key])) return;
     const img = new Image();
-    img.src = f[key];
+    img.src = await HubPGRetratos.source(f,key);
     try {
       await img.decode();
     } catch {
@@ -255,7 +256,7 @@
     desenhar(canvas, img, q);
     return { canvas, img, q };
   }
-  function retratos(f, salvar, reduzir) {
+  function retratos(f, salvar, status) {
     const root = el("div", "dupla-jojo");
     if (!f.enquadramento || typeof f.enquadramento !== "object") f.enquadramento = {};
     for (const [key, nome] of [
@@ -293,24 +294,30 @@
         paint();
       });
       const del = button("Remover", () => {
+        HubPGRetratos.remove(f.id,key);
         f[key] = "";
         delete f.enquadramento[key];
         salvar();
         paint();
       });
-      input.onchange = () => {
-        const file = input.files[0];
-        if (file)
-          reduzir(file, (url) => {
-            f[key] = url;
-            delete f.enquadramento[key];
-            salvar();
-            paint();
-          });
-        input.value = "";
+      input.onchange = async () => {
+        const file=input.files[0];
+        if(!file)return;
+        input.value="";
+        add.disabled=del.disabled=true;
+        try {
+          await HubPGRetratos.upload(f,key,file);
+          delete f.enquadramento[key];
+          if(box.isConnected){salvar();await paint();}
+        }catch{
+          status("Não consegui guardar o retrato. Confira o arquivo e o espaço neste navegador.");
+        }finally{add.disabled=del.disabled=false;}
       };
+      let versao=0;
       async function paint() {
+        const atual=++versao;
         const result = await recorte(f, key, canvas);
+        if(atual!==versao)return;
         zoom.hidden = reset.hidden = !result;
         del.hidden = !f[key];
         add.textContent = f[key] ? "Trocar" : "Adicionar";

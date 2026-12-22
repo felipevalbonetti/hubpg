@@ -72,6 +72,7 @@ function connected(name) {
             if (!Object.hasOwn(systems, obj.sistema) || !obj.ident || typeof obj.ident !== "object")
               throw Error();
             obj.id = "f" + uid();
+            await HubPGRetratos.unpack(obj);
             obj.atualizado = new Date().toISOString();
             localStorage.setItem("hubpg-fichas", JSON.stringify([...sheets(), obj]));
             location.href =
@@ -113,7 +114,7 @@ function connected(name) {
         .slice(0, 60);
       await service.write(
         "hubpg-" + Date.now() + "-" + slug + "-" + uid() + ".json",
-        JSON.stringify({ ...f, modeloLocal: systems[f.sistema]?.modeloLocal }),
+        JSON.stringify({ ...(await HubPGRetratos.pack(f)), modeloLocal: systems[f.sistema]?.modeloLocal }),
         { overwrite: false },
       );
       notice("Versão salva na nuvem.");

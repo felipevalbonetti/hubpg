@@ -12,9 +12,11 @@ import {
   options,
   put,
   readFile,
+  suffix,
   uid,
 } from "./base.js";
-import { themes, formats, model, marks, decorate, finish } from "./modelos.js?v=oficina10";
+import { loadMaterials } from "./materiais.js?v=mesa11";
+import { themes, formats, medieval, catalogFor, model, marks, decorate, finish } from "./modelos.js?v=mesa11";
 const W = 794;
 const fonts = {
   Fell: "Inscrição · IM Fell",
@@ -312,6 +314,13 @@ function paint(ctx, p, images, selected) {
     ctx.arc(p.w / 2, h / 2, p.w / 2, 0, Math.PI * 2);
     ctx.lineWidth = p.size;
     ctx.stroke();
+  } else if (p.radius) {
+    ctx.shadowColor = "#1510162e";
+    ctx.shadowBlur = 6;
+    ctx.shadowOffsetY = 3;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, p.w, h, p.radius);
+    ctx.fill();
   } else ctx.fillRect(0, 0, p.w, h);
   if (selected) {
     ctx.globalAlpha = 1;
@@ -329,8 +338,17 @@ export async function documents() {
   let H = 1123;
   const key = "documentos";
   let drafts = (await get(key)) || [];
+  const requested = new URLSearchParams(location.search).get("sistema");
+  const universe = requested || data.system;
+  const preference = "galeria/" + universe + suffix;
+  const last = await get(preference);
   if (location.hash !== "#documentos") return;
-  let d = drafts[0] || template("parchment"),
+  const current = last || universe;
+  const start = medieval(current) ? "parchment" : current === "cyberpunk" ? "night" : "file";
+  let d = drafts.find((doc) => doc.system === current || !doc.system) || {
+      ...template(start),
+      system: current,
+    },
     sel = -1,
     paper,
     hits = [],
@@ -342,11 +360,11 @@ export async function documents() {
   area.innerHTML = `<article id="studio">
  <div class="botoes"><input id="docTitle" maxlength="90" aria-label="Nome do documento"><select id="draft" aria-label="Abrir rascunho"></select><button class="mini" id="saveDoc">Salvar</button><button class="mini" id="delDoc">Excluir</button></div>
  <div class="botoes"><small>Novo documento</small><button class="btn" data-new="white">Folha em branco</button><button class="mini" data-new="parchment">Carta real</button><button class="mini" data-new="file">Dossiê</button><button class="mini" data-new="night">Terminal</button></div>
- <details id="catalog"><summary>Galeria de modelos · ${formats.length} opções</summary>
+ <details id="catalog"><summary>Galeria de modelos</summary>
  <div class="campos"><label>Universo<select id="themeDoc">${options(Object.fromEntries(Object.entries(themes).map(([k, t]) => [k, t[0]])))}</select></label>
- <label>Categoria<select id="categoryDoc"><option value="">Todas</option>${options(Object.fromEntries(formats.map((v) => [v.section, v.section])))}</select></label>
+ <label>Categoria<select id="categoryDoc"><option value="">Todas</option></select></label>
  <label>Nível do cartão de acesso<select id="passLevel">${Array.from({ length: 10 }, (_, i) => "<option>" + (i + 1) + "</option>").join("")}</select></label>
- <label>Buscar modelo<input type="search" id="searchDoc" placeholder="Foto, chave, jornal…"></label></div>
+ <label>Buscar modelo<input type="search" id="searchDoc" placeholder="Nome do modelo…"></label></div>
  <div id="shelfDoc"></div></details>
  <div class="docGrid">
  <div class="previewDoc">
@@ -463,11 +481,25 @@ export async function documents() {
   const theme = $("#themeDoc"),
     kind = $("#categoryDoc"),
     shelf = $("#shelfDoc");
-  theme.value = Object.hasOwn(themes, d.system || data.system) ? d.system || data.system : "livre";
+  theme.value = Object.hasOwn(themes, current) ? current : "livre";
+  let models;
+  function updateCatalog() {
+    models = catalogFor(theme.value);
+    $("#catalog summary").textContent =
+      "Galeria de modelos · " + themes[theme.value][0] + " · " + models.length + " opções";
+    kind.replaceChildren(new Option("Todas", ""));
+    for (const section of new Set(models.map((v) => v.section))) kind.add(new Option(section, section));
+    $("#searchDoc").value = "";
+    $("#passLevel").parentElement.hidden = !models.some((v) => v.id === "pass");
+    for (const key of ["night", "file"]) $('[data-new="' + key + '"]').hidden = medieval(theme.value);
+    $('[data-new="parchment"]').hidden = theme.value === "cyberpunk";
+    if ($("#catalog").open) gallery();
+  }
+  updateCatalog();
   function gallery() {
     const query = $("#searchDoc").value.toLocaleLowerCase();
     shelf.replaceChildren();
-    for (const f of formats) {
+    for (const f of models) {
       if ((kind.value !== f.section && kind.value) || !f.label.toLocaleLowerCase().includes(query)) continue;
       const doc = model(f.id, theme.value, $("#passLevel").value);
       const b = document.createElement("button");
@@ -495,7 +527,11 @@ export async function documents() {
   $("#catalog").ontoggle = () => {
     if ($("#catalog").open) gallery();
   };
-  kind.onchange = theme.onchange = $("#passLevel").onchange = $("#searchDoc").oninput = gallery;
+  theme.onchange = () => {
+    updateCatalog();
+    put(preference, theme.value).catch(() => notice("Não foi possível guardar a preferência da galeria."));
+  };
+  kind.onchange = $("#passLevel").onchange = $("#searchDoc").oninput = gallery;
 
   $("#draft").onchange = (ev) => {
     const doc = drafts.find((v) => v.id === ev.target.value);
@@ -508,7 +544,7 @@ export async function documents() {
     openDoc(drafts[0] || template("white"));
   };
   for (const btn of area.querySelectorAll("[data-new]"))
-    btn.onclick = () => openDoc(template(btn.dataset.new));
+    btn.onclick = () => openDoc({ ...template(btn.dataset.new), system: theme.value });
   function bind(el, fn) {
     el.oninput = () => {
       before(el);
@@ -752,6 +788,10 @@ export async function documents() {
   $("#asPNG").onclick = () => output("png");
   $("#asPDF").onclick = () => output("pdf");
   $("#asBook").onclick = () => output("book");
-  await Promise.allSettled(Object.keys(fonts).map((font) => document.fonts.load("32px " + font)));
+  await Promise.allSettled([
+    loadMaterials(),
+    ...Object.keys(fonts).map((font) => document.fonts.load("32px " + font)),
+  ]);
+  if (canvas.isConnected && $("#catalog").open) gallery();
   if (canvas.isConnected) await openDoc(d);
 }

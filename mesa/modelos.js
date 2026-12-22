@@ -1,3 +1,4 @@
+import { surface, tabletop } from "./materiais.js?v=mesa11";
 // Modelos de cena. As medidas usam a largura de referência de 794 unidades.
 export const themes = {
   ordem: [
@@ -93,6 +94,11 @@ export const themes = {
   ],
 };
 const sections = {
+  "Aventuras e relíquias": [
+    ["edict", "Pergaminho de missão", 1040],
+    ["chart", "Mapa do tesouro", 620],
+    ["tablet", "Inscrição em pedra", 554],
+  ],
   Fotografias: [
     ["fold", "Foto dobrada", 586],
     ["instant", "Foto Polaroid", 940],
@@ -152,6 +158,41 @@ const sections = {
 export const formats = Object.entries(sections).flatMap(([section, items]) =>
   items.map(([id, label, h]) => ({ id, label, h, section })),
 );
+const fantasy = new Set([
+  "wanted",
+  "book",
+  "spread",
+  "journal",
+  "note",
+  "letter",
+  "crack",
+  "key",
+  "edict",
+  "chart",
+  "tablet",
+]);
+const excluded = {
+  cyberpunk: [
+    "vote",
+    "voted",
+    "job",
+    "driver",
+    "birth",
+    "key",
+    "letter",
+    "crack",
+    "edict",
+    "chart",
+    "tablet",
+  ],
+  ordem: ["edict"],
+  conduta: ["edict"],
+  jojo: ["edict", "job", "vote", "voted"],
+};
+export const medieval = (system) => system === "dnd5e" || system === "shadowdark";
+export function catalogFor(system) {
+  return formats.filter(({ id }) => (medieval(system) ? fantasy.has(id) : !excluded[system]?.includes(id)));
+}
 export const marks = {
   none: "Sem efeito",
   fold: "Dobra",
@@ -187,7 +228,11 @@ export function model(id, system, level = 1) {
   const text = (x, y, w, size, t, c = ink, f = "DM", align = "left") =>
     add("text", x, y, w, size, t, c, f, align);
   const mid = (y, size, t, c = ink, f = "DM", x = 34, w = 726) => text(x, y, w, size, t, c, f, "center");
-  const bar = (x, y, w, height, color) => add("bar", x, y, w, height, "", color);
+  function bar(x, y, w, height, color) {
+    const item = add("bar", x, y, w, height, "", color);
+    if (is("chat", "call", "lock") && x > 0 && height > 45) item.radius = id === "call" ? 53 : 23;
+    return item;
+  }
   const photo = (x, y, w, height) =>
     Object.assign(add("pic", x, y, w, 0), { ratio: height / w, src: "", slot: true });
   const seal = (x, y, w, t, size = 24) => add("stamp", x, y, w, size, t, accent, "Elite", "center", -7);
@@ -203,7 +248,33 @@ export function model(id, system, level = 1) {
   if (is("pass", "bank", "id", "driver", "vote", "voted")) d.mm = 86;
   if (is("fold", "instant", "bloody", "burnt", "both", "note")) d.mm = 100;
   if (is("cd", "tape", "usb", "flatkey", "key", "fob")) d.mm = 120;
-  if (is("fold", "instant", "bloody", "burnt", "both")) {
+  if (id === "edict") {
+    d.paper = "parchment";
+    d.age = 60;
+    d.frame = true;
+    mid(85, 62, sign, accent);
+    mid(190, 28, org, ink, "Cinzel");
+    mid(271, 46, title, accent, font);
+    bar(197, 383, 400, 2, accent);
+    text(117, 442, 560, 29, clue, ink, "Lora");
+    text(117, 690, 560, 24, "Por ordem de " + dept + ", trazei a prova antes da próxima lua.", ink, "Fell");
+    mid(852, 36, actor, accent, font);
+  } else if (id === "chart") {
+    d.paper = "parchment";
+    d.age = 58;
+    d.frame = true;
+    text(65, 53, 560, 32, title, accent, font);
+    text(86, 437, 270, 21, "Passo do Corvo", ink, "Fell");
+    text(479, 159, 278, 22, system === "shadowdark" ? "Cripta da Cinza" : "Torre de Cobre", ink, "Fell");
+    mid(439, 19, "Sete léguas a leste", ink, "Lora", 425, 305);
+    mid(185, 51, "×", accent, "Lora", 536, 70);
+  } else if (id === "tablet") {
+    d.paper = "night";
+    mid(66, 72, sign, "#f0dfbd");
+    mid(172, 39, title, "#f3dab4", font);
+    mid(284, 27, clue, "#fff0d9", "Fell", 94, 606);
+    mid(448, 24, "◆   ◇   ◆   ◇   ◆", "#d1b488");
+  } else if (is("fold", "instant", "bloody", "burnt", "both")) {
     d.paper = "file";
     d.age = 12;
     if (id === "fold") {
@@ -310,13 +381,19 @@ export function model(id, system, level = 1) {
     d.paper = "parchment";
     d.age = 70;
     d.frame = true;
-    mid(55, 83, "PROCURADO", accent, "Bangers");
+    mid(55, 76, "PROCURADO", accent, medieval(system) ? "Cinzel" : "Bangers");
     mid(181, 23, org, ink, font);
     photo(112, 249, 570, 459);
     mid(738, 48, actor, ink, font);
     mid(831, 24, "Informações na sede da guarda", ink, "Fell");
     bar(90, 902, 614, 4, ink);
-    mid(923, 44, "RECOMPENSA   500", accent, "Bangers");
+    mid(
+      923,
+      39,
+      medieval(system) ? "500 moedas de ouro" : "RECOMPENSA   500",
+      accent,
+      medieval(system) ? "Cinzel" : "Bangers",
+    );
   } else if (id === "book") {
     d.paper = "night";
     d.frame = true;
@@ -329,11 +406,19 @@ export function model(id, system, level = 1) {
   } else if (is("journal", "note")) {
     d.paper = id === "journal" ? "parchment" : "file";
     d.age = 32;
-    text(75, 55, 645, 33, id === "journal" ? "12 de junho  /  " + title : actor + ",", accent, font);
+    text(
+      75,
+      55,
+      645,
+      33,
+      id === "journal" ? (medieval(system) ? "Dia 12  ·  " : "12 de junho  /  ") + title : actor + ",",
+      accent,
+      font,
+    );
     text(75, 151, 643, 25, clue, ink, "Lora");
     if (id === "journal") {
       photo(98, 394, 598, 363);
-      text(75, 813, 643, 23, "Não devo contar a ninguém o que vi.", ink, "Elite");
+      text(75, 813, 643, 23, "Não devo contar a ninguém o que vi.", ink, medieval(system) ? "Fell" : "Elite");
     }
     text(420, h - 92, 296, 28, actor, accent, font, "right");
   } else if (is("letter", "crack")) {
@@ -341,7 +426,7 @@ export function model(id, system, level = 1) {
     d.age = 42;
     mid(60, 24, org, ink, font);
     mid(392, 31, "Para " + actor, ink, font);
-    mid(460, 19, dept, accent, "Elite");
+    mid(460, 19, dept, accent, medieval(system) ? "Fell" : "Elite");
   } else if (id === "folder") {
     d.paper = "parchment";
     d.age = 30;
@@ -552,9 +637,112 @@ export function decorate(c, d) {
     c.fill();
   }
   c.save();
+  if (id === "tablet") {
+    box(0, 0, 794, h, gradient(c, 0, 0, 794, h, "#4b463f", "#272521", "#46443c"));
+    c.strokeStyle = "#baa68887";
+    c.lineWidth = 3;
+    c.strokeRect(32, 32, 730, h - 64);
+    c.strokeRect(41, 41, 712, h - 82);
+    for (const x of [0, 794]) {
+      c.save();
+      c.translate(x, 0);
+      c.scale(x ? -1 : 1, 1);
+      path(
+        c,
+        [
+          [0, 117],
+          [68, 160],
+          [46, 190],
+          [120, 250],
+          [134, 310],
+          [130, 257],
+          [55, 187],
+          [77, 158],
+        ],
+        "#171411ba",
+      );
+      c.restore();
+    }
+  }
+  if (id === "chart") {
+    c.strokeStyle = "#533216";
+    c.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      c.beginPath();
+      c.moveTo(50, 136 + k * 6);
+      c.bezierCurveTo(238, 93 + k * 9, 106, 284, 385 + k * 7, 260);
+      c.bezierCurveTo(510, 244, 370 + k * 8, 370, 744, 409 + k * 6);
+      c.stroke();
+    }
+    for (let i = 0; i < 20; i++) {
+      const x = 196 + (i % 10) * 26 + (i > 9 ? 10 : 0),
+        y = 174 + Math.sin(i % 10) * 12 + (i > 9 ? 24 : 0);
+      path(
+        c,
+        [
+          [x - 21, y],
+          [x, y - 33],
+          [x + 23, y],
+        ],
+        "#dac094",
+        "#5c4128",
+        1.4,
+      );
+      path(
+        c,
+        [
+          [x, y - 33],
+          [x + 23, y],
+          [x + 8, y - 8],
+        ],
+        "#62421d99",
+      );
+    }
+    for (let i = 0; i < 34; i++) {
+      const x = 424 + (i % 9) * 27 + Math.cos(i * 12) * 9,
+        y = 546 + Math.sin(i * 9) * 8 - Math.floor(i / 9) * 13;
+      path(
+        c,
+        [
+          [x - 6, y],
+          [x, y - 19],
+          [x + 6, y],
+        ],
+        "#514223",
+      );
+    }
+    c.beginPath();
+    c.moveTo(174, 418);
+    c.bezierCurveTo(189, 294, 327, 461, 393, 376);
+    c.bezierCurveTo(466, 279, 523, 376, 566, 239);
+    c.setLineDash([10, 8]);
+    c.strokeStyle = "#99302a";
+    c.lineWidth = 4;
+    c.stroke();
+    c.setLineDash([]);
+    disk(c, 174, 418, 8, "#6d291a", "#ebcb8c", 3);
+    c.translate(667, 111);
+    for (const r of [38, 42]) disk(c, 0, 0, r, null, "#57331e", 1.5);
+    for (let k = 0; k < 8; k++) {
+      path(
+        c,
+        [
+          [-8, 0],
+          [0, k % 2 ? -27 : -53],
+          [8, 0],
+        ],
+        k % 2 ? "#9d5937" : "#49291d",
+      );
+      c.rotate(Math.PI / 4);
+    }
+    disk(c, 0, 0, 7, "#f5ddae");
+    c.restore();
+    c.save();
+  }
   if (["lock", "windows", "call", "bank", "book"].includes(id)) {
     box(0, 0, 794, h, gradient(c, 0, 0, 794, h, dark, accent, dark));
-    for (let j = 0; j < 18; j++) disk(c, 623, h * 0.7, 140 + j * 26, null, light + "29", 2);
+    if (id !== "book")
+      for (let j = 0; j < 18; j++) disk(c, 623, h * 0.7, 140 + j * 26, null, light + "29", 2);
     if (id === "bank") {
       box(59, 171, 106, 78, metal, 13);
       box(91, 172, 3, 77, "#7b5f38");
@@ -566,6 +754,30 @@ export function decorate(c, d) {
       c.strokeStyle = light;
       c.lineWidth = 4;
       c.strokeRect(71, 51, 674, h - 102);
+      c.lineWidth = 1.5;
+      c.strokeRect(79, 59, 658, h - 118);
+      for (const x of [79, 737])
+        for (const y of [59, h - 59]) {
+          c.save();
+          c.translate(x, y);
+          c.scale(x === 79 ? 1 : -1, y === 59 ? 1 : -1);
+          path(
+            c,
+            [
+              [0, 94],
+              [19, 42],
+              [40, 40],
+              [42, 19],
+              [94, 0],
+            ],
+            null,
+            light,
+            2,
+          );
+          disk(c, 17, 17, 8, light);
+          c.restore();
+        }
+      for (const r of [154, 162, 179]) disk(c, 397, 570, r, null, light + "aa", 2);
     }
   }
   if (["open", "spread", "album"].includes(id))
@@ -589,6 +801,9 @@ export function decorate(c, d) {
     box(0, 531, 794, 3, "#ad845a");
   }
   if (id === "letter" || id === "crack") {
+    c.shadowOffsetY = 6;
+    c.shadowBlur = 12;
+    c.shadowColor = "#3213006b";
     for (const y of [0, h])
       path(
         c,
@@ -612,9 +827,20 @@ export function decorate(c, d) {
       "#846341",
       3,
     );
-    for (let j = 0; j < 19; j++)
-      disk(c, 397 + 58 * Math.sin(j * 0.331), 277 + 58 * Math.cos(j * 0.331), 25, accent);
-    disk(c, 397, 277, 65, accent, "#39080599", 6);
+    const wax = gradient(c, 347, 200, 473, 352, "#ffc9a9", accent, "#631219", accent, "#410809");
+    c.beginPath();
+    for (let j = 0; j < 150; j++) {
+      const a = (j * Math.PI) / 75,
+        r = 82 + 4 * Math.cos(7 * a) + 3 * Math.sin(13 * a) + 5 * Math.sin(3 * a);
+      c.lineTo(397 + r * Math.sin(a), 277 + r * Math.cos(a));
+    }
+    c.closePath();
+    c.fillStyle = wax;
+    c.fill();
+    c.shadowOffsetY = 2;
+    c.shadowBlur = 4;
+    disk(c, 397, 277, 71, null, "#fff0b862", 3);
+    disk(c, 397, 277, 65, gradient(c, 337, 209, 443, 320, "#410809", accent, "#9e392b"), "#39080599", 6);
     disk(c, 397, 277, 52, null, "#ffce9577", 3);
     c.font = "54px serif";
     c.fillStyle = light;
@@ -651,7 +877,8 @@ export function decorate(c, d) {
   }
   if (["flatkey", "key", "fob", "usb", "tape", "vinyl", "cd"].includes(id)) {
     box(0, 0, 794, h, gradient(c, 0, 0, 794, h, "#e3ded4", "#b7a998"));
-    c.shadowColor = "#17122360";
+    tabletop(c, h);
+    c.shadowColor = "#17122395";
     c.shadowBlur = 13;
     c.shadowOffsetY = 11;
     if (id === "key") {
@@ -747,6 +974,7 @@ export function decorate(c, d) {
 export function finish(c, d) {
   c.save();
   const h = d.h || 1123;
+  if (d.kind) surface(c, d);
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   if (d.mark === "fold") {

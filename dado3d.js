@@ -119,19 +119,24 @@
       const itens=valores.slice(0,pares ? 3 : 6).flatMap(v=>pares
         ? [[10,Math.floor((v%100)/10)+1,"dezena"],[10,v%10+1,"unidade"]]
         : [[faces,v,"normal"]]);
-      const w=canvas.width,h=canvas.height;
+      // Desenha no tamanho da bandeja inclusive em telas de alta densidade.
+      const w=canvas.clientWidth||620,h=canvas.clientHeight||305;
+      const densidade=Math.min(3,window.devicePixelRatio||1);
+      canvas.width=Math.round(w*densidade);
+      canvas.height=Math.round(h*densidade);
+      ctx.setTransform(densidade,0,0,densidade,0,0);
       // A câmera fica a prumo. O salto muda a escala e a sombra, nunca a posição no plano.
       const colunas=itens.length>3 ? Math.ceil(itens.length/2) : itens.length;
       const linhas=Math.ceil(itens.length/colunas);
-      const raio=Math.min(h*.36/linhas,w/(2.5*colunas));
-      const inicio=performance.now(),duracao=1460;
+      const raio=Math.min(76,h*(linhas === 1 ? 0.258 : 0.152),w/(2.93*colunas));
+      const inicio=performance.now(),duracao=1660;
       const origem=Math.random()<.5 ? 1 : -1;
       const batidas=[0,.39,.66,.84,.95,1];
       const trajetorias=itens.map((_,i)=>{
         const fila=Math.floor(i/colunas), n=Math.min(colunas,itens.length-fila*colunas);
         const x=w/2+(i%colunas-(n-1)/2)*raio*2.42;
         const y=h/2+(fila-(linhas-1)/2)*raio*2.45;
-        const angulo=origem*Math.PI/2+i*2.4+Math.random()*.8;
+        const angulo=origem*(.28+Math.random()*.44)+i*2.37+(Math.random()<.5?Math.PI:0);
         return {x,y,dx:Math.cos(angulo),dy:Math.sin(angulo)};
       });
       // Reflexão nas quatro bordas da bandeja.
@@ -154,7 +159,7 @@
           if (t<1) continuar=true;
           const salto=altura(t);
           const {x,y,dx,dy}=trajetorias[i];
-          const distancia=(1-t)**2*w*.97;
+          const distancia=(1-t)**2*w*1.38;
           const px=refletir(x+dx*distancia,w),py=refletir(y+dy*distancia,h);
           ctx.save();ctx.translate(px,py);ctx.scale(raio,raio);
           const sombra=ctx.createRadialGradient(.05,.08,.25,.07,.1,1.08+salto*.2);

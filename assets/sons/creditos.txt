@@ -1,8 +1,22 @@
 HubPG • Créditos de áudio
 Arquivos convertidos em MP3, com volume normalizado e trechos recortados. O player mistura as pontas de alguns ambientes para a repetição contínua.
 
-Chuva • Bourne woods rain, Robert EA Harvey. CC BY-SA 4.0, filtro de graves.
-https://commons.wikimedia.org/wiki/File:Bourne_woods_rain_2020-05-10_0757.mp3
+Chuva • Falling Rain SFX 1, valvalion, CC BY 3.0. Trecho com filtro de graves e agudos.
+https://commons.wikimedia.org/wiki/File:Falling_Rain_SFX_1_2016-11-19.oga
+
+Chuva leve • Mijesty, CC BY-SA 4.0. Trecho com filtro de graves.
+https://commons.wikimedia.org/wiki/File:Sound_of_light_rainfall.ogg
+
+Garoa e trovão distante • kvgarlic, CC0. Trecho com filtro de graves.
+https://commons.wikimedia.org/wiki/File:Light_Rain_Distant_Thunder_July_5th_2016.wav
+
+Sons de objetos, impactos, madeira e metal • rubberduck, CC0
+https://opengameart.org/content/100-cc0-sfx
+https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+
+Ficção científica e interface • Kenney, CC0
+https://opengameart.org/content/sci-fi-sounds
+https://opengameart.org/content/interface-sounds
 
 Trovão • Thunder Claps, Jonathan Hunt. CC BY-SA 4.0, graves filtrados e fades.
 https://commons.wikimedia.org/wiki/File:Thunder_Claps.ogg

@@ -1,3 +1,5 @@
+import { online, reference } from "./acervo-sonoro.js?v=mesa11";
+let browserAudio;
 import { $, area, notice, get, put, download } from "./base.js";
 import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=acervo9";
 // A ordem dos dez primeiros sons também define os atalhos e o protocolo da sala.
@@ -33,6 +35,56 @@ const bank = [
   ["Clique metálico", "metalClick", "Objetos"],
   ["Trinco", "metalLatch", "Objetos"],
   ["Panela de metal", "metalPot1", "Objetos"],
+  ["Garoa e trovão distante", "garoa", "Clima", true],
+  ["Chuva leve", "chuva-leve", "Clima", true],
+  ["Sino", "bell_01", "Ambiente"],
+  ["Gongo", "gong_01", "Ambiente"],
+  ["Louça", "dishes_01", "Ambiente"],
+  ["Máquina", "machine_01", "Ambiente"],
+  ["Água espirrando", "splash_01", "Ambiente"],
+  ["Mola", "spring_01", "Ambiente"],
+  ["Interruptor", "switch_001", "Ambiente"],
+  ["Folhas de papel", "paper_01", "Ambiente"],
+  ["Explosão", "explosion", "Combate"],
+  ["Golpe", "hit_01", "Combate"],
+  ["Estampido", "shot_01", "Combate"],
+  ["Martelo", "hammer_01", "Combate"],
+  ["Golpe no metal", "metal_hit_01", "Combate"],
+  ["Golpe na madeira", "wood_hit_01", "Combate"],
+  ["Vidro", "glass_001", "Combate"],
+  ["Ruído estranho", "weird_01", "Tensão"],
+  ["Batida metálica", "metal_slam_01", "Tensão"],
+  ["Madeira rangendo", "wood_squeak_01", "Tensão"],
+  ["Madeira quebrando", "wood_breaking_01", "Tensão"],
+  ["Estalo de madeira", "wood_cracking_01", "Tensão"],
+  ["Madeira caindo", "wood_falling_01", "Tensão"],
+  ["Metal caindo", "metal_falling_01", "Tensão"],
+  ["Pancada", "slam_01", "Tensão"],
+  ["Chaveiro", "keys_01", "Objetos"],
+  ["Abrir cadeado", "lock_open_01", "Objetos"],
+  ["Chapa de metal", "metal_sheet_01", "Objetos"],
+  ["Mola de aço", "metal_spring_01", "Objetos"],
+  ["Abrir portão", "metal_open_01", "Objetos"],
+  ["Fechar portão", "metal_close_01", "Objetos"],
+  ["Carpintaria", "wood_hammer_01", "Objetos"],
+  ["Falha digital", "glitch_001", "Tecnologia"],
+  ["Acesso negado", "error_001", "Tecnologia"],
+  ["Acesso liberado", "confirmation_001", "Tecnologia"],
+  ["Notificação", "question_001", "Tecnologia"],
+  ["Pulso eletrônico", "tick_001", "Tecnologia"],
+  ["Terminal", "computerNoise_000", "Tecnologia"],
+  ["Comporta abrindo", "doorOpen_000", "Tecnologia"],
+  ["Comporta fechando", "doorClose_000", "Tecnologia"],
+  ["Campo de força", "forceField_000", "Ficção científica"],
+  ["Impacto na nave", "impactMetal_000", "Ficção científica"],
+  ["Canhão laser", "laserLarge_000", "Ficção científica"],
+  ["Pistola laser", "laserSmall_000", "Ficção científica"],
+  ["Raio retrô", "laserRetro_000", "Ficção científica"],
+  ["Propulsor", "thrusterFire_000", "Ficção científica"],
+  ["Motor da nave", "spaceEngineLarge_000", "Ficção científica"],
+  ["Gosma", "slime_000", "Ficção científica"],
+  ["Turbina", "engineCircular_000", "Ficção científica"],
+  ["Implosão", "explosionCrunch_000", "Ficção científica"],
 ];
 const pads = bank.map((v) => v[0]),
   tracks = bank.map((v) => v[1]);
@@ -90,10 +142,10 @@ async function sample(ctx, i) {
     }
     return b;
   }
-  const response = await fetch("assets/sons/" + tracks[i] + ".mp3?v=oficina10");
+  const response = await fetch("assets/sons/" + tracks[i] + ".mp3?v=mesa11");
   if (!response.ok) throw Error();
   const b = await ctx.decodeAudioData(await response.arrayBuffer());
-  return [0, 8, 9, 10, 12].includes(i) ? crossfade(ctx, b) : b;
+  return [0, 8, 9, 10, 12, 31, 32].includes(i) ? crossfade(ctx, b) : b;
 }
 async function sound(i, on) {
   if (!audio || !Number.isInteger(i) || !pads[i]) return;
@@ -313,6 +365,11 @@ function off() {
 }
 const localPlayers = new Map();
 function stopLocal(clear = false) {
+  browserAudio?.stop();
+  if (clear) {
+    browserAudio?.cancel();
+    browserAudio = null;
+  }
   for (const [node, dispose] of localPlayers) {
     node.pause();
     if (clear) dispose();
@@ -324,12 +381,28 @@ async function localSounds(enable) {
     panel = $("#mySounds");
   const tracks = (await get("sons-locais")) || [];
   if (!panel.isConnected) return;
+  // Serializa alterações para dois downloads simultâneos não sobrescreverem a lista.
+  let pending = Promise.resolve();
+  function update(fn) {
+    const result = pending.then(fn);
+    pending = result.catch(() => {});
+    return result;
+  }
+  function add(track) {
+    return update(async () => {
+      if (track.ref && tracks.some((t) => t.ref?.id === track.ref.id)) return;
+      await put("sons-locais", [...tracks, track]);
+      tracks.push(track);
+      if (panel.isConnected) row(track);
+    });
+  }
   function row(track) {
     const line = document.createElement("div");
     line.className = "linha item";
     const name = document.createElement("strong"),
       player = document.createElement("audio");
     name.textContent = track.file.name;
+    if (track.ref) name.append(document.createElement("br"), reference(track.ref));
     player.controls = true;
     player.preload = "none";
     player.src = URL.createObjectURL(track.file);
@@ -361,14 +434,26 @@ async function localSounds(enable) {
     localPlayers.set(player, dispose);
     del.onclick = async () => {
       if (!confirm("Excluir o áudio deste navegador?")) return;
-      tracks.splice(tracks.indexOf(track), 1);
-      await put("sons-locais", tracks);
-      dispose();
+      del.disabled = true;
+      try {
+        await update(async () => {
+          await put(
+            "sons-locais",
+            tracks.filter((t) => t !== track),
+          );
+          tracks.splice(tracks.indexOf(track), 1);
+          dispose();
+        });
+      } catch {
+        del.disabled = false;
+        notice("Não foi possível excluir este áudio.");
+      }
     };
     line.append(name, player, repeat, del);
     panel.append(line);
   }
   tracks.forEach(row);
+  browserAudio = online($("#commonSounds"), add);
   input.disabled = false;
   input.onchange = async () => {
     input.disabled = true;
@@ -378,11 +463,10 @@ async function localSounds(enable) {
           notice("Use arquivos de áudio de até 40 MB cada.");
           continue;
         }
-        const track = { file };
-        await put("sons-locais", [...tracks, track]);
-        tracks.push(track);
-        if (panel.isConnected) row(track);
+        await add({ file });
       }
+    } catch {
+      notice("Não foi possível salvar o áudio. Confira o espaço neste navegador.");
     } finally {
       input.value = "";
       input.disabled = false;
@@ -424,6 +508,10 @@ export function audioPage() {
   area.innerHTML = `<article><h2>Ambientes e efeitos</h2><p>Use as teclas de 1 a 9 e 0. Ajuste o volume de cada som abaixo do botão. Toque novamente em uma trilha para interromper.</p>
  <div class="linha"><label>Volume geral<input id="volume" type="range" value="60"></label><button id="stop" class="mini">Parar sons</button></div>
  <div class="botoes"><input id="findSound" type="search" placeholder="Buscar entre ${pads.length} sons" aria-label="Buscar som"><select id="groupSound" aria-label="Categoria de som"><option value="">Todas as categorias</option>${Array.from(new Set(bank.map((v) => v[2])), (g) => "<option>" + g + "</option>").join("")}<option value="playing">Em reprodução</option></select></div>
+ <details id="commonSounds"><summary>Buscar mais sons online</summary>
+ <p>Pesquise no Wikimedia Commons. As prévias tocam só no seu aparelho. Salve as favoritas em Meus sons para usar na mesa.</p>
+ <form class="botoes"><input type="search" name="term" maxlength="90" required aria-label="Som no Wikimedia Commons" placeholder="Ex. chuva, trovão ou floresta"><button class="mini">Buscar</button></form>
+ <p role="status"></p><div class="sounds-list"></div><button class="mini" data-more hidden>Carregar mais</button></details>
  <details><summary>Meus sons · importar áudio</summary><p>Importe arquivos autorizados de até 40 MB cada. Eles ficam neste navegador e entram nas gravações de voz enquanto tocam. Os efeitos da galeria abaixo podem ser compartilhados ao vivo.</p>
  <input id="localAudio" type="file" aria-label="Importar sons" accept="audio/*" multiple disabled><div id="mySounds"></div></details>
  <div class="pads">${pads.map((n, i) => `<div><button aria-pressed="false" id="pad${i}"><small>${i < 10 ? ((i + 1) % 10) + " · " : ""}${repeat.has(i) ? "Contínuo" : bank[i][2]}</small>${n}</button><input type="range" id="level${i}" value="80" aria-label="Volume de ${n}"></div>`).join("")}</div>

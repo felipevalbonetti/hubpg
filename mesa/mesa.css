@@ -429,3 +429,9 @@ dialog pre {
 #mySounds audio {max-width:100%}
 #mySounds strong {flex:1 1 160px;overflow-wrap:anywhere}
 #area details:has(#mySounds) summary {cursor:pointer;color:var(--ouro);font-weight:600}
+#commonSounds summary {cursor:pointer;color:var(--ouro);font-weight:600}
+.sounds-list {max-height:53vh;overflow:auto}
+.sounds-list audio {max-width:100%;width:230px}
+.sounds-list .item>div {min-width:0;flex:1 1 205px;overflow-wrap:anywhere}
+.sounds-list a,#mySounds a {font-size:.83rem;color:var(--ouro);text-decoration:underline}
+#studio [hidden] { display: none !important; }
