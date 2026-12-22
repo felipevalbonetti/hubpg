@@ -23,7 +23,7 @@
     link.dataset.sistema = id;
     link.href = destino;
     var img = el("img");
-    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=mesa7";
+    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=" + (id === "jojo" ? "jotaro8" : "mesa7");
     img.alt = "";
     var texto = el("span", "legenda");
     texto.append(el("strong", "", titulo), el("span", "", detalhe));
