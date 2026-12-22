@@ -37,7 +37,7 @@ CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
 Objetos, lâminas, rangidos, tecido, machadada e cinto • 50 RPG Sound Effects, Kenney, CC0.
 https://opengameart.org/content/50-rpg-sound-effects
 
-Disparo • Gunshots, kurt (CC0). Trecho de 22 Pistol com atenuação final.
+Disparo, Magnum, tiro de pólvora negra, disparo duplo, rajada, tiro distante e tiroteio • Gunshots, kurt (CC0). Misturas das gravações 22 Pistol, 22 Magnum, Black Powder e Unkown, com equalização, ajustes de dinâmica, tempo e reverberação.
 https://opengameart.org/content/gunshots
 
 Passos • Footsteps, spookymodem (CC BY 3.0).

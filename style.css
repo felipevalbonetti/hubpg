@@ -324,7 +324,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   [data-sistema="ordem"] {
     --titulo: Elite, "Courier New", monospace; --tom: #f1eae2; --ouro: #ff8277; --borda: #60575a;
     --fundo: #101011; --painel: #1b1b1d; --campo: #121214; --suave: #c8c5c3;
-    --arte: url(assets/ordem.webp?v=arte4); --linha: 1px dashed #887b76; --raio: 0px;
+    --arte: url(assets/ordem.webp?v=mesa12); --foco: 48%; --linha: 1px dashed #887b76; --raio: 0px;
   }
   [data-sistema="cyberpunk"] {
     --titulo: Chakra, sans-serif; --tom: #63e9ef; --ouro: #ff6570; --borda: #453446;
@@ -543,12 +543,20 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 
 /* Galeria de sistemas */
 .capa {position:relative;isolation:isolate;overflow:hidden}
-.artes-capa {display:none}
-@media(min-width:800px) and (hover:hover){
-  .capa {background:var(--fundo)}
-  .artes-capa {display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-  .arte-ativa {position:absolute;inset:0;background:var(--fundo) url(assets/aventura.webp?v=arte4) center 53%/cover no-repeat}
-  .artes-capa::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--fundo),transparent 35%),linear-gradient(90deg,#0c0b10cc,transparent 66%)}
+.capa {background:var(--fundo);touch-action:pan-y pinch-zoom}
+.artes-capa {position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.arte-ativa {position:absolute;inset:0;background:var(--fundo) url(assets/aventura.webp?v=arte4) center 53%/cover no-repeat;will-change:transform}
+.artes-capa::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--fundo),transparent 35%),linear-gradient(90deg,#0c0b10cc,transparent 66%)}
+.capa .limite {position:relative}
+.controle-arte {display:flex;align-items:center;gap:5px;position:absolute;bottom:24px;right:0;padding:3px;border:1px solid #ffffff38;border-radius:40px;background:#100f16ab;backdrop-filter:blur(12px)}
+.controle-arte span {text-align:center;min-width:7em;max-width:46vw;font-size:.86rem;font-weight:600}
+.troca-arte {border:0;color:var(--ouro);background:none;font:29px/1 serif;cursor:pointer;width:42px;height:42px;border-radius:50%}
+.troca-arte:hover,.troca-arte:focus-visible {background:#ffcf8026}
+@media(max-width:740px){
+ .controle-arte {bottom:auto;top:14px}
+ .artes-capa::after {background:linear-gradient(0deg,var(--fundo),#0e0e11d9 36%,transparent 92%)}
+ .capa .limite {padding-top:clamp(154px,43vw,204px)}
+ .arte-ativa {bottom:12%}
 }
 .linha-topo:has(.nome-ativo) {position:relative}
 .nome-ativo {position:absolute;left:0;max-width:58%;font:600 clamp(1.25rem,2.2vw,2rem) var(--titulo);color:var(--ouro);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0}
@@ -561,7 +569,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   #sistemas .sistema.em-foco img {transform:scale(1.105);transition:transform .7s cubic-bezier(.12,.65,.27,1)}
 }
 @media(max-width:799px),(hover:none) {
- .cursor-sistemas,.nome-ativo,.arte-ativa {display:none}
+ .cursor-sistemas,.nome-ativo {display:none}
  .com-nome #titulo-sistemas {opacity:1}
 }
 @media(prefers-reduced-motion:reduce){.arte-ativa,#sistemas .sistema img {transition:none}}
@@ -587,3 +595,10 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
  #dados output {padding-top:2px}
  #dados output strong {font-size:1.7rem}
 }
+
+.campanha .acoes {display:flex;gap:10px;flex-wrap:wrap}
+.campanha .fala {margin:14px 0 0;padding:4px 0 4px 14px;border-left:2px solid var(--tom);color:var(--texto);font:italic 1.1rem/1.45 Lora,serif;overflow-wrap:anywhere}
+#n-editor .acoes-editor {position:sticky;bottom:0;background:var(--painel);padding:12px 0;border-top:1px solid var(--borda);z-index:1;margin-bottom:0}
+#n-editor .item-lista {padding:14px;border-radius:10px;border:1px solid var(--borda)}
+#n-editor .campo-frases {flex-basis:100%;min-height:76px}
+@media(max-width:650px){#n-editor .acoes-editor .btn {flex:1 1 auto;width:auto}}

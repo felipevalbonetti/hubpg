@@ -1,12 +1,12 @@
-import { documents } from "./documentos.js?v=mesa11";
+import { documents } from "./documentos.js?v=mesa12";
 import { $, area, notice, escape as e, systems } from "./base.js";
-import { account } from "./conta.js?v=mesa11";
+import { account } from "./conta.js?v=mesa12";
 import { room, paintRoom, view, gm, spectator } from "./sala.js?v=acervo9";
 import { combat, paintCombat } from "./combate.js?v=acervo9";
-import { library, clearBook } from "./livros.js?v=mesa11";
+import { library, clearBook } from "./livros.js?v=mesa12";
 import { tokens, stopAnimation } from "./tokens.js";
 import { mapPage, updateOwners } from "./mapa.js?v=acervo9";
-import { audioPage, stopAudio } from "./som.js?v=mesa11";
+import { audioPage, stopAudio } from "./som.js?v=mesa12";
 import { journal, clues, builder } from "./oficina.js?v=acervo9";
 const routes = {
   sala: ["Sala de jogo", room, "M4 21V4h16v17M8 21V8h8v13M12 15h1"],
@@ -40,6 +40,16 @@ nav.innerHTML = Object.entries(routes)
 function heading() {
   const session = view();
   $("#grupo").textContent = session.title + "   /   " + (systems[session.system]?.nome || "Sistema da mesa");
+}
+const campanha=new URLSearchParams(location.search).get("campanha");
+if(campanha){
+  const editar=document.createElement("a");
+  editar.textContent="Editar campanha";
+  editar.className="mini";
+  editar.href="admin.html?"+new URLSearchParams({editar:campanha});
+  editar.target="_blank";
+  editar.rel="noopener";
+  $("#cabeca .botoes").prepend(editar);
 }
 let current;
 async function show() {

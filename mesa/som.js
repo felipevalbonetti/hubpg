@@ -1,4 +1,4 @@
-import { online, reference } from "./acervo-sonoro.js?v=mesa11";
+import { online, reference } from "./acervo-sonoro.js?v=mesa12";
 let browserAudio;
 import { $, area, notice, get, put, download } from "./base.js";
 import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=acervo9";
@@ -85,6 +85,12 @@ const bank = [
   ["Gosma", "slime_000", "Ficção científica"],
   ["Turbina", "engineCircular_000", "Ficção científica"],
   ["Implosão", "explosionCrunch_000", "Ficção científica"],
+  ["Magnum", "magnum", "Combate"],
+  ["Tiro de pólvora negra", "polvora", "Combate"],
+  ["Disparo duplo", "duplo", "Combate"],
+  ["Rajada", "rajada", "Combate"],
+  ["Tiro distante", "tiro-longe", "Combate"],
+  ["Tiroteio", "tiroteio", "Combate"],
 ];
 const pads = bank.map((v) => v[0]),
   tracks = bank.map((v) => v[1]);
@@ -142,7 +148,7 @@ async function sample(ctx, i) {
     }
     return b;
   }
-  const response = await fetch("assets/sons/" + tracks[i] + ".mp3?v=mesa11");
+  const response = await fetch("assets/sons/" + tracks[i] + ".mp3?v=mesa12");
   if (!response.ok) throw Error();
   const b = await ctx.decodeAudioData(await response.arrayBuffer());
   return [0, 8, 9, 10, 12, 31, 32].includes(i) ? crossfade(ctx, b) : b;
@@ -531,7 +537,16 @@ export function audioPage() {
       q = norm($("#findSound").value);
     let count = 0;
     bank.forEach(([n, , g], i) => {
-      const show = (!cat || (cat === "playing" ? loops.has(i) : cat === g)) && norm(n + " " + g).includes(q);
+      const show =
+        (!cat || (cat === "playing" ? loops.has(i) : cat === g)) &&
+        norm(
+          n +
+            " " +
+            g +
+            (["disparo", "magnum", "polvora", "duplo", "rajada", "tiro-longe", "tiroteio"].includes(tracks[i])
+              ? " tiros disparos"
+              : ""),
+        ).includes(q);
       $("#pad" + i).parentElement.hidden = !show;
       if (show) count++;
     });

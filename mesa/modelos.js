@@ -1,4 +1,5 @@
-import { surface, tabletop } from "./materiais.js?v=mesa11";
+import { photograph, hasPhoto } from "./fotos.js?v=mesa12";
+import { surface, tabletop } from "./materiais.js?v=mesa12";
 // Modelos de cena. As medidas usam a largura de referência de 794 unidades.
 export const themes = {
   ordem: [
@@ -400,7 +401,7 @@ export function model(id, system, level = 1) {
     d.age = 38;
     mid(105, 24, org, light, "Cinzel");
     mid(239, 60, title, light, font);
-    mid(439, 188, sign, light);
+    mid(439, 142, sign, light, "DM", 314, 240);
     mid(856, 36, actor, light, "Lora");
     mid(950, 20, "V O L U M E     I", light);
   } else if (is("journal", "note")) {
@@ -577,16 +578,16 @@ export function model(id, system, level = 1) {
       }
     }
   } else if (is("vinyl", "cd")) {
-    mid(325, 21, title, id === "cd" ? ink : light, font, 176, 442);
-    mid(448, 17, org, id === "cd" ? ink : white, "DM", 190, 414);
+    mid(307, 16, title, id === "cd" ? ink : light, font, 308, 178);
+    mid(451, 14, org, id === "cd" ? ink : white, "DM", 303, 188);
   } else if (id === "tape") {
-    mid(89, 31, title, ink, font);
-    mid(350, 21, "LADO A   •   " + actor, ink, "Elite");
+    mid(84, 25, title, ink, font, 132, 530);
+    mid(303, 18, "LADO A   •   " + actor, ink, "Elite", 185, 424);
   } else if (id === "usb") {
-    text(296, 101, 406, 31, org, light, font);
-    text(296, 178, 408, 20, "ARQUIVO    /    07", white, "monospace");
+    text(118, 105, 412, 26, org, white, font);
+    text(118, 178, 404, 20, "ARQUIVO    /    07", white, "monospace");
   } else if (is("key", "flatkey", "fob")) {
-    mid(263, 23, "07     /     " + dept, ink, font);
+    mid(311, 23, "07     /     " + dept, ink, font);
   }
   return d;
 }
@@ -624,7 +625,7 @@ function gradient(c, x, y, u, v, ...colors) {
   return a;
 }
 export function decorate(c, d) {
-  if (!d.kind) return;
+  if (!d.kind || photograph(c, d)) return;
   const [, , , , , font, accent, dark, light, sign] = themes[d.system];
   const id = d.kind,
     h = d.h;
@@ -974,7 +975,7 @@ export function decorate(c, d) {
 export function finish(c, d) {
   c.save();
   const h = d.h || 1123;
-  if (d.kind) surface(c, d);
+  if (d.kind && !(hasPhoto(d) && d.real !== false)) surface(c, d);
   let seed = 7;
   const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   if (d.mark === "fold") {

@@ -59,7 +59,7 @@
     <summary>Créditos das ilustrações</summary>
     <ul>
       <li>Capa · John Martin, <a href="https://commons.wikimedia.org/wiki/File:John_Martin_Le_Pandemonium_Louvre.JPG">Pandemonium</a></li>
-      <li>Ordem Paranormal · Henry Fuseli, <a href="https://commons.wikimedia.org/wiki/File:John_Henry_Fuseli_-_The_Nightmare.JPG">The Nightmare</a></li>
+      <li>Ordem Paranormal · <a href="https://i.pinimg.com/736x/0f/af/96/0faf9693b81f356567eb9951a342b23c.jpg">Ritual à luz de velas</a> · referência no Pinterest, autoria não identificada</li>
       <li>A Conduta · Arnold Böcklin, <a href="https://commons.wikimedia.org/wiki/File:Arnold_Boecklin-fiedelnder_Tod.jpg">Autorretrato com a Morte tocando violino</a></li>
       <li>D&amp;D 5e · David Revoy / Blender Foundation, <a href="https://commons.wikimedia.org/wiki/File:2010-01-C%26E_Dragon.png">C&amp;E Dragon</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, redimensionada</li>
       <li>Cyberpunk RED · Santiago Betancur, <a href="https://rtalsoriangames.com/wp-content/uploads/2020/01/RTG-CPRed-Nails-SantiagoBetancur.jpg">Nails</a> · R. Talsorian Games. Direitos reservados.</li>

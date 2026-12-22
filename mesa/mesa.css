@@ -435,3 +435,14 @@ dialog pre {
 .sounds-list .item>div {min-width:0;flex:1 1 205px;overflow-wrap:anywhere}
 .sounds-list a,#mySounds a {font-size:.83rem;color:var(--ouro);text-decoration:underline}
 #studio [hidden] { display: none !important; }
+#objectShelf summary {cursor:pointer;font-weight:600;color:var(--ouro)}
+#objectShelf {min-width:0;background:#17161b;border:1px solid var(--borda);border-radius:10px;padding:12px}
+.objectSearch {display:flex;gap:6px;min-width:0;flex-wrap:wrap}
+.objectSearch input {flex:1 1 110px}
+.objectResults {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,100px),1fr));gap:10px;max-height:355px;overflow:auto;scrollbar-width:thin}
+.objectResults>div {min-width:0}
+.objectResults button {border:1px solid var(--borda);border-radius:8px;overflow:hidden;padding:0;display:block;width:100%;font-size:.8rem;background:#222128;color:var(--texto);cursor:pointer}
+.objectResults button:hover,.objectResults button:focus-visible {border-color:var(--ouro)}
+.objectResults img {display:block;width:100%;height:86px;object-fit:contain;background:#101013}
+.objectResults span {display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:6px}
+.fonte-foto {color:var(--ouro);font-size:.8rem;text-decoration:underline;overflow-wrap:anywhere}

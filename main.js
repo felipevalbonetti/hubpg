@@ -23,7 +23,7 @@
     link.dataset.sistema = id;
     link.href = destino;
     var img = el("img");
-    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=" + (id === "cyberpunk" ? "oficina10" : id === "jojo" ? "jotaro8" : "mesa7");
+    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=mesa12";
     img.alt = "";
     var texto = el("span", "legenda");
     texto.append(el("strong", "", titulo), el("span", "", detalhe));
@@ -62,33 +62,72 @@
   const slides = el("div","artes-capa");
   capa.prepend(slides);
   const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
-  const desktop = matchMedia("(min-width:800px) and (hover:hover)");
-  let ativo, retorno;
-  function deslizar(link) {
+  const artes = [null,...grade.children];
+  const controles=el("div","controle-arte");
+  const indice=el("span");
+  indice.setAttribute("aria-live","polite");
+  let ativo, retorno, atual = 0, fixa = 0;
+  function deslizar(pos,direcao = pos < atual ? -1 : 1) {
     const anterior=slides.lastElementChild;
-    const novo=el("div","arte-ativa");
-    const img=link?.querySelector("img");
-    if(img){
+    if(anterior && pos===atual) return;
+    atual=pos;
+    const card=artes[pos], novo=el("div","arte-ativa");
+    if(card){
+      const img=card.querySelector("img");
       novo.style.backgroundImage='url("'+img.src+'")';
       novo.style.backgroundPosition=getComputedStyle(img).objectPosition;
     }
-    // A próxima arte cobre a anterior inteira, inclusive ao cruzar vários cartões rapidamente.
-    const direcao=ativo && link && (ativo.compareDocumentPosition(link) & Node.DOCUMENT_POSITION_PRECEDING) ? -1 : 1;
-    if(anterior) {
-      for(const anim of anterior.getAnimations()) anim.cancel();
+    indice.textContent=card ? card.querySelector("strong").textContent : "HubPG";
+    if(anterior){
+      for(const a of anterior.getAnimations()) a.cancel();
       slides.replaceChildren(anterior);
     }
     slides.append(novo);
-    if(!anterior||reduzir.matches||!desktop.matches){anterior?.remove();return}
-    const anim=novo.animate([{transform:"translateX("+direcao*100+"%)"},{transform:"translateX(0)"}],
-        {duration:440,easing:"cubic-bezier(.2,.78,.25,1)"});
+    if(!anterior||reduzir.matches){anterior?.remove();return;}
+    // As duas imagens se movem juntas, sem sobreposição translúcida.
+    const opts={duration:760,easing:"cubic-bezier(.65,0,.25,1)"};
+    const x=n=>({transform:"translate3d("+n+"%,0,0)"});
+    anterior.animate([x(0),x(-100*direcao)],{...opts,fill:"forwards"});
+    const anim=novo.animate([x(100*direcao),x(0)],opts);
     anim.onfinish=()=>anterior.remove();
   }
-  deslizar(null);
+  function avancar(delta){
+    clearTimeout(retorno);
+    fixa=(atual+delta+artes.length)%artes.length;
+    deslizar(fixa,delta);
+  }
+  for(const delta of [-1,1]){
+    const botao=el("button","troca-arte",delta<0?"‹":"›");
+    botao.type="button";
+    botao.setAttribute("aria-label",delta<0?"Ilustração anterior":"Próxima ilustração");
+    botao.dataset.passo=delta;
+    botao.onclick=()=>avancar(delta);
+    controles.append(botao);
+    if(delta<0)controles.append(indice);
+  }
+  capa.querySelector(".limite").append(controles);
+  let toque;
+  capa.addEventListener("touchstart",e=>{toque=e.touches.length===1?e.touches[0]:null},{passive:true});
+  capa.addEventListener("touchend",e=>{
+    if(!toque)return;
+    const fim=e.changedTouches[0],dx=fim.clientX-toque.clientX,dy=fim.clientY-toque.clientY;
+    const passo=e.target.closest(".troca-arte")?.dataset.passo;
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6) {
+      if(e.cancelable)e.preventDefault();
+      avancar(dx<0?1:-1);
+    }else if(passo && e.cancelable && Math.hypot(dx,dy)<12) {
+      // O navegador pode suprimir o primeiro clique após um gesto de deslize.
+      e.preventDefault();
+      avancar(Number(passo));
+    }
+    toque=null;
+  },{passive:false});
+  capa.addEventListener("touchcancel",()=>{toque=null});
+  deslizar(0);
   function revelar(link) {
     clearTimeout(retorno);
-    if (link === ativo) return;
-    deslizar(link);
+    if(link===ativo)return;
+    deslizar(link ? artes.indexOf(link) : fixa);
     ativo=link;
     grade.classList.toggle("explorando",!!link);
     for (const item of grade.children) item.classList.toggle("em-foco",item===link);
@@ -109,8 +148,9 @@
   }
   cursor.hidden=true;
   for (const link of grade.children) {
+    link.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")revelar(link)});
     link.addEventListener("pointermove",e=>{
-      if(e.pointerType==="touch" || !desktop.matches) return;
+      if(e.pointerType==="touch") return;
       revelar(link);
       if (!reduzir.matches) {
         cursor.hidden=false;
@@ -203,6 +243,9 @@
     const mesa=el("a","btn btn-claro","Abrir mesa da campanha");
     mesa.href="mesa.html?"+new URLSearchParams({campanha:c.id,titulo:c.titulo,sistema:s.id});
     acoes.appendChild(mesa);
+    const editar=el("a","btn btn-claro","Editar campanha");
+    editar.href="admin.html?"+new URLSearchParams({editar:c.id});
+    acoes.appendChild(editar);
     sec.appendChild(acoes);
 
     var bResumo = el("div", "bloco");
@@ -220,6 +263,8 @@
         var meta = [p.classe, p.jogador ? "jogador: " + p.jogador : ""].filter(Boolean).join(" · ");
         cartao.appendChild(el("p", "meta", meta));
         if (p.descricao) cartao.appendChild(el("p", null, p.descricao));
+        for (const frase of String(p.frases || "").split("\n").map(v=>v.trim()).filter(Boolean))
+          cartao.appendChild(el("blockquote", "fala", "“"+frase+"”"));
         grade.appendChild(cartao);
       });
       bPers.appendChild(grade);
@@ -306,6 +351,15 @@
 
   window.addEventListener("pageshow", function (e) {
     if (e.persisted && location.hash === "#/fichas") mostrarFichas();
+    else if(e.persisted && D && !D.configurado()) atualizarCampanhas();
+  });
+  function atualizarCampanhas(){
+    origem=D.lerLocal();
+    lista=origem.lista;
+    mostrar();
+  }
+  window.addEventListener("storage", e=>{
+    if (D && !D.configurado() && e.key?.startsWith("hubpg-campanhas:")) atualizarCampanhas();
   });
   window.addEventListener("storage", function (e) {
     if (location.hash === "#/fichas" && e.key === "hubpg-fichas") mostrarFichas();

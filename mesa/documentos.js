@@ -1,3 +1,5 @@
+import { objects, citations, sourceURL } from "./objetos.js?v=mesa12";
+import { loadPhotos, hasPhoto, photoCredit } from "./fotos.js?v=mesa12";
 import {
   $,
   area,
@@ -15,8 +17,8 @@ import {
   suffix,
   uid,
 } from "./base.js";
-import { loadMaterials } from "./materiais.js?v=mesa11";
-import { themes, formats, medieval, catalogFor, model, marks, decorate, finish } from "./modelos.js?v=mesa11";
+import { loadMaterials } from "./materiais.js?v=mesa12";
+import { themes, formats, medieval, catalogFor, model, marks, decorate, finish } from "./modelos.js?v=mesa12";
 const W = 794;
 const fonts = {
   Fell: "Inscrição · IM Fell",
@@ -253,6 +255,7 @@ function paint(ctx, p, images, selected) {
     }
   } else if (p.type === "pic") {
     if (images.has(p.src)) {
+      if (p.blend === "multiply") ctx.globalCompositeOperation = "multiply";
       ctx.filter = p.filter;
       const im = images.get(p.src);
       const scale = Math.max(p.w / im.width, h / im.height) * (p.zoom || 1);
@@ -267,39 +270,24 @@ function paint(ctx, p, images, selected) {
         im.height * scale,
       );
       ctx.filter = "none";
+      ctx.globalCompositeOperation = "source-over";
     } else if (p.slot) {
-      const g = ctx.createLinearGradient(0, 0, p.w, h);
-      g.addColorStop(0, "#786d5e");
-      g.addColorStop(1, "#29232e");
+      const g = ctx.createRadialGradient(
+        p.w * 0.45,
+        h * 0.35,
+        0,
+        p.w * 0.5,
+        h * 0.5,
+        Math.max(p.w, h) * 0.76,
+      );
+      g.addColorStop(0, "#524c47");
+      g.addColorStop(1, "#171619");
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, p.w, h);
       ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, p.w, h);
-      ctx.clip();
-      ctx.fillStyle = "#fff1c249";
-      ctx.beginPath();
-      ctx.arc(0.74 * p.w, 0.24 * h, 0.078 * Math.min(p.w, h), 0, Math.PI * 2);
-      ctx.fill();
-      for (let j = 0; j < 3; j++) {
-        ctx.fillStyle = ["#2f253944", "#211b2a66", "#171620ab"][j];
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let k = 0; k <= 90; k++) {
-          const a = k / 90;
-          ctx.lineTo(
-            p.w * a,
-            h *
-              (0.47 +
-                j * 0.17 +
-                Math.sin(5 * a - j) * 0.13 +
-                Math.sin(20 * a + j) * 0.032 +
-                Math.cos(76 * a) * 0.009),
-          );
-        }
-        ctx.lineTo(p.w, h);
-        ctx.fill();
-      }
+      ctx.strokeStyle = "#f6e5cc66";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(6, 6, p.w - 12, h - 12);
       ctx.restore();
       ctx.fillStyle = "#fff7dd";
       ctx.textAlign = "center";
@@ -371,15 +359,21 @@ export async function documents() {
  <div class="linha"><small id="formatDoc"></small><div class="botoes"><button class="mini" id="undo">Desfazer</button><button class="mini" id="redo">Refazer</button></div></div>
  <div class="desk"><canvas width="1588" height="2246" aria-label="Documento A4. Selecione e arraste os elementos ou use o menu de camadas."></canvas></div>
  <small id="savedDoc">Arraste os elementos para posicionar. Rascunhos privados neste navegador.</small>
- <div class="botoes"><button class="btn" id="asPDF">Baixar PDF</button><button class="mini" id="asPNG">PNG</button><button class="mini" id="asBook">Guardar na biblioteca</button></div>
+ <div class="botoes"><button class="btn" id="asPDF">Baixar PDF</button><button class="mini" id="asPNG">PNG</button><button class="mini" id="asBook">Guardar na biblioteca</button><button class="mini" id="creditsDoc" hidden>Baixar créditos</button></div>
  </div>
  <div class="toolsDoc"><h3>Inserir</h3>
  <div class="botoes">${["text", "pic", "stamp", "circle", "line", "bar"].map((k) => '<button class="mini" data-add="' + k + '">' + names[k] + "</button>").join("")}</div>
+ <details id="objectShelf"></details>
  <div hidden id="choosePic">${readFile}</div>
  <details><summary>Símbolos</summary><div class="signs">${symbols.map((s) => "<button>" + s + "</button>").join("")}</div></details>
  <label>Camadas<select id="layers"></select></label>
  <div id="properties"></div>
  <details open><summary>Página</summary>
+ <div id="photoBackground" hidden>
+ <label class="botoes"><input type="checkbox" id="real"> Fundo fotográfico</label>
+ <label id="zoomBg">Zoom do fundo<input type="range" id="fotoZoom" min="100" max="190"></label>
+ <a class="fonte-foto" href="assets/objetos/creditos.txt" target="_blank" rel="noopener">Créditos das fotografias ↗</a>
+ </div>
  <label>Papel<select id="paper">${options(Object.fromEntries(Object.entries(papers).map(([k, v]) => [k, v[0]])))}</select></label>
  <label>Acabamento<select id="markDoc">${options(marks)}</select></label><label>Desgaste<input id="age" type="range"></label>
  <label class="botoes"><input type="checkbox" id="frame"> Moldura</label>
@@ -392,7 +386,10 @@ export async function documents() {
     ctx.drawImage(paper, 0, 0);
     const hit = d.items.map((p, i) => paint(ctx, p, images, target === canvas && sel === i));
     finish(ctx, d);
-    if (target === canvas) hits = hit;
+    if (target === canvas) {
+      hits = hit;
+      $("#creditsDoc").hidden = !citations(d, photoCredit(d));
+    }
   }
   function selectDraft() {
     $("#draft").innerHTML =
@@ -440,6 +437,10 @@ export async function documents() {
     $("#paper").value = d.paper;
     $("#age").value = d.age;
     $("#frame").checked = d.frame;
+    $("#photoBackground").hidden = !hasPhoto(d);
+    $("#real").checked = d.real !== false;
+    $("#fotoZoom").value = d.fotoZoom || 100;
+    $("#zoomBg").hidden = d.real === false || photoCredit(d).startsWith("parchment.");
     $("#docTitle").value = d.title;
     updateHistory();
     controls();
@@ -482,8 +483,23 @@ export async function documents() {
     kind = $("#categoryDoc"),
     shelf = $("#shelfDoc");
   theme.value = Object.hasOwn(themes, current) ? current : "livre";
+  const resetObjects = objects(
+    $("#objectShelf"),
+    async (blob, ref, doc) => {
+      const im = await bitmap(blob, 1600);
+      if (d !== doc || !canvas.isConnected) return;
+      const src = im.toDataURL("image/webp", 0.94),
+        ratio = im.height / im.width;
+      images.set(src, im);
+      const w = Math.min(510, (H * 0.66) / ratio);
+      add("pic", "", { src, w, ref, ratio, x: (W - w) / 2, y: (H - w * ratio) / 2 });
+    },
+    () => d,
+    () => medieval(theme.value),
+  );
   let models;
   function updateCatalog() {
+    resetObjects();
     models = catalogFor(theme.value);
     $("#catalog summary").textContent =
       "Galeria de modelos · " + themes[theme.value][0] + " · " + models.length + " opções";
@@ -556,9 +572,10 @@ export async function documents() {
   }
   bind($("#markDoc"), (v) => (d.mark = v));
   bind($("#docTitle"), (v) => (d.title = v));
-  for (const field of ["paper", "age", "frame"])
+  for (const field of ["paper", "age", "frame", "real", "fotoZoom"])
     bind($("#" + field), (v) => {
       d[field] = v;
+      if (field === "real") $("#zoomBg").hidden = !v || photoCredit(d).startsWith("parchment.");
       paper = background(d);
     });
   function add(kind, text, extra = {}) {
@@ -599,7 +616,7 @@ export async function documents() {
       if (d !== doc || !canvas.isConnected) return;
       images.set(src, im);
       if (replace && d.items.includes(replace)) {
-        change(() => Object.assign(replace, { src, panX: 50, panY: 50, zoom: 1 }));
+        change(() => Object.assign(replace, { src, ref: null, panX: 50, panY: 50, zoom: 1 }));
         return;
       }
       const w = Math.min(520, (H * 0.77) / ratio);
@@ -626,7 +643,11 @@ export async function documents() {
             " · " +
             names[v.type] +
             " " +
-            esc(v.type === "text" || v.type === "stamp" || v.type === "symbol" ? v.text.slice(0, 22) : "") +
+            esc(
+              v.type === "text" || v.type === "stamp" || v.type === "symbol"
+                ? v.text.slice(0, 22)
+                : v.ref?.name?.slice(0, 22) || "",
+            ) +
             "</option>",
         )
         .reverse()
@@ -675,6 +696,8 @@ export async function documents() {
           range("panY", "Vertical", 0, 100) +
           '<label>Efeito<select data-prop="filter">' +
           options(filters, p.filter) +
+          '</select></label><label>Composição<select data-prop="blend">' +
+          options({ normal: "Normal", multiply: "Misturar com o papel" }, p.blend || "normal") +
           "</select></label>"
         : '<label>Cor<input type="color" data-prop="color" value="' +
           p.color +
@@ -686,6 +709,15 @@ export async function documents() {
       '<div class="botoes"><button class="mini" id="front">Subir</button><button class="mini" id="back">Descer</button><button class="mini" id="center">Centralizar</button><button class="mini" id="copy">Duplicar</button><button class="mini" id="erase">Remover</button></div>';
     if (p.type === "pic") {
       $("#replacePhoto").onclick = () => choosePhoto(p);
+      if (p.ref) {
+        const credit = document.createElement("a");
+        credit.className = "fonte-foto";
+        credit.href = sourceURL(p.ref);
+        credit.rel = "noopener";
+        credit.target = "_blank";
+        credit.textContent = p.ref.license + " · Autoria e fonte ↗";
+        box.prepend(credit);
+      }
       box.querySelector("[data-prop=zoom]").step = 0.05;
     }
     for (const el of box.querySelectorAll("[data-prop]"))
@@ -757,6 +789,7 @@ export async function documents() {
     const system = d.system || data.system,
       width = ((d.mm || 210) * 72) / 25.4,
       size = d.h ? [width, (width * d.h) / W] : [595.28, 841.89];
+    const credit = citations(d, photoCredit(d));
     const target = document.createElement("canvas");
     target.width = canvas.width;
     target.height = canvas.height;
@@ -767,6 +800,7 @@ export async function documents() {
         if (!window.PDFLib) await load("assets/vendor/pdf-lib.min.js");
         const pdf = await PDFLib.PDFDocument.create(),
           page = pdf.addPage(size);
+        if (credit) pdf.setSubject(credit);
         page.drawImage(await pdf.embedPng(await blob.arrayBuffer()), { ...page.getSize(), x: 0, y: 0 });
         blob = new Blob([await pdf.save()], { type: "application/pdf" });
       }
@@ -785,11 +819,19 @@ export async function documents() {
       notice("Não consegui exportar. Confira o espaço e tente de novo.");
     }
   }
+  $("#creditsDoc").onclick = () => {
+    const url = URL.createObjectURL(
+      new Blob([citations(d, photoCredit(d))], { type: "text/plain;charset=utf-8" }),
+    );
+    download(url, "creditos.txt");
+    setTimeout(() => URL.revokeObjectURL(url), 8000);
+  };
   $("#asPNG").onclick = () => output("png");
   $("#asPDF").onclick = () => output("pdf");
   $("#asBook").onclick = () => output("book");
   await Promise.allSettled([
     loadMaterials(),
+    loadPhotos(),
     ...Object.keys(fonts).map((font) => document.fonts.load("32px " + font)),
   ]);
   if (canvas.isConnected && $("#catalog").open) gallery();

@@ -152,6 +152,15 @@
     });
   }
 
+  let alvo = new URLSearchParams(location.search).get("editar");
+  function abrirSolicitada(){
+    if(!alvo)return;
+    const i=S.lista.findIndex(c=>c.id===alvo);
+    if(i<0){aviso("Campanha não encontrada nesta lista.");return;}
+    document.querySelector(".topo .gerenciar").href="index.html#"+encodeURIComponent(alvo);
+    abrirEditor(i,false);
+    alvo=null;
+  }
   function carregarLista() {
     return D.lerCampanhas(S.db).then(function (lista) {
       S.lista = lista;
@@ -160,6 +169,7 @@
       $("n-quem").textContent = nomeDaConta(S.user);
       telas("n-painel");
       desenharLista();
+      abrirSolicitada();
     });
   }
 
@@ -301,6 +311,7 @@
     box.hidden = false;
     box.appendChild(el("h2", "faixa", novo ? "Nova campanha" : "Editar campanha"));
 
+    if(local) box.appendChild(el("p","ajuda","Salvo neste navegador. O painel permite exportar as campanhas para publicação."));
     var g = el("div", "grade-campos");
     g.appendChild(campo("Título *", entrada("text", c.titulo, function (v) { c.titulo = v; })));
     var sis = entrada("text", c.sistema, function (v) { c.sistema = v; });
@@ -320,7 +331,8 @@
 
     box.appendChild(repetidor("Personagens", c.personagens, [
       { k: "nome", ph: "Nome" }, { k: "jogador", ph: "Jogador" },
-      { k: "classe", ph: "Classe / arquétipo" }, { k: "descricao", ph: "Descrição", area: true }
+      { k: "classe", ph: "Classe / arquétipo" }, { k: "descricao", ph: "Descrição", area: true },
+      { k: "frases", ph: "Frases marcantes do personagem · uma por linha", area: true }
     ], function () { return {}; }, function (arr, desenhar) {
       return botao("Colar personagem (JSON)", "btn btn-claro", function () {
         var t = window.prompt("Cole aqui o resumo copiado da ficha (botão \"Copiar resumo\"):");
@@ -350,11 +362,19 @@
       var outras = S.lista.filter(function (x, j) { return j !== idx; });
       if (novo) c.id = A.idUnico(c.titulo, outras);
       c.sistemaId = window.HubPGSistemas ? window.HubPGSistemas.acharSistema(c.sistema).id : "livre";
+      if(c.personagens.some(p=>!p.nome?.trim() && [p.frases,p.descricao,p.jogador,p.classe].some(v=>v?.trim()))){
+        aviso("Preencha o nome de cada personagem antes de salvar.");
+        const campoNome=Array.from(box.querySelectorAll(".campo-nome")).find(v=>!v.value.trim());
+        campoNome?.focus();
+        return;
+      }
       c.personagens = c.personagens.filter(function (p) { return p.nome; });
       c.sessoes = c.sessoes.filter(function (s) { return s.titulo || s.texto; });
+      const direto = new URLSearchParams(location.search).get("editar") === c.id;
       S.lista[idx] = c;
       fecharEditor();
       concluirAlteracao();
+      if (local && direto && !S.sujo) location.replace("index.html#"+encodeURIComponent(c.id));
     }));
     rodape.appendChild(botao("Cancelar", "btn btn-claro", function () {
       fecharEditor();
@@ -362,7 +382,7 @@
       aviso("");
     }));
     box.appendChild(rodape);
-    g.querySelector("input").focus();
+    box.scrollIntoView({block:"start"});
   }
 
   function novaCampanha() {
@@ -416,6 +436,7 @@
     marcarSujo(false);
     telas("n-painel");
     desenharLista();
+    abrirSolicitada();
     if (dados.erroLocal) aviso("Não foi possível ler a cópia local. Ao salvar, você tentará substituí-la.");
   }
 
