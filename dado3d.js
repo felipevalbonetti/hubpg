@@ -58,13 +58,14 @@
   }
 
   // A orientação final é relativa à face sorteada e independe da taxa de quadros.
-  function desenhar(ctx,n,valor,tempo,indice,modo) {
+  function desenhar(ctx,n,valor,tempo,indice,modo,desvio) {
     const faces=malha(n), alvo=faces[valor-1];
-    const resto=(1-tempo)**2;
+    const resto=(1-tempo)**1.55;
+    const balanco=Math.sin(tempo*8*Math.PI)*Math.sin(tempo*Math.PI)*.26;
     const inclinacao=n===4 ? .49 : n===6 ? .41 : n===8 ? .30 : .10;
-    const ax=resto*(tau*1.4+indice)+inclinacao;
-    const ay=resto*(tau*1.2+indice*.4)-inclinacao*1.12;
-    const az=resto*3+(n===6 ? Math.PI/4 : 0);
+    const ax=resto*(tau*1.9+indice)+inclinacao+balanco;
+    const ay=desvio*4+resto*(tau+indice*.4)-inclinacao*1.12;
+    const az=resto*4+balanco+(n===6 ? Math.PI/4 : 0);
     function rot(v) {
       let a=produto(v,alvo.x), b=produto(v,alvo.y), c=produto(v,alvo.z);
       [b,c]=[b*Math.cos(ax)-c*Math.sin(ax),b*Math.sin(ax)+c*Math.cos(ax)];
@@ -112,8 +113,8 @@
   window.HubPGDados3D = function(canvas) {
     const ctx=canvas.getContext("2d");
     let frame;
-    return function(faces, valores, animar) {
-      if (!ctx) return;
+    return function(faces, valores, animar, concluir) {
+      if (!ctx) return concluir?.();
       cancelAnimationFrame(frame);
       const pares=faces===100;
       const itens=valores.slice(0,pares ? 3 : 6).flatMap(v=>pares
@@ -122,26 +123,47 @@
       const w=canvas.width,h=canvas.height;
       const raio=Math.min(h*.385,w/(2.15*itens.length));
       const inicio=performance.now();
-      const reduzir=matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Trajetória com ricochete na lateral e saltos progressivamente menores.
+      const lado=Math.random()<.5 ? 1 : -1;
+      const duracao=1420;
+      const batidas=[0,.39,.66,.84,.95,1];
+      function altura(t) {
+        const j=batidas.findIndex(fim=>fim>t);
+        if (j<1) return 0;
+        const dt=batidas[j]-batidas[j-1];
+        const u=(t-batidas[j-1])/dt;
+        return 4*u*(1-u)*(dt/.39)**2;
+      }
       function pintar(agora) {
         ctx.clearRect(0,0,w,h);
         let continuar=false;
         itens.forEach(([n,v,modo],i)=>{
-          const t=animar && !reduzir ? Math.min(1,Math.max(0,(agora-inicio-i*38)/920)) : 1;
+          const t=animar ? Math.min(1,Math.max(0,(agora-inicio-i*55)/duracao)) : 1;
           if (t<1) continuar=true;
-          const salto=Math.abs(Math.sin(t*3.2*Math.PI))*Math.pow(1-t,1.4);
-          const x=w/2+(i-(itens.length-1)/2)*raio*2.12 - (1-t)**2*w*.34;
-          const y=h*.55;
+          const salto=altura(t);
+          const fim=w/2+(i-(itens.length-1)/2)*raio*2.12;
+          const sentido=lado*(i%2 ? -1 : 1);
+          const parede=sentido>0 ? w-raio : raio;
+          const partida=sentido>0 ? raio : w-raio;
+          const progresso=1-(1-t)**2;
+          const x=progresso<.58
+            ? partida+(parede-partida)*progresso/.58
+            : parede+(fim-parede)*(progresso-.58)/.42;
+          const faixa=itens.length<=2 ? 0 : (i%3-1)*Math.max(0,h*.47-raio);
+          const y=h*.55+Math.sin(t*Math.PI*3+i)*(1-t)*h*.045;
           ctx.save();ctx.translate(x,y);ctx.scale(raio,raio);
           const sombra=ctx.createRadialGradient(0,.73,0,0,.73,1);
           sombra.addColorStop(0,"#000e");sombra.addColorStop(1,"#0000");
           ctx.save();ctx.globalAlpha=1-salto*.7;ctx.translate(0,.53);ctx.scale(1,.3);
           ctx.fillStyle=sombra;ctx.fillRect(-1,-.3,2,2.1);ctx.restore();
-          ctx.translate(0,-salto*.58);
-          desenhar(ctx,n,v,t,i,modo);
+          const alturaLivre=h*.52-raio*.98;
+          const deslocamento=(faixa*.65-alturaLivre*.3)*Math.sin(t*Math.PI);
+          ctx.translate(0,(deslocamento-salto*(alturaLivre+deslocamento))/raio);
+          desenhar(ctx,n,v,t,i,modo,(x-fim)/w);
           ctx.restore();
         });
         if (continuar) frame=requestAnimationFrame(pintar);
+        else concluir?.();
       }
       pintar(inicio);
     };

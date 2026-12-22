@@ -82,12 +82,123 @@
     return grupos;
   }
 
-  async function gerar(sistema,f,ctx,campanha) {
+  // Os nomes correspondem aos campos dos formulários em assets/.
+  function preencherModelo(sistema,f,ctx,form,grupos) {
+    const v=ctx.v;
+    const dados={...f.ident,...f.numeros,...v,...f.textos};
+    for (const c of sistema.identidade) {
+      const opcao=c.opcoes?.find(o=>o[0]===f.ident[c.id]);
+      if (opcao) dados[c.id]=opcao[1];
+    }
+    for (const r of sistema.recursos(f,v)) {
+      dados[r.id+"-max"]=r.max;
+      dados[r.id]=f.atuais[r.id] ?? r.max;
+    }
+    const calculados=sistema.derivados(f,v);
+    const valores=Object.fromEntries(calculados.map(d=>[d.rotulo,d.valor]));
+    const itens=id=>f.listas[id] || [];
+    const juntar=id=>itens(id).map(item=>[item.nome,item.texto].filter(Boolean).join(" — ")).join("\n");
+    const anexar=(titulo,linhas)=>{ if (linhas.length) grupos.push([titulo,linhas]); };
+    function tabela(id,limite) {
+      const bloco=sistema.layout.find(d=>d.id===id);
+      itens(id).slice(0,limite).forEach((item,i)=>{
+        for (const c of bloco.campos) dados[id+"-"+i+"-"+c.k]=item[c.k];
+      });
+      anexar(bloco.titulo+" · continuação",itens(id).slice(limite).map(item=>descrever(item,bloco.campos)));
+    }
+    if (sistema.id==="ordem") {
+      Object.assign(dados,{nex:"5",regraNex:"X",defesa:valores.Defesa,desloc:valores.Deslocamento,
+        "patente-inv":dados.patente});
+      for (const p of sistema.pericias.lista) {
+        const bonus=ctx.fixas.includes(p.id) || f.pericias[p.id] ? 5 : 0;
+        dados["bonus-"+p.id]=bonus;
+        dados["treino-"+p.id]=bonus;
+      }
+      tabela("ataques",5);
+      tabela("habilidades",20);
+      tabela("equipamentos",22);
+      anexar("Detalhes do inventário",itens("equipamentos").slice(0,22).filter(x=>x.texto)
+        .map(x=>(x.nome||"Item")+" — "+x.texto));
+    }
+    if (sistema.id==="dnd5e") {
+      Object.assign(dados,{
+        CharacterName:dados.nome, "CharacterName 2":dados.nome, ClassLevel:dados.classe+" 1",
+        PlayerName:dados.jogador, Race:dados.raca, Background:dados.antecedente, Alignment:dados.alinhamento,
+        ProfBonus:valores["Bônus de proficiência"], AC:valores["CA (Defesa sem Armadura)"] ?? valores["CA (sem armadura)"],
+        Initiative:valores.Iniciativa, Speed:valores.Deslocamento, HPMax:dados["pv-max"], HPCurrent:dados.pv,
+        HDTotal:1, HD:valores["Dado de vida"], Passive:valores["Percepção passiva"],
+        Backstory:dados.historia, Equipment:juntar("equipamentos"), "Features and Traits":juntar("caracteristicas")
+      });
+      for (const a of sistema.atributos.lista) {
+        const chave="Salvaguarda "+a.sigla;
+        dados["mod-"+a.id]=hubpgSinal(sistema.atributos.modificador(v[a.id]));
+        dados["prof-"+a.id]=valores[chave+" (prof.)"] ? "X" : "";
+        dados["save-"+a.id]=valores[chave] ?? valores[chave+" (prof.)"];
+      }
+      for (const p of sistema.pericias.lista) {
+        dados["per-"+p.id]=sistema.pericias.calc(p,!!f.pericias[p.id],v,f);
+        dados["treino-"+p.id]=f.pericias[p.id] ? "X" : "";
+      }
+      tabela("armas",3);
+      const atributo={mago:"int",druida:"sab",clerigo:"sab",bruxo:"car",feiticeiro:"car",bardo:"car"}[f.ident.classe];
+      if (atributo) {
+        const ataque=sistema.atributos.modificador(v[atributo])+Number(dados.ProfBonus);
+        dados["Spellcasting Class 2"]=dados.classe;
+        dados["SpellcastingAbility 2"]=atributo.toUpperCase();
+        dados["SpellSaveDC 2"]=8+ataque;
+        dados["SpellAtkBonus 2"]=hubpgSinal(ataque);
+      }
+      const contagem={}, descricoes=[];
+      for (const m of itens("magias")) {
+        const nivel=m.circulo || "0";
+        const i=contagem[nivel] || 0;
+        const id="magia-"+nivel+"-"+i;
+        contagem[nivel]=i+1;
+        dados[id]=m.nome;
+        if (m.texto || !form.getFieldMaybe(id)) descricoes.push((nivel==="0"?"Truque":nivel+"º círculo")+" · "+[m.nome,m.texto].filter(Boolean).join(" — "));
+      }
+      anexar("Magias",descricoes);
+    }
+    if (sistema.id==="cyberpunk") {
+      dados.notas=[dados.jogador && "Jogador: "+dados.jogador,dados.notas].filter(Boolean).join("\n");
+      dados.grave=valores["Limiar de ferimento grave"];
+      dados.morte=valores["Teste de morte"];
+      dados["emp-max"]=v.emp;
+      dados.emp=sistema.atributoTreino(f,v,"emp");
+      sistema.treinos.forEach((p,i)=>{
+        dados[p.id]=f.numeros[p.id] ?? 0;
+        dados["attr-"+(i+1)]=dados[p.attr];
+        dados["base-"+(i+1)]=Number(dados[p.attr])+Number(dados[p.id]);
+      });
+      tabela("armas",6);
+      tabela("equipamentos",18);
+      tabela("amigos",3);
+      tabela("amores",3);
+      tabela("inimigos",3);
+      const contagem={}, adicionais=[];
+      for (const item of itens("implantes")) {
+        const local=item.local || "audio";
+        const i=contagem[local] || 0;
+        const id=local+"-"+i+"-";
+        contagem[local]=i+1;
+        if (form.getFieldMaybe(id+"nome")) {
+          dados[local]="X";
+          dados[id+"nome"]=item.nome;
+          dados[id+"texto"]=item.texto;
+        } else adicionais.push([sistema.implantes[local],item.nome,item.texto].filter(Boolean).join(" — "));
+      }
+      anexar("Cyberware · continuação",adicionais);
+    }
+    return dados;
+  }
+
+  async function gerar(sistema,f,ctx,campanha,serie) {
     const { PDFDocument,StandardFonts,rgb }=await biblioteca();
     const conduta=sistema.id==="conduta";
+    const modelo=["ordem","cyberpunk","dnd5e","conduta"].includes(sistema.id);
     let pdf;
-    if (conduta) {
-      const resposta=await fetch("assets/conduta-modelo.pdf");
+    if (modelo) {
+      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf");
       if (!resposta.ok) throw new Error("Modelo indisponível.");
       pdf=await PDFDocument.load(await resposta.arrayBuffer());
     } else pdf=await PDFDocument.create();
@@ -96,50 +207,62 @@
     const caracteres=new Set(fonte.getCharacterSet());
     const texto=v=>String(v??"").normalize("NFC").replace(/\r\n?/g,"\n").replace(/\t/g,"    ");
     const seguro=v=>Array.from(texto(v),c=>c==="\n" || caracteres.has(c.codePointAt(0)) ? c : "?").join("");
-    const nome=texto(f.ident.nome || "Personagem");
+    const nome=texto(serie ? f.ident.serie || "Série" : f.ident.nome || "Personagem");
     pdf.setTitle(nome+" · "+sistema.nome);
     pdf.setCreator("HubPG");
     let foto;
-    if (/^data:image\/jpe?g;base64,/i.test(f.foto)) foto=await pdf.embedJpg(f.foto);
-    else if (/^data:image\/png;base64,/i.test(f.foto)) foto=await pdf.embedPng(f.foto);
+    if (!serie && /^data:image\/jpe?g;base64,/i.test(f.foto)) foto=await pdf.embedJpg(f.foto);
+    else if (!serie && /^data:image\/png;base64,/i.test(f.foto)) foto=await pdf.embedPng(f.foto);
     function retrato(p,x,y,w,h) {
       if (!foto) return;
       const {width,height}=foto.scaleToFit(w,h);
       p.drawImage(foto,{x:x+(w-width)/2,y:y+(h-height)/2,width,height});
     }
     const tinta=rgb(.115,.106,.14), ouro=rgb(.94,.69,.34), branco=rgb(1,1,1);
-    const grupos=conduta ? [] : secoes(sistema,f,ctx);
+    const originais=pdf.getPageCount();
+    const grupos=modelo ? [] : secoes(sistema,f,ctx);
 
-    if (conduta) {
+    if (modelo) {
       const pagina=pdf.getPage(0);
       const form=pdf.getForm();
-      pagina.drawText("Jogador:",{x:80,y:761,size:7.5,font:fonte});
-      retrato(pagina,397,611,181,217);
-      const valores={...f.ident,...f.numeros,...ctx.v,...f.textos};
-      valores["mov-iniciativa"]=f.numeros.iniciativa;
-      for (const r of sistema.recursos(f,ctx.v)) {
-        const max=f.maximos[r.id] ?? 0;
-        valores[r.id]=f.atuais[r.id] ?? max;
-        valores[r.id+"-max"]=max;
-      }
-      for (const p of sistema.pericias.lista) valores[p.id]=f.pericias[p.id] ? "X" : "";
-      for (const [id,chave] of [["morrendo","turno-morrendo"],["enlouquecendo","enlouquecendo"]]) {
-        (f.marcas[id]||[]).forEach((v,i)=>{valores[chave+"-"+(i+1)]=v?"X":"";});
-      }
-      valores["ferida-grave"]=f.marcas.ferida?.[0] ? "X" : "";
-      valores["tipo-"+f.escolhas["protecao-tipo"]]="X";
-      const nomes={crit:"critico",peso:"espaco"};
-      for (const bloco of sistema.layout.filter(d=>d.tipo==="lista")) {
-        const limite={ataques:8,condicoes:5,equipamentos:7}[bloco.id];
-        const itens=f.listas[bloco.id]||[];
-        itens.slice(0,limite).forEach((item,i)=>{
-          for (const c of bloco.campos) {
-            let campo=nomes[c.k] || c.k;
-            if (campo==="nome") campo=bloco.id==="equipamentos"?"equipamento":"condicao";
-            valores[campo+"-"+(i+1)]=item[c.k];
-          }
-        });
-        if (itens.length>limite) grupos.push([bloco.titulo+" · continuação",itens.slice(limite).map(item=>descrever(item,bloco.campos))]);
+      let valores;
+      if (serie) {
+        valores={...f.ident,...f.textos};
+        for (let i=1;i<=15;i++) valores["regra"+i]=f.marcas["regra"+i]?.[0] ? "X" : "";
+      } else if (conduta) {
+        pagina.drawText("Jogador:",{x:80,y:761,size:7.5,font:fonte});
+        retrato(pagina,397,611,181,217);
+        valores={...f.ident,...f.numeros,...ctx.v,...f.textos};
+        valores["mov-iniciativa"]=f.numeros.iniciativa;
+        for (const r of sistema.recursos(f,ctx.v)) {
+          const max=f.maximos[r.id] ?? 0;
+          valores[r.id]=f.atuais[r.id] ?? max;
+          valores[r.id+"-max"]=max;
+        }
+        for (const p of sistema.pericias.lista) valores[p.id]=f.pericias[p.id] ? "X" : "";
+        for (const [id,chave] of [["morrendo","turno-morrendo"],["enlouquecendo","enlouquecendo"]]) {
+          (f.marcas[id]||[]).forEach((v,i)=>{valores[chave+"-"+(i+1)]=v?"X":"";});
+        }
+        valores["ferida-grave"]=f.marcas.ferida?.[0] ? "X" : "";
+        valores["tipo-"+f.escolhas["protecao-tipo"]]="X";
+        const nomes={crit:"critico",peso:"espaco"};
+        for (const bloco of sistema.layout.filter(d=>d.tipo==="lista")) {
+          const limite={ataques:8,condicoes:5,equipamentos:7}[bloco.id];
+          const itens=f.listas[bloco.id]||[];
+          itens.slice(0,limite).forEach((item,i)=>{
+            for (const c of bloco.campos) {
+              let campo=nomes[c.k] || c.k;
+              if (campo==="nome") campo=bloco.id==="equipamentos"?"equipamento":"condicao";
+              valores[campo+"-"+(i+1)]=item[c.k];
+            }
+          });
+          if (itens.length>limite) grupos.push([bloco.titulo+" · continuação",itens.slice(limite).map(item=>descrever(item,bloco.campos))]);
+        }
+      } else {
+        valores=preencherModelo(sistema,f,ctx,form,grupos);
+        if (sistema.id==="dnd5e") retrato(pdf.getPage(1),36,444,162,218);
+        if (sistema.id==="cyberpunk") retrato(pagina,59,457,142,134);
+        if (sistema.id==="ordem" && foto) grupos.unshift(["Retrato do agente",[]]);
       }
       const extras=[];
       for (const campo of form.getFields()) {
@@ -151,11 +274,12 @@
         let tamanho=Math.min(18,height*.74);
         const multi=campo.isMultiline();
         if (multi) tamanho=10;
+        if (!multi) valor=valor.replace(/\n/g," ");
         const cabe=()=>multi ? linhas(valor,fonte,tamanho,width-6).length*tamanho*1.32<=height-5 :
           fonte.widthOfTextAtSize(valor,tamanho)<width-2;
         while (!cabe() && tamanho>6) tamanho-=.5;
         const excede=!cabe();
-        if (excede || valor!==original) {
+        if (excede || seguro(original)!==original) {
           extras.push(id.replace(/-/g," ")+": "+original);
           valor=width<25 ? "*" : "Ver anexo";
           tamanho=Math.min(tamanho,(width-2)/fonte.widthOfTextAtSize(valor,1));
@@ -167,7 +291,7 @@
       if (extras.length) grupos.push(["Anexo · campos completos",extras]);
     }
 
-    // A4 com paginação automática, também usado para o que excede o modelo de A Conduta.
+    // A4 com paginação automática, também usado para o que excede os formulários.
     let pagina,y;
     function novaPagina() {
       const primeira=pdf.getPageCount()===0;
@@ -205,6 +329,11 @@
     for (const [titulo,itens] of grupos) {
       if (!pagina || y<103) novaPagina();
       secao(titulo);
+      if (titulo==="Retrato do agente") {
+        retrato(pagina,36,y-154,154,154);
+        y-=174;
+        continue;
+      }
       for (const item of itens.length ? itens : ["—"]) {
         const escrito=texto(item || "—");
         for (const parte of escrito.split("\n")) {
@@ -227,7 +356,7 @@
       y-=10;
     }
     pdf.getPages().forEach((p,i)=>{
-      if (conduta && i<2) return;
+      if (i<originais) return;
       p.drawLine({start:{x:35,y:37},end:{x:560,y:37},color:ouro,thickness:1});
       p.drawText("HubPG     /     "+sistema.nome,{x:35,y:20,font:fonte,size:9,color:tinta});
       p.drawText((i+1)+" / "+pdf.getPageCount(),{x:518,y:20,font:negrito,size:9,color:tinta});
@@ -235,8 +364,8 @@
     return pdf.save({updateFieldAppearances:false});
   }
 
-  window.HubPGExportarPDF=async function(sistema,f,ctx,campanha,arquivo) {
-    const dados=await gerar(sistema,JSON.parse(JSON.stringify(f)),ctx,campanha);
+  window.HubPGExportarPDF=async function(sistema,f,ctx,campanha,arquivo,serie=false) {
+    const dados=await gerar(sistema,JSON.parse(JSON.stringify(f)),ctx,campanha,serie);
     const link=document.createElement("a");
     link.href=URL.createObjectURL(new Blob([dados],{type:"application/pdf"}));
     link.download=arquivo+".pdf";

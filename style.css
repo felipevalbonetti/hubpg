@@ -276,3 +276,127 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 #dados output strong { font-size: 2.5rem; margin: 9px 0 1px; }
 #dados small { display: block; color: var(--suave); margin-top: 8px; }
 #dados .tipo-dado span { min-width: 37px; }
+
+.animacao { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; cursor: pointer; }
+.ficha-salva { position: relative; min-width: 0; }
+.excluir,.btn.excluir { background: #251517; border: 1px solid #81434b; color: #ffb9b9; }
+.ficha-salva .excluir { position: absolute; right: 10px; top: 10px; padding: 8px 12px; border-radius: 6px; font-size: .88rem; }
+.excluir:enabled:hover { background: #8b2831; color: #fff; }
+.serie summary { cursor: pointer; font: 600 1.35rem var(--titulo); color: var(--tom); }
+.serie .ficha-bloco { padding: 16px 0; border: 0; }
+.serie .marcas { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(310px,100%),1fr)); gap: 12px 36px; }
+.serie .marca-grupo { flex-wrap: nowrap; margin: 0; padding: 8px 0; border-bottom: 1px dashed var(--borda); }
+.treinos { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(328px,100%),1fr)); column-gap: 28px; }
+.treino { display: grid; align-items: center; grid-template-columns: 1fr 36px 52px 28px; padding: 8px 0; gap: 7px; font-size: .91rem; border-bottom: 1px solid var(--borda); }
+.treino input { padding: 6px; text-align: center; }
+.treino small,.treino output { text-align: center; color: var(--tom); font-weight: 700; }
+.treino output { color: var(--ouro); font-size: 1.1rem; }
+@media (min-width: 881px) {
+  #sistemas { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 14px; }
+  #sistemas .sistema { aspect-ratio: auto; min-height: clamp(206px,17vw,245px); }
+  #sistemas .legenda { padding: clamp(12px,1.15vw,18px); }
+  #sistemas strong { font-size: clamp(1.04rem,1.5vw,1.34rem); }
+}
+@media (max-width: 880px) {
+  #sistemas .sistema:last-child { grid-column: 1/-1; aspect-ratio: auto; min-height: 160px; }
+}
+
+@font-face { font-family: Cinzel; font-weight: 400 900; font-display: swap; src: url(assets/cinzel.ttf); }
+@font-face { font-family: Chakra; font-weight: 700; font-display: swap; src: url(assets/chakrapetch.ttf); }
+@font-face { font-family: Elite; font-display: swap; src: url(assets/specialelite.ttf); }
+@font-face { font-family: BlackOps; font-display: swap; src: url(assets/blackopsone.ttf); }
+@media screen {
+  [data-sistema="dnd5e"] {
+    --titulo: Cinzel, Georgia, serif; --tom: #f1c783; --ouro: #f3bb70; --borda: #79532f;
+    --fundo: #160f0c; --painel: #251914; --campo: #170f0d; --suave: #d5c3af;
+    --arte: url(assets/dnd5e.webp); --foco: 13%; --linha: 4px double var(--borda); --raio: 4px;
+  }
+  [data-sistema="ordem"] {
+    --titulo: Elite, "Courier New", monospace; --tom: #f1eae2; --ouro: #ff8277; --borda: #60575a;
+    --fundo: #101011; --painel: #1b1b1d; --campo: #121214; --suave: #c8c5c3;
+    --arte: url(assets/ordem.webp); --linha: 1px dashed #887b76; --raio: 0px;
+  }
+  [data-sistema="cyberpunk"] {
+    --titulo: Chakra, sans-serif; --tom: #63e9ef; --ouro: #ff6570; --borda: #453446;
+    --fundo: #090d15; --painel: #131826; --campo: #090e18; --suave: #c5cadb;
+    --arte: url(assets/cyberpunk.webp); --foco: 19%; --linha: 2px solid #f03c53; --raio: 1px;
+  }
+  [data-sistema="conduta"] {
+    --titulo: BlackOps, Impact, sans-serif; --tom: #d4ded6; --ouro: #bad8c9; --borda: #455952;
+    --fundo: #0a100f; --painel: #141d1c; --campo: #0b1312; --suave: #bbcac5;
+    --arte: url(assets/conduta.webp); --linha: 3px solid #97afa4; --raio: 3px;
+  }
+  [data-sistema="livre"] {
+    --titulo: Lora, Georgia, serif; --tom: #d5baff; --ouro: #cbabfa; --borda: #53416c;
+    --fundo: #110e1b; --painel: #1f192d; --campo: #151121; --suave: #cbc4da;
+    --arte: url(assets/livre.webp); --foco: 17%; --linha: 1px solid #8c70b3; --raio: 20px;
+  }
+  .personagem .portal { --titulo: Lora, Georgia, serif; --ouro: #f6ba69; }
+  .personagem .moldura { padding-top: 26px; }
+  .personagem .topo,.campanha[data-sistema] > h2 {
+    background: linear-gradient(90deg,var(--painel) 40%,color-mix(in srgb,var(--painel) 83%,transparent) 53%,transparent 83%),
+                var(--arte) right var(--foco,30%) / 60% auto no-repeat, var(--painel);
+    border-block: var(--linha); border-radius: var(--raio); margin-bottom: 0;
+    padding: clamp(22px,2.5vw,38px); padding-right: 39%;
+  }
+  .personagem h1,.campanha[data-sistema] > h2 { color: var(--tom); letter-spacing: .005em; }
+  .modelo-pdf { color: var(--ouro); font-size: .88rem; }
+  .personagem .ferramentas { border-top: none; }
+  .personagem .ferramentas .btn { padding-inline: 11px; }
+  @media (min-width: 1250px) {
+    [data-sistema="ordem"] .ferramentas .btn { padding-inline: 8px; font-size: .88rem; }
+    [data-sistema="ordem"] .ferramentas select { min-width: 155px; }
+  }
+  @media (min-width: 651px) and (max-width: 1249px) {
+    .personagem .ferramentas .btn { flex: 1 0 auto; }
+  }
+  .personagem :is(.ficha-bloco,.atributo,.derivado,.retrato-vazio,.btn,.mini,input,select,textarea),
+  .campanha[data-sistema],.campanha[data-sistema] .cartao { border-radius: var(--raio); }
+  .personagem .ficha-grade > .ficha-bloco, .campanha[data-sistema] .bloco { border-top: var(--linha); }
+  .personagem :is(.btn-claro,.mini):not(.excluir) { background-color: var(--campo); border-color: var(--borda); }
+  .personagem .moldura :is(.btn-claro,.mini):not(.excluir):hover { border-color: var(--ouro); }
+  .personagem .moldura .btn:not(.btn-claro):hover { color: var(--campo); background: var(--tom); }
+  .personagem .faixa,.campanha[data-sistema] h3 { letter-spacing: .02em; }
+  .sistema[data-sistema] { border-bottom: var(--linha); border-radius: min(var(--raio),14px); }
+  :is(.sistema,.modelo)[data-sistema] strong { color: var(--tom); }
+  :is(.sistema,.modelo)[data-sistema]:hover strong { color: #fff; }
+  [data-sistema="dnd5e"] .faixa { display: flex; gap: 14px; align-items: center; }
+  [data-sistema="dnd5e"] .faixa::before {
+    content: ""; flex: 0 0 9px; height: 9px; transform: rotate(45deg); background: #942f26;
+    outline: 1px solid var(--tom); outline-offset: 2px; margin-left: 4px;
+  }
+  [data-sistema="dnd5e"] .ficha-bloco { border: var(--linha); background: linear-gradient(120deg,#491d1650,transparent 40%),var(--painel); }
+  [data-sistema="dnd5e"] .atributo { border-radius: 42% 42% 5px 5px; border-top: var(--linha); }
+  [data-sistema="ordem"] :is(h1,h3,.legenda strong,.valor,.faixa) { font-weight: 400; }
+  [data-sistema="ordem"] h3.faixa { border-left: 6px solid #c34c49; padding: 5px 0 0 12px; text-transform: uppercase; }
+  [data-sistema="ordem"] :is(.pericia,.atributo,.derivado,.retrato-vazio) { border-style: dashed; }
+  [data-sistema="ordem"] .campo :is(input,select) { border-width: 0 0 1px; border-bottom-color: #958887; }
+  [data-sistema="conduta"] :is(h1,h3,.legenda strong,.valor,.faixa) { font-weight: 400; text-transform: uppercase; }
+  [data-sistema="conduta"] h3.faixa { padding-bottom: 8px; border-bottom: 1px solid var(--borda); }
+  [data-sistema="conduta"] h3.faixa::after {
+    content: ""; display: inline-block; margin-left: 14px; width: 42px; height: .62em;
+    background: repeating-linear-gradient(120deg,transparent 0 3px,var(--borda) 3px 6px);
+  }
+  [data-sistema="cyberpunk"] :is(h1,h3,.legenda strong,.valor,.faixa) { font-weight: 700; text-transform: uppercase; }
+  [data-sistema="cyberpunk"] h3.faixa::before { content: "// "; color: var(--ouro); }
+  [data-sistema="cyberpunk"] .ficha-bloco, [data-sistema="cyberpunk"] .topo, .sistema[data-sistema="cyberpunk"] {
+    clip-path: polygon(0 0,calc(100% - 21px) 0,100% 21px,100% 100%,21px 100%,0 calc(100% - 21px));
+  }
+  [data-sistema="cyberpunk"] .atributo { border-left: 3px solid var(--tom); }
+  [data-sistema="cyberpunk"] .moldura .btn:not(.btn-claro) { background-color: var(--tom); }
+  [data-sistema="cyberpunk"] .moldura .btn:not(.btn-claro):hover { background-color: #acfaff; }
+  [data-sistema="cyberpunk"] .treino small { letter-spacing: .05em; }
+  @media (min-width: 920px) {
+    [data-sistema="cyberpunk"] .atributos-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+  }
+  [data-sistema="livre"] .ficha-bloco { box-shadow: inset 0 3px 0 #b991ff30; }
+  @media (max-width: 760px) {
+    .personagem .topo,.campanha[data-sistema] > h2 {
+      background: linear-gradient(0deg,var(--painel) 10%,color-mix(in srgb,var(--painel) 83%,transparent) 57%,transparent),
+                  var(--arte) center 35% / cover;
+      padding: 84px 18px 20px;
+    }
+    .personagem .topo h1 { font-size: clamp(1.8rem,7vw,2.6rem); }
+    .personagem .ferramentas .btn { padding-inline: 6px; }
+  }
+}

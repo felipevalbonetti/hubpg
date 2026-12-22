@@ -1,6 +1,25 @@
 // Cabeçalho e rolagem compartilhados entre as páginas.
 (function () {
   "use strict";
+  window.HubPGExcluirFicha = function (ficha) {
+    const nome = ficha.ident?.nome || "Sem nome";
+    if (!confirm('Excluir a ficha de “' + nome + '” deste navegador? Esta ação não pode ser desfeita.')) return false;
+    try {
+      const chave = "hubpg-fichas";
+      const lista = JSON.parse(localStorage.getItem(chave) || "[]");
+      const atual = lista.find(f => f.id === ficha.id);
+      if (atual && atual.atualizado !== ficha.atualizado) {
+        alert("Esta ficha mudou em outra aba. Recarregue a página para conferir a versão atual.");
+        return false;
+      }
+      localStorage.setItem(chave, JSON.stringify(lista.filter(f => f.id !== ficha.id)));
+      return true;
+    } catch {
+      alert("Não foi possível excluir a ficha neste navegador.");
+      return false;
+    }
+  };
+
   const topo = document.querySelector(".portal");
   const icones = {
     inicio: '<path d="m3 10 9-8 9 8v10a1 1 0 0 1-1 1h-5v-8H9v8H4a1 1 0 0 1-1-1z"/>',
@@ -43,16 +62,25 @@
       <div class="tipo-dado">${[4,6,8,10,12,20,100].map(n => '<label><input type="radio" name="faces" value="'+n+'" '+(n===20?'checked':'')+'><span>d'+n+'</span></label>').join("")}</div>
       <div class="linha-dados"><label>Quantidade<input name="quantidade" type="number" value="1" min="1" max="100" required></label>
         <label>Modificador<input name="modificador" type="number" value="0" min="-999" max="999" required></label></div>
+      <label class="animacao"><input name="animacao" type="checkbox"> Animar rolagem</label>
       <button class="btn" type="submit">Rolar</button>
       <output aria-live="polite"></output>
     </form>`;
   document.body.appendChild(dialog);
   const animar = window.HubPGDados3D ? HubPGDados3D(dialog.querySelector("canvas")) : () => {};
-  let revelar;
+
   const saida = dialog.querySelector("output");
   const formDados = dialog.querySelector("form");
+  const movimento = formDados.elements.animacao;
+  movimento.checked = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  try {
+    const opcao = localStorage.getItem("hubpg-animacao");
+    if (opcao !== null) movimento.checked = opcao === "sim";
+  } catch { /* Preferência válida só nesta página. */ }
+  movimento.addEventListener("change", () => {
+    try { localStorage.setItem("hubpg-animacao", movimento.checked ? "sim" : "nao"); } catch {}
+  });
   function previa() {
-    clearTimeout(revelar);
     const faces = Number(formDados.elements.faces.value);
     animar(faces,[faces],false);
     saida.textContent = faces === 100 ? "Dourado indica dezenas e azul, unidades. Dois zeros valem 100." : "";
@@ -66,11 +94,9 @@
     const resultados = Array.from({length:n}, () => Math.floor(Math.random() * faces) + 1);
     const total = resultados.reduce((t,x) => t+x, mod);
     const bonus = mod ? (mod < 0 ? " − " : " + ") + Math.abs(mod) : "";
-    animar(faces,resultados,true);
     const valor = document.createElement("strong");
     valor.textContent = total;
     const limite = faces === 100 ? 3 : 6;
-    clearTimeout(revelar);
     const mostrar = () => {
       saida.replaceChildren(valor, n + "d" + faces + bonus + " · " + resultados.join(" + ") + bonus);
       if (n > limite) {
@@ -79,11 +105,9 @@
         saida.appendChild(nota);
       }
     };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !window.HubPGDados3D) mostrar();
-    else {
-      saida.textContent = "Rolando…";
-      revelar = setTimeout(mostrar, 920 + 38 * (Math.min(n,limite) * (faces===100 ? 2 : 1) - 1));
-    }
+    saida.textContent = "Rolando…";
+    if (window.HubPGDados3D) animar(faces, resultados, movimento.checked, mostrar);
+    else mostrar();
   });
   document.querySelectorAll("[data-icone]").forEach(e => e.insertAdjacentHTML("afterbegin", icon(e.dataset.icone)));
   document.querySelectorAll("[data-abrir]").forEach(b => b.addEventListener("click", () => document.getElementById(b.dataset.abrir).showModal()));

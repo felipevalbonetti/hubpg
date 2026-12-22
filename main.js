@@ -14,11 +14,12 @@
 
   var categorias = {
     ordem: "Investigação e terror", dnd5e: "Fantasia medieval",
-    conduta: "Mistério sobrenatural", livre: "Sistema personalizado"
+    conduta: "Mistério sobrenatural", cyberpunk: "Distopia futurista", livre: "Sistema personalizado"
   };
   var sistemas = HubPGSistemas.SISTEMAS;
   function cartao(id, titulo, detalhe, destino, compacto) {
     var link = el("a", compacto ? "modelo" : "sistema");
+    link.dataset.sistema = id;
     link.href = destino;
     var img = el("img");
     img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp";
@@ -68,7 +69,15 @@
         var detalhe = sistemas[f.sistema].nome + (c ? " · " + c.titulo : "");
         var link = cartao(f.sistema, (f.ident && f.ident.nome) || "Sem nome", detalhe, "personagem.html?" + params);
         if (typeof f.foto === "string" && f.foto.startsWith("data:image/")) link.querySelector("img").src = f.foto;
-        salvas.appendChild(link);
+        var item = el("article", "ficha-salva");
+        var excluir = el("button", "excluir", "Excluir ficha");
+        excluir.type = "button";
+        excluir.setAttribute("aria-label", "Excluir ficha de " + link.querySelector("strong").textContent);
+        excluir.addEventListener("click", function () {
+          if (HubPGExcluirFicha(f)) mostrarFichas();
+        });
+        item.append(link, excluir);
+        salvas.appendChild(item);
       });
     if (!salvas.children.length) salvas.appendChild(el("p", "vazio", "Você ainda não tem fichas. Crie um personagem e preencha o nome para salvar a primeira."));
   }
@@ -111,7 +120,8 @@
     sec.appendChild(info);
 
     var acoes = el("div", "acoes");
-    var s = (typeof HubPGSistemas !== "undefined") ? HubPGSistemas.acharSistema(c.sistemaId || c.sistema) : null;
+    var s = (typeof HubPGSistemas !== "undefined") ? HubPGSistemas.daCampanha(c) : null;
+    sec.dataset.sistema = s.id;
     var rotuloBotao = "Criar personagem" + (s ? " · " + (s.id === "livre" ? "ficha livre" : s.nome) : "");
     var criar = el("a", "btn", rotuloBotao);
     criar.href = "personagem.html?campanha=" + encodeURIComponent(c.id);

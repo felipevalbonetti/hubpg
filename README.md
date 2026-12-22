@@ -3,11 +3,11 @@
 [HubPG](https://felipevalbonetti.github.io/hubpg/) reúne fichas de personagens, campanhas e um rolador de dados.
 
 - **Início** permite buscar um sistema e criar uma ficha avulsa.
-- **Minhas fichas** mostra os personagens salvos neste navegador, inclusive os de campanhas. O link de uma ficha só abre os dados no navegador em que ela foi salva.
+- **Minhas fichas** mostra os personagens salvos neste navegador, inclusive os de campanhas. O link de uma ficha só abre os dados no navegador em que ela foi salva. **Excluir ficha** pede confirmação e apaga a cópia local. Resumos já publicados nas campanhas permanecem lá.
 - **Campanhas** reúne o resumo, os personagens e o diário de cada mesa. Para vincular uma nova ficha à campanha, use **Criar personagem** dentro dela.
-- **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador. O d100 usa dezenas e unidades, com 00 e 0 valendo 100. O total considera todos os resultados, mesmo quando a bandeja mostra apenas os primeiros dados. O site respeita a preferência de movimento reduzido do dispositivo.
+- **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador. O d100 usa dezenas e unidades, com 00 e 0 valendo 100. O total considera todos os resultados, mesmo quando a bandeja mostra apenas os primeiros dados. O botão **Rolar** anima os dados até pararem no resultado. A opção **Animar rolagem** segue a preferência de movimento reduzido até você fazer uma escolha própria neste navegador.
 
-O site usa ilustrações originais, o símbolo de dado em `assets/d20.svg` e fontes locais DM Sans e Lora. As licenças das fontes estão em `assets/`.
+O site usa ilustrações originais, o símbolo de dado em `assets/d20.svg` e fontes locais DM Sans, Lora, Cinzel, Special Elite, Black Ops One e Chakra Petch. As licenças das fontes estão em `assets/`.
 
 ## Publicar no GitHub Pages
 
@@ -58,6 +58,7 @@ Cada campanha tem o botão **Criar personagem**, que abre a ficha do sistema de 
 | `ordem` | Ordem Paranormal | Criação no NEX 5%: distribuição de atributos, PV, SAN, PE, defesa, perícias treinadas e dados |
 | `conduta` | A Conduta | Segue a ficha oficial em PDF (AGI, FOR, INT, FRE, VIG, resistências, ataques, árvore). **Sem cálculos**: PV, SAN, PE e defesa são digitados à mão, porque as regras ainda não foram informadas |
 | `dnd5e` | D&D 5e | Livro do Jogador 2014, nível 1: compra de pontos ou rolagem, bônus de raça, PV, CA, salvaguardas e perícias |
+| `cyberpunk` | Cyberpunk RED | Pontos de vida, humanidade, sorte, limiar de ferimento grave, teste de morte e bases das perícias. Aplique modificadores de implantes e armaduras manualmente. |
 | `livre` | Ficha livre | Nada: você escreve atributos, recursos e perícias do jeito do seu sistema |
 
 A ficha avisa quando algo foge das regras, mas não bloqueia. As fichas ficam salvas **no navegador de quem as criou**, então para guardar ou mandar para o mestre use **Exportar JSON** (e **Importar JSON** para abrir de novo) ou **Imprimir** (também serve para salvar em PDF). **Copiar resumo** gera o bloco para colar em `personagens` no `campanhas.js`.
@@ -69,7 +70,12 @@ Para criar um sistema novo, copie um bloco `SISTEMAS.xxx = {...}` em `sistemas.j
 Abra uma ficha e escolha **Baixar PDF**. O navegador gera o arquivo com os valores atuais e o retrato. O site carrega localmente o pdf-lib 1.17.1 (licença MIT em `assets/vendor/`). Para testar, use um servidor HTTP como indicado abaixo.
 
 - **A Conduta** usa um formulário A4 baseado no modelo fornecido, sem o retrato de exemplo nem os scripts do original. Campos muito longos e linhas extras vão para um anexo. As marcas são representadas por X. O download mantém os campos do formulário editáveis.
-- **Ordem Paranormal, D&D 5e e Ficha livre** usam um modelo do HubPG com seções que continuam em novas páginas quando necessário.
+- **Ordem Paranormal** usa os dois arquivos de *Sobrevivendo ao Horror* fornecidos pelo responsável pelo projeto, com a versão editável de Kyuu. A ficha de agente usa NEX 5% e as regras de criação do livro básico. O retrato e os detalhes adicionais vão para um anexo. Para a outra ficha, abra **Ficha de série**, preencha a mesa e marque as regras opcionais. **Baixar PDF da série** exporta os dados da mesa separadamente. Eles são salvos com o personagem e as opções não alteram os cálculos do agente.
+- **D&D 5e** usa a [ficha de 2014 em inglês do D&D Beyond](https://media.dndbeyond.com/compendium-images/marketing/dnd_5e_charactersheet_formfillable.pdf). O editor cria personagens de nível 1. O nome de cada magia vai para o círculo escolhido e a descrição vai para o anexo.
+- **Cyberpunk RED** usa a [ficha em inglês da R. Talsorian Games](https://rtalsoriangames.com/wp-content/uploads/2020/11/RTG-CPR-CharacterSheet-Fillable.pdf). O seletor de localização distribui o cyberware pelos espaços da terceira página.
+- **Ficha livre** usa um PDF do HubPG com paginação automática.
+
+Os formulários mantêm a arte das páginas de origem e têm novos campos editáveis sem scripts incorporados. As marcações usam X. Os cálculos são feitos pelo site no momento da exportação. Respeite os avisos de uso pessoal das fichas das editoras.
 
 Alterações feitas no PDF não voltam ao editor. Use **Exportar JSON** para reabrir a ficha em outro navegador.
 

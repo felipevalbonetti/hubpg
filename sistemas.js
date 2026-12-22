@@ -70,6 +70,13 @@ var HUBPG_CARTAO = [
     tema: "ordem",
     aliases: ["ordem paranormal", "op rpg"],
     resumo: "Criação no NEX 5%, com as regras do livro básico.",
+    modelo: "Sobrevivendo ao Horror · Fichas de personagem e de série editadas por Kyuu para uso pessoal",
+    regrasSerie: [
+      "Personagens de NEX 0%", "Personagens de idade variada", "Contagem de munição", "Lesões",
+      "Inspiração resoluta", "Loucura não letal", "NEX e experiência", "Jogando sem Sanidade",
+      "Ferimentos debilitantes", "Jogando sem mapa", "Evolução por patentes", "Os limites da compreensão humana",
+      "Conjuração complexa", "Conjurando rituais desconhecidos", "Combate narrativo"
+    ],
 
     identidade: [
       { id: "nome", rotulo: "Nome" },
@@ -149,9 +156,20 @@ var HUBPG_CARTAO = [
       { tipo: "recursos" },
       { tipo: "derivados" },
       { tipo: "pericias" },
-      { tipo: "lista", id: "habilidades", titulo: "Habilidades e poderes", campos: HUBPG_CARTAO },
-      { tipo: "lista", id: "equipamentos", titulo: "Equipamentos", campos: HUBPG_CARTAO },
-      { tipo: "texto", id: "historia", titulo: "História e anotações" }
+      { tipo: "campos", titulo: "Defesa e proteção", itens: [
+        {id:"protecao",rotulo:"Proteção"}, {id:"resistencias",rotulo:"Resistências"},
+        {id:"profissaoNome",rotulo:"Profissão"}] },
+      { tipo: "lista", id: "ataques", titulo: "Ataques", campos: [
+        {k:"nome",ph:"Ataque"}, {k:"teste",ph:"Teste"}, {k:"dano",ph:"Dano"}, {k:"extra",ph:"Crítico, alcance ou especial"}] },
+      { tipo: "campos", titulo: "Evolução", itens: [
+        {id:"patente",rotulo:"Patente"}, {id:"prestigio",rotulo:"Prestígio"}, {id:"limite",rotulo:"Limite de PE / PD"},
+        {id:"dt",rotulo:"DT de rituais"}, {id:"pd",rotulo:"PD atuais"}, {id:"pd-max",rotulo:"PD máximos"}] },
+      { tipo: "lista", id: "habilidades", titulo: "Habilidades e rituais", campos: [
+        {k:"nome",ph:"Nome"}, {k:"custo",ph:"Custo"}, {k:"pagina",ph:"Página"}, {k:"texto",ph:"Descrição",tipo:"area"}] },
+      { tipo: "lista", id: "equipamentos", titulo: "Equipamentos", campos: [
+        {k:"nome",ph:"Item"}, {k:"categoria",ph:"Categoria"}, {k:"espacos",ph:"Espaços"}, {k:"texto",ph:"Notas para o anexo",tipo:"area"}] },
+      { tipo: "texto", id: "historia", titulo: "História e anotações" },
+      { tipo: "serie" }
     ]
   };
 })();
@@ -347,6 +365,7 @@ var HUBPG_CARTAO = [
     tema: "fantasia",
     aliases: ["d d 5e", "dnd 5e", "d d", "dnd", "dungeons dragons"],
     resumo: "Criação no nível 1, com as regras do Livro do Jogador (2014).",
+    modelo: "PDF oficial em inglês · D&D Beyond",
 
     identidade: [
       { id: "nome", rotulo: "Nome" },
@@ -428,10 +447,95 @@ var HUBPG_CARTAO = [
       { tipo: "recursos" },
       { tipo: "derivados" },
       { tipo: "pericias" },
+      { tipo: "lista", id: "armas", titulo: "Ataques", campos: [
+          { k: "nome", ph: "Arma", tipo: "texto" }, { k: "bonus", ph: "Bônus de ataque", tipo: "texto" },
+          { k: "dano", ph: "Dano e tipo", tipo: "texto" }] },
       { tipo: "lista", id: "caracteristicas", titulo: "Características e talentos", campos: HUBPG_CARTAO },
-      { tipo: "lista", id: "magias", titulo: "Magias", campos: HUBPG_CARTAO },
+      { tipo: "lista", id: "magias", titulo: "Magias", campos: [
+          { k: "circulo", ph: "Círculo", tipo: "select", opcoes: Array.from({length:10}, (_,i)=>[String(i),i ? i+"º círculo" : "Truque"]) },
+          ...HUBPG_CARTAO] },
       { tipo: "lista", id: "equipamentos", titulo: "Equipamento", campos: HUBPG_CARTAO },
       { tipo: "texto", id: "historia", titulo: "História e personalidade" }
+    ]
+  };
+})();
+
+// Cyberpunk RED. As linhas de perícia seguem a ordem das três colunas do PDF.
+(function () {
+  const atributos = {
+    int:"Inteligência", ref:"Reflexos", dex:"Destreza", tech:"Técnica", cool:"Presença",
+    will:"Vontade", luck:"Sorte", move:"Movimento", body:"Corpo", emp:"Empatia"
+  };
+  const papeis = ["Rockerboy","Solo","Netrunner","Tech","Medtech","Media","Exec","Lawman","Fixer","Nomad"];
+  const treinos = [
+    "will Concentração", "int Ocultar e revelar objetos", "int Leitura labial", "int Percepção", "int Rastrear",
+    "dex Atletismo", "dex Contorcionismo", "dex Dança", "will Resistência", "will Resistir a tortura e drogas", "dex Furtividade",
+    "ref Dirigir", "ref Pilotagem aérea ×2", "ref Pilotagem marítima", "ref Cavalgar",
+    "int Contabilidade", "int Lidar com animais", "int Burocracia", "int Negócios", "int Composição",
+    "int Criminologia", "int Criptografia", "int Dedução", "int Educação", "int Jogos de azar",
+    "int Gíria das ruas", "int Idioma 2", "int Idioma 3", "int Pesquisa", "int Área de origem",
+    "int Área 2", "int Área 3", "int Ciência 1", "int Ciência 2", "int Tática", "int Sobrevivência",
+    "dex Briga", "dex Evasão", "dex Artes marciais ×2", "dex Armas brancas", "cool Atuação",
+    "tech Instrumento 1", "tech Instrumento 2", "ref Arco", "ref Disparo automático ×2", "ref Armas curtas",
+    "ref Armas pesadas ×2", "ref Armas longas", "cool Suborno", "emp Conversação", "emp Percepção humana",
+    "cool Interrogação", "cool Persuasão", "cool Cuidados pessoais", "cool Conhecimento das ruas", "cool Comércio",
+    "cool Estilo", "tech Mecânica aérea", "tech Tecnologia básica", "tech Cibertecnologia", "tech Demolição ×2",
+    "tech Eletrônica e segurança ×2", "tech Primeiros socorros", "tech Falsificação", "tech Mecânica terrestre",
+    "tech Artes plásticas", "tech Paramédico ×2", "tech Fotografia e vídeo", "tech Abrir fechaduras",
+    "tech Bater carteiras", "tech Mecânica marítima", "tech Tecnologia de armas"
+  ].map((linha,i) => ({id:"nivel-"+(i+1), attr:linha.split(" ")[0], nome:linha.slice(linha.indexOf(" ")+1)}));
+  const implantes = {
+    audio:"Ciberáudio", olhoD:"Olho direito", olhoE:"Olho esquerdo", bracoD:"Braço direito",
+    bracoE:"Braço esquerdo", neural:"Conexão neural", pernaD:"Perna direita", pernaE:"Perna esquerda",
+    interno:"Interno", externo:"Externo", moda:"Fashionware", borg:"Borgware"
+  };
+  const campos = obj => Object.entries(obj).map(([id,rotulo])=>({id,rotulo}));
+  const grupo = (titulo,obj) => ({tipo:"campos",titulo,itens:campos(obj)});
+  const lista = (id,titulo,obj) => ({tipo:"lista",id,titulo,campos:Object.entries(obj).map(([k,ph])=>({k,ph,tipo:"texto"}))});
+  const vida = v => 10 + 5*Math.ceil((v.body + v.will)/2);
+  SISTEMAS.cyberpunk = {
+    id:"cyberpunk", nome:"Cyberpunk RED", tema:"cyberpunk", aliases:["cyberpunk red","cyberpunk","cpred","cp red"],
+    resumo:"Crie seu edgerunner. Ajuste os atributos, níveis de perícia e implantes para a sua mesa.",
+    identidade:[
+      ...campos({nome:"Apelido", jogador:"Jogador"}),
+      {id:"classe",rotulo:"Papel",tipo:"select",opcoes:papeis.map(p=>[p,p])},
+      ...campos({habilidade:"Habilidade de papel",rank:"Graduação",aliases:"Outras identidades"})
+    ],
+    atributos:{
+      lista:Object.entries(atributos).map(([id,nome])=>({id,sigla:id.toUpperCase(),nome})),
+      modos:[{id:"livre",nome:"Manual",inicio:6,min:2,max:8, dica:"Use os valores de criação de 2 a 8. Registre os efeitos de implantes e armaduras nas anotações."}]
+    },
+    recursos:(f,v)=>[
+      {id:"pv",rotulo:"PV",nome:"Pontos de vida",max:vida(v)},
+      {id:"hum",rotulo:"HUM",nome:"Humanidade",max:v.emp*10},
+      {id:"sorte",rotulo:"LUCK",nome:"Sorte",max:v.luck}
+    ],
+    derivados:(f,v)=>[
+      {rotulo:"Limiar de ferimento grave",valor:Math.ceil(vida(v)/2)},
+      {rotulo:"Teste de morte",valor:v.body}
+    ],
+    atributoTreino:(f,v,attr)=>attr==="emp" ? Math.min(v.emp,Math.floor((f.atuais.hum ?? v.emp*10)/10)) : v[attr],
+    treinos, implantes, modelo:"PDF oficial em inglês · R. Talsorian Games",
+    layout:[
+      {tipo:"identidade"},{tipo:"atributos"},{tipo:"recursos"},{tipo:"derivados"},
+      grupo("Condições",{feridas:"Lesões críticas",vicios:"Vícios"}),
+      {tipo:"texto",id:"notas",titulo:"Anotações"},
+      {tipo:"treinos"},
+      grupo("Especialidades",{idioma2:"Idioma 2",idioma3:"Idioma 3",area2:"Área 2",area3:"Área 3",ciencia1:"Ciência 1",ciencia2:"Ciência 2",instrumento1:"Instrumento 1",instrumento2:"Instrumento 2"}),
+      lista("armas","Armas",{nome:"Arma",dano:"Dano",municao:"Munição",cadencia:"Cadência",texto:"Notas"}),
+      ...[["cabeca","Cabeça"],["torso","Corpo"],["escudo","Escudo"]].map(([id,nome])=>grupo("Armadura · "+nome,{[id]:"Modelo",[id+"SP"]:"Proteção (SP)",[id+"Pen"]:"Penalidade"})),
+      {tipo:"lista",id:"equipamentos",titulo:"Equipamentos",campos:HUBPG_CARTAO},
+      grupo("Recursos e moradia",{municao:"Munição extra",dinheiro:"Eurodólares",roupas:"Vestuário",moradia:"Moradia",aluguel:"Aluguel",estilo:"Estilo de vida"}),
+      {tipo:"lista",id:"implantes",titulo:"Cyberware",campos:[
+        {k:"local",ph:"Local",tipo:"select",opcoes:Object.entries(implantes)},
+        {k:"nome",ph:"Implante",tipo:"texto"},{k:"texto",ph:"Dados",tipo:"texto"}
+      ]},
+      grupo("Reputação e evolução",{pi:"PI atuais",piTotal:"PI totais",rep:"Reputação",eventos:"Eventos marcantes"}),
+      grupo("Trajetória",{origem:"Origem cultural",personalidade:"Personalidade",vestimenta:"Estilo de roupa",cabelo:"Cabelo",pessoas:"Visão das pessoas",valor:"O que mais valoriza",quem:"Pessoa importante",objeto:"Objeto especial",familia:"Família",infancia:"Infância",crise:"Crise familiar",objetivos:"Objetivos"}),
+      lista("amigos","Amigos",{nome:"Nome e vínculo"}),
+      lista("amores","Relacionamentos",{nome:"Nome e vínculo"}),
+      lista("inimigos","Inimigos",{nome:"Quem",causa:"Motivo",recursos:"Recursos",reacao:"Reação ao encontro"}),
+      {tipo:"texto",id:"historia",titulo:"História do papel"}
     ]
   };
 })();
@@ -490,6 +594,12 @@ function acharSistema(texto) {
 var HubPGSistemas = {
   SISTEMAS: SISTEMAS,
   acharSistema: acharSistema,
+  daCampanha: function (c) {
+    if (!c) return SISTEMAS.livre;
+    // Campanhas antigas de Cyberpunk RED usavam o modelo livre.
+    if (c.sistemaId === "livre" && acharSistema(c.sistema).id === "cyberpunk") return SISTEMAS.cyberpunk;
+    return acharSistema(c.sistemaId || c.sistema);
+  },
   nomes: function () {
     return Object.keys(SISTEMAS).filter(function (k) { return k !== "livre"; })
       .map(function (k) { return SISTEMAS[k].nome; });

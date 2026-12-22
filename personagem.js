@@ -44,12 +44,14 @@
   // Roda quando as campanhas chegam do arquivo, do navegador ou da nuvem.
   function configurar(lista) {
     campanha = porId(lista, params.get("campanha"));
-    sis = H.acharSistema(params.get("sistema") || (campanha && (campanha.sistemaId || campanha.sistema)));
+    sis = params.get("sistema") ? H.acharSistema(params.get("sistema")) : H.daCampanha(campanha);
+    document.body.dataset.sistema = sis.id;
     campanhaId = campanha ? campanha.id : (params.get("ficha") && params.get("campanha")) || "";
 
     document.body.setAttribute("data-tema", (campanha && campanha.tema) || sis.tema || "ordem");
     document.title = "Criar personagem · " + sis.nome + " · HubPG";
     document.getElementById("sistema-ficha").textContent = sis.nome;
+    if (sis.modelo) sub.after(el("p", "modelo-pdf", sis.modelo));
     sub.textContent = (campanha ? campanha.titulo + " · " : "") + (sis.resumo || "");
   }
 
@@ -57,7 +59,7 @@
 
   var f;
   var chaveFoco = null;
-  var seletor, statusEl;
+  var seletor, statusEl, excluir;
 
   function modoAtual() {
     if (!sis.atributos) return null;
@@ -77,6 +79,13 @@
     sis.identidade.forEach(function (c) {
       if (c.tipo === "select") nf.ident[c.id] = c.opcoes[0][0];
     });
+    if (sis.regrasSerie && campanha) {
+      nf.ident.serie = campanha.titulo;
+      nf.ident.mestre = campanha.mestre;
+      nf.textos.sinopse = campanha.resumo;
+      const jogadores = new Set((campanha.personagens || []).map(p=>p.jogador).filter(Boolean));
+      Array.from(jogadores).slice(0,6).forEach((nome,i)=>{ nf.ident["jogador"+(i+1)] = nome; });
+    }
     f = nf;
     if (sis.atributos) {
       var m = modoAtual();
@@ -111,8 +120,14 @@
   function setStatus(msg) { if (statusEl) statusEl.textContent = msg; }
 
   function salvar() {
-    f.atualizado = new Date().toISOString();
     var lista = lerFichas(), achou = false;
+    if (f.atualizado && !lista.some(x => x.id === f.id)) {
+      setStatus("Esta ficha não está mais salva neste navegador. Exporte o JSON para manter as alterações.");
+      atualizarSeletor();
+      return;
+    }
+    var anterior = f.atualizado;
+    f.atualizado = new Date().toISOString();
     for (var i = 0; i < lista.length; i++) {
       if (lista[i].id === f.id) { lista[i] = f; achou = true; break; }
     }
@@ -121,6 +136,7 @@
       var d = new Date();
       setStatus("Salvo neste navegador às " + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2));
     } else {
+      f.atualizado = anterior;
       setStatus("Não consegui salvar neste navegador. Exporte o JSON para não perder a ficha.");
     }
     atualizarSeletor();
@@ -469,6 +485,7 @@
       inp.addEventListener("input", function () {
         var n = num(inp.value, mx);
         f.atuais[r.id] = n;
+        if (r.id === "hum") raiz.querySelector(".treinos").parentElement.dispatchEvent(new Event("humanidade"));
         pintar(n);
         salvar();
       });
@@ -563,6 +580,34 @@
     return b;
   }
 
+  function blocoTreinos(ctx) {
+    const b = bloco("Perícias", "largo");
+    b.appendChild(el("p", "ajuda", "Informe o nível de 0 a 10. A base soma o atributo ao nível. Perícias ×2 custam o dobro."));
+    const grade = el("div", "treinos");
+    for (const p of sis.treinos) {
+      const linha = el("div", "treino");
+      const nivel = el("input");
+      nivel.type = "number"; nivel.min = 0; nivel.max = 10;
+      nivel.setAttribute("aria-label", "Nível de " + p.nome);
+      nivel.value = f.numeros[p.id] ?? 0;
+      const base = el("output");
+      function atualizar() {
+        base.textContent = sis.atributoTreino(f, ctx.v, p.attr) + num(nivel.value, 0);
+      }
+      nivel.addEventListener("input", function () {
+        const valor = Math.min(10, Math.max(0, num(nivel.value, 0)));
+        if (nivel.value !== "" && Number(nivel.value) !== valor) nivel.value = valor;
+        f.numeros[p.id] = valor; atualizar(); salvar();
+      });
+      if (p.attr === "emp") b.addEventListener("humanidade", atualizar);
+      atualizar();
+      linha.append(el("span", "", p.nome), el("small", "", p.attr.toUpperCase()), nivel, base);
+      grade.appendChild(linha);
+    }
+    b.appendChild(grade);
+    return b;
+  }
+
   function blocoLista(desc) {
     var b = bloco(desc.titulo, desc.largo === false ? "" : "largo");
     var itens = f.listas[desc.id] = f.listas[desc.id] || [];
@@ -570,9 +615,14 @@
     itens.forEach(function (it, idx) {
       var linha = el("div", "item-lista");
       desc.campos.forEach(function (c) {
-        var inp = c.tipo === "area" ? el("textarea") : el("input");
-        if (c.tipo !== "area") inp.type = c.tipo === "numero" ? "number" : "text";
-        inp.value = it[c.k] == null ? "" : it[c.k];
+        var inp = el(c.tipo === "area" ? "textarea" : c.tipo === "select" ? "select" : "input");
+        if (c.tipo === "select") {
+          c.opcoes.forEach(function (o) { inp.add(new Option(o[1], o[0])); });
+          inp.value = it[c.k] ?? c.opcoes[0][0];
+        } else {
+          if (c.tipo !== "area") inp.type = c.tipo === "numero" ? "number" : "text";
+          inp.value = it[c.k] ?? "";
+        }
         inp.placeholder = c.ph;
         inp.className = "campo-" + c.k;
         inp.setAttribute("aria-label", c.ph + " (" + desc.titulo + " " + (idx + 1) + ")");
@@ -600,6 +650,28 @@
     return b;
   }
 
+  function blocoSerie() {
+    const serie = el("details", "ficha-bloco largo serie");
+    serie.id = "serie";
+    serie.appendChild(el("summary", "faixa", "Ficha de série"));
+    serie.appendChild(el("p", "ajuda", "Os dados da série ficam salvos com este personagem. Baixe o PDF da série para compartilhar só os dados da mesa."));
+    const nomes = Array.from({length:6}, (_,i)=>({id:"jogador"+(i+1),rotulo:"Jogador "+(i+1)}));
+    serie.appendChild(blocoCampos("Mesa", [{id:"serie",rotulo:"Nome da série"},{id:"mestre",rotulo:"Mestre"}, ...nomes], false));
+    serie.appendChild(blocoTexto({id:"sinopse",titulo:"Sinopse"}));
+    serie.appendChild(blocoMarcas({titulo:"Regras opcionais",grupos:sis.regrasSerie.map((rotulo,i)=>({id:"regra"+(i+1),rotulo,qtd:1}))}));
+    const baixar = botao("Baixar PDF da série", "btn", async function () {
+      baixar.disabled = true;
+      try {
+        await HubPGExportarPDF(sis, f, calcular(), "", slug(f.ident.serie || "ordem")+"-serie", true);
+      } catch (erro) {
+        console.error(erro);
+        alert("Não foi possível gerar a ficha de série. Confira a conexão e tente novamente.");
+      } finally { baixar.disabled = false; }
+    });
+    serie.appendChild(baixar);
+    return serie;
+  }
+
   // ---------- desenho da ficha ----------
 
   function render() {
@@ -613,6 +685,8 @@
       else if (d.tipo === "atributos") no = blocoAtributos(ctx);
       else if (d.tipo === "recursos") no = blocoRecursos(ctx);
       else if (d.tipo === "derivados") no = blocoDerivados(ctx);
+      else if (d.tipo === "serie") no = blocoSerie();
+      else if (d.tipo === "treinos") no = blocoTreinos(ctx);
       else if (d.tipo === "pericias") no = blocoPericias(ctx);
       else if (d.tipo === "lista") no = blocoLista(d);
       else if (d.tipo === "texto") no = blocoTexto(d);
@@ -657,6 +731,7 @@
       seletor.appendChild(op);
     });
     seletor.value = lerFichas().some(function (x) { return x.id === f.id; }) ? f.id : "";
+    excluir.disabled = !seletor.value;
   }
 
   function textoOpcao(campoId, valor) {
@@ -723,6 +798,7 @@
       }
       obj.id = "f" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
       obj.campanha = campanhaId;
+      delete obj.atualizado;
       f = normalizar(obj);
       salvar();
       render();
@@ -742,7 +818,7 @@
       if (!seletor.value) { novaFicha(); render(); atualizarSeletor(); atualizarEndereco(""); setStatus("Nova ficha em branco."); return; }
       var achada = null;
       lerFichas().forEach(function (x) { if (x.id === seletor.value) achada = x; });
-      if (achada) { f = normalizar(achada); render(); atualizarEndereco(f.id); setStatus("Ficha carregada."); }
+      if (achada) { f = normalizar(achada); atualizarSeletor(); render(); atualizarEndereco(f.id); setStatus("Ficha carregada."); }
     });
     ferr.appendChild(seletor);
 
@@ -779,8 +855,22 @@
       }
     });
     ferr.appendChild(baixar);
+    if (sis.regrasSerie) {
+      ferr.appendChild(botao("Ficha de série", "btn btn-claro", function () {
+        var serie = document.getElementById("serie");
+        serie.open = true;
+        serie.scrollIntoView();
+        serie.querySelector("summary").focus({preventScroll:true});
+      }));
+    }
     ferr.appendChild(botao("Imprimir", "btn btn-claro", function () { window.print(); }));
 
+    excluir = botao("Excluir ficha", "btn btn-claro excluir", function () {
+      if (!HubPGExcluirFicha(f)) return;
+      novaFicha(); atualizarSeletor(); atualizarEndereco(""); render();
+      setStatus("Ficha excluída deste navegador.");
+    });
+    ferr.appendChild(excluir);
     statusEl = el("span", "status-salvo", "Nada salvo ainda.");
     statusEl.setAttribute("role", "status");
     ferr.appendChild(statusEl);
