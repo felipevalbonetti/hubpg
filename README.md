@@ -7,9 +7,26 @@
 - **Campanhas** reúne o resumo, os personagens e o diário de cada mesa. Para vincular uma nova ficha à campanha, use **Criar personagem** dentro dela.
 - **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador. O d100 usa dezenas e unidades, com 00 e 0 valendo 100. O total considera todos os resultados, mesmo quando a bandeja mostra apenas os primeiros dados. O botão **Rolar** anima os dados até pararem no resultado. A opção **Animar rolagem** segue a preferência de movimento reduzido até você fazer uma escolha própria neste navegador.
 
-O rodapé **Créditos das ilustrações** identifica cada obra, artista e fonte. A capa e os sete sistemas usam imagens encontradas no Yandex Imagens, com arquivos do Wikimedia Commons e do artista Ansimuz. As reproduções foram redimensionadas e convertidas para WebP. A fotografia de *Circe Invidiosa* é de [Sailko](https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg), sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A arte de [Ansimuz](https://ansimuz.itch.io/cyberpunk-street-environment) está sob CC0.
+O rodapé **Créditos das ilustrações** identifica cada obra, artista e fonte. A capa e os sete sistemas usam imagens encontradas no Yandex Imagens, com arquivos do Wikimedia Commons, do DeviantArt e do artista Ansimuz. As reproduções foram redimensionadas e convertidas para WebP. A fotografia de *Circe Invidiosa* é de [Sailko](https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg), sob [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). A arte de [Ansimuz](https://ansimuz.itch.io/cyberpunk-street-environment) está sob CC0.
 
 A Conduta usa Tinos em branco e reserva a textura de tinta para bordas e divisórias. JoJo usa Bangers nos títulos. Shadowdark usa UnifrakturCook e IM Fell English SC. As fontes e suas licenças ficam em `assets/`.
+
+## Mesa de jogo
+
+Abra [Mesa](https://felipevalbonetti.github.io/hubpg/mesa.html) ou **Abrir mesa da campanha**. Cada campanha guarda sua sessão por ID, separada da mesa avulsa. Trocar o sistema muda as ferramentas de preparação. Os arquivos da biblioteca e a galeria de tokens são compartilhados entre suas mesas neste navegador.
+
+1. Em **Conta e nuvem**, conecte sua conta do [Puter](https://docs.puter.com/). Escolha uma ficha e use **Salvar nova versão**. Cada versão é um arquivo separado no espaço do usuário, incluindo retrato e anotações. A recuperação cria outra ficha local. O SDK externo só é solicitado ao conectar. Sair da conta ou excluir uma versão não apaga as cópias locais. As cópias são manuais e apenas de fichas. O admin das campanhas públicas continua separado.
+2. Em **Sala de jogo**, salve o nome e o sistema, prepare o mapa e confira o histórico público antes de convidar o grupo. O mestre cria a sala, copia o convite e aprova cada entrada. Jogadores podem enviar uma cópia da ficha sem o retrato, mandar mensagens, rolar dados e mover peças atribuídas a eles. Espectadores acompanham em modo leitura. As mensagens diretas passam pelo mestre. Nomes de sala são apelidos e não comprovam identidade.
+3. Em **Combate**, o mestre define os combatentes e ajusta os dados da iniciativa conforme a mesa. É possível informar o valor final para substituir a rolagem. Dano usa sinal negativo e cura usa positivo. O histórico guarda até 100 rolagens no navegador do mestre, que também controla o relógio de tensão e a tocha. Os resultados são calculados no navegador de quem rolou.
+4. Em **Biblioteca**, importe PDFs ou arquivos TXT autorizados. Filtre por título, anotação, favoritos ou sistema. O leitor de PDFs depende do navegador, que também pode oferecer pesquisa dentro do documento. Use o marcador para retomar uma página.
+5. Em **Oficina de tokens**, escolha um retrato e arraste a imagem. O recorte de fundo por cor funciona melhor com fundos uniformes. Guarde uma peça no navegador, exporte PNG ou ajuste articulações, malha, brilho e balanço para exportar um ciclo em WebM onde houver suporte.
+6. Em **Mapa**, use a grade de 24 × 16, desenhe paredes, coloque objetos e arraste a ferramenta para pintar. A masmorra substitui o mapa atual após confirmação. Para esconder uma área, use a névoa. A escuridão é visual. A sala recebe uma versão achatada do mapa com a névoa aplicada e as peças visíveis. Coloque tokens estáticos, escolha o controlador e use **Mover peça** com um toque na origem e outro no destino.
+7. Em **Som e voz**, os atalhos de 1 a 8 acionam efeitos sintetizados. Os participantes precisam abrir essa seção e aceitar o áudio. Grave com fones e envie clipes curtos pelo rádio. A saída é local, sem criação de um dispositivo virtual de áudio.
+8. **Diário e cartas** inclui o gerador de NPC, a linha do tempo e campos por sistema. Use [[texto]] para censurar trechos de descrições ao exportar uma carta ou revelá-la. O botão **Nova cena** repõe usos de habilidades e poderes de Aura. O **Mural de pistas** é privado. Em **Criar sistema**, os modelos locais usam somas, subtrações e multiplicações de valores numéricos. Não se executam expressões JavaScript do jogador.
+
+As salas usam PeerJS 1.5.5 (licença MIT em `assets/vendor`) e o servidor público de sinalização da PeerJS. As conexões WebRTC podem expor o IP aos pares e dependem da rede e da disponibilidade do serviço. A sala termina ao fechar a aba do mestre. A aplicação não possui um servidor de chat ou de mídia próprio. Mapas, biblioteca, diário, mural e galeria ficam no IndexedDB. Limpar o armazenamento do site apaga dados locais.
+
+As novas ilustrações têm créditos no rodapé. [C&E Dragon](https://commons.wikimedia.org/wiki/File:2010-01-C%26E_Dragon.png) é de David Revoy / Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). [JJBA DiU Free OC](https://www.deviantart.com/mymasterkars/art/JJBA-DiU-Free-OC-935552001) é de MyMasterKars, [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/). A versão do site usa um recorte com contraste e cor ajustados. Para exploração comercial, substitua essa arte ou obtenha autorização.
 
 ## Publicar no GitHub Pages
 
@@ -32,7 +49,7 @@ Se limpar os dados do navegador, você perde a cópia local. Baixe o arquivo ant
 ## Admin com conta e Google (Firebase)
 
 O admin (`admin.html`, link "Gerenciar campanhas") tem **criar conta com nome de usuário e senha** e **entrar com o Google**.
-Quem entra pode adicionar, editar e remover campanhas (título, sistema, mestre, status, tema, resumo, personagens e diário de sessões).
+Quem tem autorização pode adicionar, editar e remover campanhas (título, sistema, mestre, status, tema, resumo, personagens e diário de sessões).
 As campanhas ficam no Firebase (Firestore), então o site atualiza na hora ao salvar, sem token do GitHub.
 
 Configuração (uma vez só, depende da sua conta Google):
@@ -43,12 +60,12 @@ Configuração (uma vez só, depende da sua conta Google):
 4. **Firestore Database > Criar banco** (modo produção, região `southamerica-east1`).
 5. Cole o conteúdo de `firestore.rules` em **Firestore > Regras** e publique. Não precisa trocar nada.
 6. **Configurações do projeto > Seus apps > Web (`</>`)**: registre um app e copie o `firebaseConfig` para o `firebase-config.js`. Faça commit.
-7. Abra `admin.html`, crie a conta e use **Importar campanhas do site** na primeira vez.
+7. Abra `admin.html`, crie a conta, copie o UID em Authentication e crie um documento com esse UID em `administradores` no console do Firestore. Use **Importar campanhas do site** na primeira vez.
 
 Detalhes:
 - Nome de usuário: 3 a 30 caracteres (letras sem acento, números, `.`, `-`, `_`). Senha: no mínimo 6 caracteres (o Firebase não aceita `1234`; `123456` funciona).
 - Não há recuperação de senha nem confirmação de e-mail para contas de usuário. Se esquecer a senha, crie outra conta (ou apague a antiga no console do Firebase).
-- **Qualquer pessoa que criar uma conta consegue editar o site.** Depois de criar a sua, dá para desativar novos cadastros no console do Firebase (Authentication > Settings > User actions).
+- Apenas UIDs autorizados pelo administrador do Firestore podem publicar campanhas.
 - Sem o `firebase-config.js` preenchido, o painel funciona em modo local. Se a nuvem falhar, o site público mostra o `campanhas.js` com um aviso.
 
 ## Criar personagem

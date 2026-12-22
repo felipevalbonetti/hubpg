@@ -13,7 +13,7 @@
   }
 
   var categorias = {
-    ordem: "Investigação e terror", dnd5e: "Fantasia medieval",
+    ordem: "Investigação e terror", dnd5e: "Dragões e magia",
     conduta: "Mistério sobrenatural", cyberpunk: "Distopia futurista",
     shadowdark: "Masmorras e terror", jojo: "Usuário e Aura", livre: "Sistema personalizado"
   };
@@ -23,7 +23,7 @@
     link.dataset.sistema = id;
     link.href = destino;
     var img = el("img");
-    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=arte4";
+    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=mesa7";
     img.alt = "";
     var texto = el("span", "legenda");
     texto.append(el("strong", "", titulo), el("span", "", detalhe));
@@ -127,6 +127,9 @@
     var criar = el("a", "btn", rotuloBotao);
     criar.href = "personagem.html?campanha=" + encodeURIComponent(c.id);
     acoes.appendChild(criar);
+    const mesa=el("a","btn btn-claro","Abrir mesa da campanha");
+    mesa.href="mesa.html?"+new URLSearchParams({campanha:c.id,titulo:c.titulo,sistema:s.id});
+    acoes.appendChild(mesa);
     sec.appendChild(acoes);
 
     var bResumo = el("div", "bloco");

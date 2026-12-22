@@ -317,9 +317,9 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 @font-face { font-family: Fell; font-display: swap; src: url(assets/imfellenglishsc.ttf); }
 @media screen {
   [data-sistema="dnd5e"] {
-    --titulo: Cinzel, Georgia, serif; --tom: #f1c783; --ouro: #f3bb70; --borda: #79532f;
-    --fundo: #160f0c; --painel: #251914; --campo: #170f0d; --suave: #d5c3af;
-    --arte: url(assets/dnd5e.webp?v=arte4); --foco: 12%; --linha: 4px double var(--borda); --raio: 4px;
+    --titulo: Cinzel, Georgia, serif; --tom: #ff686d; --ouro: #ff7679; --borda: #aa2035;
+    --fundo: #13080d; --painel: #260f17; --campo: #17090e; --suave: #e6c3c8;
+    --arte: url(assets/dnd5e.webp?v=mesa7); --foco: 100%; --linha: 4px double var(--borda); --raio: 4px;
   }
   [data-sistema="ordem"] {
     --titulo: Elite, "Courier New", monospace; --tom: #f1eae2; --ouro: #ff8277; --borda: #60575a;
@@ -339,7 +339,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   [data-sistema="jojo"] {
     --titulo: Bangers, Impact, sans-serif; --tom: #ffd978; --ouro: #ff88c1; --borda: #5d3e6e;
     --fundo: #130e1d; --painel: #23172f; --campo: #140f21; --suave: #d3c2df;
-    --arte: url(assets/jojo.webp); --foco: 44%; --linha: 3px solid #ff80ba; --raio: 3px;
+    --arte: url(assets/jojo.webp?v=mesa7); --foco: 19%; --linha: 3px solid #ff80ba; --raio: 3px;
   }
   [data-sistema="shadowdark"] {
     --titulo: Fell, Georgia, serif; --tom: #f8e7c3; --ouro: #e8a54b; --borda: #716048;
@@ -385,7 +385,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
     content: ""; flex: 0 0 9px; height: 9px; transform: rotate(45deg); background: #942f26;
     outline: 1px solid var(--tom); outline-offset: 2px; margin-left: 4px;
   }
-  [data-sistema="dnd5e"] .ficha-bloco { border: var(--linha); background: linear-gradient(120deg,#491d1650,transparent 40%),var(--painel); }
+  [data-sistema="dnd5e"] .ficha-bloco { border: var(--linha); background: linear-gradient(120deg,#af072555,transparent 40%),var(--painel); }
   [data-sistema="dnd5e"] .atributo { border-radius: 42% 42% 5px 5px; border-top: var(--linha); }
   [data-sistema="ordem"] :is(h1,h3,.legenda strong,.valor,.faixa) { font-weight: 400; }
   [data-sistema="ordem"] h3.faixa { border-left: 6px solid #c34c49; padding: 5px 0 0 12px; text-transform: uppercase; }
@@ -425,7 +425,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   [data-sistema="shadowdark"] .atributo .sigla { font: 1.2rem var(--titulo); }
   [data-sistema="shadowdark"] .atributo .valor { font-weight: 400; }
   .sistema[data-sistema="conduta"] img, .sistema[data-sistema="livre"] img { object-position: center 15%; }
-  .sistema[data-sistema="dnd5e"] img { object-position: center 21%; }
+  .sistema[data-sistema="dnd5e"] img { object-position: 83% 100%; height:74%; }
   .sistema[data-sistema="ordem"] img { object-position: 61% center; }
   .sistema[data-sistema="cyberpunk"] img { object-position: 63% center; }
   .sistema[data-sistema="shadowdark"] img { object-position: center 42%; }
@@ -502,15 +502,33 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   .personagem[data-sistema="jojo"] .topo {
     background:radial-gradient(#db95ff30 1px,transparent 1.5px) 0 0/7px 7px,
       linear-gradient(106deg,#2a153d 50%,#b83e81 50% 51%,#ffd978 51% 51.6%,#381f4a88 52%,transparent 73%),
-      var(--arte) right 43% / 56% auto no-repeat,var(--painel);
+      var(--arte) right 19% / 54% auto no-repeat,var(--painel);
     padding-right:57%; border-bottom-color:var(--tom);
   }
   .sistema[data-sistema="jojo"] img { object-position:center 39%; }
   @media (max-width:760px) {
     .personagem[data-sistema="jojo"] .topo {
       background:linear-gradient(0deg,#23172f 22%,#23172fc7 52%,transparent 90%),
-        var(--arte) center 44% / cover;
+        var(--arte) center 10% / cover;
       padding:100px 18px 20px;
     }
   }
+}
+@media screen {
+  [data-sistema=dnd5e] .btn:not(.btn-claro), .personagem[data-sistema=dnd5e] .faixa:before { background-color:#b50b26; color:white; }
+  .personagem[data-sistema=dnd5e] .topo,.sistema[data-sistema=dnd5e] { border-color:#df1734; }
+  .sistema[data-sistema=dnd5e] strong { color:#ff787b; }
+  .sistema[data-sistema=jojo] { background:linear-gradient(130deg,#ffc578,#ff8cc7 61%,#ac73da); }
+  .sistema[data-sistema=jojo] img { mix-blend-mode:multiply; object-position:50% 16%; }
+  .personagem[data-sistema=jojo] .topo { background-color:#ffafd1; background-blend-mode:normal,normal,multiply; }
+  .campanha[data-sistema=jojo]>h2 { background-color:#ffb6d1; background-blend-mode:normal,multiply; }
+  @media(max-width:980px) { .portal nav { gap:2vw; } }
+  @media(max-width:580px) { .portal nav .ico { display:none } .portal nav a { font-size:clamp(.75rem,3.6vw,.92rem) } }
+}
+@media screen {
+ .sistema[data-sistema=dnd5e] { background:#240a10; }
+ .sistema[data-sistema=dnd5e]::after { background:linear-gradient(transparent 55%,#240a1044 66%,#240a10 75%); }
+}
+@media screen and (min-width:840px) and (max-width:1249px) {
+ #sistemas:has(> a:nth-child(8 of :not([hidden]))) > a:nth-child(n+5) { grid-column:span 3; }
 }

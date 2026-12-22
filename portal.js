@@ -40,6 +40,7 @@
       <a data-pagina="inicio" href="index.html">${icon("inicio")}Início</a>
       <a data-pagina="fichas" href="index.html#/fichas">${icon("fichas")}Minhas fichas</a>
       <a data-pagina="campanhas" href="index.html#/campanhas">${icon("campanhas")}Campanhas</a>
+      <a data-pagina="mesa" href="mesa.html">${icon("espada")}Mesa</a>
     </nav>
     <button class="btn rolar" type="button" data-abrir="dados">${icon("dados")}Rolar dados</button>
   </div>`;
@@ -59,10 +60,10 @@
       <li>Capa · John Martin, <a href="https://commons.wikimedia.org/wiki/File:John_Martin_Le_Pandemonium_Louvre.JPG">Pandemonium</a></li>
       <li>Ordem Paranormal · Henry Fuseli, <a href="https://commons.wikimedia.org/wiki/File:John_Henry_Fuseli_-_The_Nightmare.JPG">The Nightmare</a></li>
       <li>A Conduta · Arnold Böcklin, <a href="https://commons.wikimedia.org/wiki/File:Arnold_Boecklin-fiedelnder_Tod.jpg">Autorretrato com a Morte tocando violino</a></li>
-      <li>D&amp;D 5e · Frank Dicksee, <a href="https://commons.wikimedia.org/wiki/File:Dicksee-Chivalry-1885.jpg">Chivalry</a></li>
+      <li>D&amp;D 5e · David Revoy / Blender Foundation, <a href="https://commons.wikimedia.org/wiki/File:2010-01-C%26E_Dragon.png">C&amp;E Dragon</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, redimensionada</li>
       <li>Cyberpunk RED · Ansimuz, <a href="https://ansimuz.itch.io/cyberpunk-street-environment">Cyberpunk Street Environment</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
       <li>Shadowdark · Gustave Doré, <a href="https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_Death_on_the_Pale_Horse_%281865%29.jpg">Death on the Pale Horse</a></li>
-      <li>JoJo · Utagawa Kuniyoshi, <a href="https://commons.wikimedia.org/wiki/File:Hara_Hayato_no_sho_holding_a_spear.jpg">Hara Hayato no Shō com uma lança</a></li>
+      <li>JoJo · MyMasterKars, <a href="https://www.deviantart.com/mymasterkars/art/JJBA-DiU-Free-OC-935552001">JJBA DiU Free OC</a> · <a href="https://creativecommons.org/licenses/by-nc/3.0/">CC BY-NC 3.0</a>, recorte com contraste e cores aplicadas pelo site</li>
       <li>Ficha livre · John William Waterhouse, <a href="https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg">Circe Invidiosa</a>. Fotografia de Sailko, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</li>
     </ul>
     <p>As obras históricas estão em domínio público. Imagens redimensionadas, convertidas para WebP e enquadradas para o HubPG.</p>
@@ -110,6 +111,7 @@
     const resultados = Array.from({length:n}, () => Math.floor(Math.random() * faces) + 1);
     const total = resultados.reduce((t,x) => t+x, mod);
     const bonus = mod ? (mod < 0 ? " − " : " + ") + Math.abs(mod) : "";
+    window.dispatchEvent(new CustomEvent("hubpg-rolagem",{detail:{n,faces,mod,resultados,total}}));
     const valor = document.createElement("strong");
     valor.textContent = total;
     const limite = faces === 100 ? 3 : 6;

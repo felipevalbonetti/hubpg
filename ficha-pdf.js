@@ -76,6 +76,7 @@
       },[]).map(l=>l.join("     /     "))]);
     }
     for (const bloco of sistema.layout) {
+      if (bloco.tipo==="numeros") grupos.push([bloco.titulo,bloco.itens.map(x=>x.rotulo+": "+(f.numeros[x.id] ?? "—"))]);
       if (bloco.tipo==="lista") grupos.push([bloco.titulo,(f.listas[bloco.id]||[]).map(item=>descrever(item,bloco.campos))]);
       if (bloco.tipo==="texto") grupos.push([bloco.titulo,[f.textos[bloco.id] || ""]]);
     }

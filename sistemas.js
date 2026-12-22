@@ -684,3 +684,41 @@ var HubPGSistemas = {
       .map(function (k) { return SISTEMAS[k].nome; });
   }
 };
+
+// Modelos da mesa. Cada expressão é uma soma de termos, sem executar código.
+function definirModelo(modelo) {
+  const {id,nome,atributos,pericias,formulas} = modelo;
+  if (!/^casa-[a-z0-9-]+$/.test(id) || typeof nome!=="string" || !nome.trim()) throw Error("Nome inválido.");
+  const chaves = new Set();
+  function item(rotulo) {
+    const id=hubpgNorm(rotulo).replace(/ /g,"_");
+    if (!/^[a-z][a-z0-9_]*$/.test(id) || chaves.has(id)) throw Error("Confira os nomes dos campos. Use nomes diferentes, começando com letras.");
+    chaves.add(id);
+    return {id,rotulo};
+  }
+  const a=atributos.map(item), p=pericias.map(item);
+  const contas=formulas.map(linha=>{
+    const [rotulo,expr,...resto]=linha.split("=");
+    if (!expr || !rotulo.trim() || resto.length) throw Error("Use Nome = expressão em cada linha.");
+    const termos=expr.replace(/\s/g,"").match(/[+-]?[^+-]+/g)||[];
+    if (!termos.length || termos.join("")!==expr.replace(/\s/g,"")) throw Error("Expressão inválida.");
+    const somas=termos.map(t=>{
+      const fatores=t.replace(/^[+-]/,"").split("*").map(f=>{
+        if (/^\d+(\.\d+)?$/.test(f)) return ()=>Number(f);
+        const k=hubpgNorm(f.replaceAll("_"," ")).replace(/ /g,"_");
+        if (!/^[\p{L}\d_]+$/u.test(f)||!chaves.has(k)) throw Error("Campo desconhecido ou fator inválido em "+t);
+        return n=>Number(n[k]||0);
+      });
+      return n=>fatores.reduce((v,fn)=>v*fn(n),t[0]==="-"?-1:1);
+    });
+    return n=>({rotulo:rotulo.trim(),valor:somas.reduce((v,fn)=>v+fn(n),0)});
+  });
+  SISTEMAS[id]={...SISTEMAS.livre,id,nome,modeloLocal:modelo,resumo:"Sistema da mesa",aliases:[],
+    derivados:f=>contas.map(fn=>fn(f.numeros)),
+    layout:[{tipo:"identidade"},{tipo:"numeros",titulo:"Atributos",itens:a},
+      ...(p.length?[{tipo:"numeros",titulo:"Perícias",itens:p}]:[]),
+      {tipo:"derivados"},...SISTEMAS.livre.layout.filter(x=>["recursos","habilidades","equipamentos","historia"].includes(x.id))]};
+}
+try {
+  for (const modelo of JSON.parse(localStorage.getItem("hubpg-modelos")||"[]")) definirModelo(modelo);
+} catch { /* As fichas originais continuam disponíveis se um modelo estiver danificado. */ }

@@ -294,7 +294,12 @@
       inp.type = "number";
       inp.id = id;
       inp.value = f.numeros[it.id] == null ? "" : f.numeros[it.id];
-      inp.addEventListener("input", function () { f.numeros[it.id] = inp.value; salvar(); });
+      inp.addEventListener("input", function () { f.numeros[it.id] = inp.value;
+        if (sis.modeloLocal) {
+          const valores = sis.derivados(f);
+          raiz.querySelectorAll(".derivado .valor").forEach((el,i)=>el.textContent=valores[i].valor);
+        }
+        salvar(); });
       c.appendChild(lab);
       c.appendChild(inp);
       g.appendChild(c);
