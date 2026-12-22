@@ -168,7 +168,7 @@
       dados.vida=vida("pv");
       dados.vidaAura=vida("pvAura");
       dados.aura2=f.ident.aura;
-      for (const eixo of sistema.eixos) dados["nota-"+eixo.id]=f.escolhas[eixo.id];
+      for (const eixo of [...sistema.eixos,...sistema.eixosUsuario]) dados["nota-"+eixo.id]=f.escolhas[eixo.id];
       const pericias=sistema.layout.find(b=>b.tipo==="pares" && b.bonus);
       for (const {id} of pericias.itens) {
         for (const prefixo of ["usuario-","aura-"]) {
@@ -228,7 +228,7 @@
     const modelo=["ordem","cyberpunk","dnd5e","conduta","shadowdark","jojo"].includes(sistema.id);
     let pdf;
     if (modelo) {
-      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf?v=aura5");
+      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf?v=acervo9");
       if (!resposta.ok) throw new Error("Modelo indisponível.");
       pdf=await PDFDocument.load(await resposta.arrayBuffer());
     } else pdf=await PDFDocument.create();
@@ -241,8 +241,8 @@
     pdf.setTitle(nome+" · "+sistema.nome);
     pdf.setCreator("HubPG");
     let foto;
-    if (!serie && /^data:image\/jpe?g;base64,/i.test(f.foto)) foto=await pdf.embedJpg(f.foto);
-    else if (!serie && /^data:image\/png;base64,/i.test(f.foto)) foto=await pdf.embedPng(f.foto);
+    if (!serie && sistema.id!=="jojo" && /^data:image\/jpe?g;base64,/i.test(f.foto)) foto=await pdf.embedJpg(f.foto);
+    else if (!serie && sistema.id!=="jojo" && /^data:image\/png;base64,/i.test(f.foto)) foto=await pdf.embedPng(f.foto);
     function retrato(p,x,y,w,h) {
       if (!foto) return;
       const {width,height}=foto.scaleToFit(w,h);
@@ -291,20 +291,28 @@
       } else {
         valores=preencherModelo(sistema,f,ctx,form,grupos);
         if (sistema.id==="jojo") {
-          retrato(pagina,443,652,122,105);
-          // Centro e divisões do gráfico impresso na segunda página do modelo.
-          const perfil=pdf.getPage(1);
-          const pontos=sistema.eixos.map(({id},i)=>{
-            const r=15*HubPGJojo.raio(f.escolhas[id]);
-            return r ? {x:150+r*Math.sin(i*Math.PI/3),y:657+r*Math.cos(i*Math.PI/3)} : null;
-          });
-          const color=rgb(.71,.16,.42);
-          pontos.forEach((start,i)=>{
-            if (!start) return;
-            const end=pontos[(i+1)%pontos.length];
-            if (end) perfil.drawLine({start,end,color,thickness:1.8});
-            perfil.drawCircle({...start,size:3,color});
-          });
+          for (const [i,key] of ["foto","fotoStand"].entries()) {
+            const crop=await HubPGJojo.recorte(f,key);
+            if (!crop) continue;
+            const image=await pdf.embedPng(crop.canvas.toDataURL());
+            pdf.getPage(i).drawImage(image,{x:452,y:i?654:652,width:104,height:104});
+          }
+          // Os centros e passos correspondem aos dois gráficos do formulário.
+          function perfil(page,eixos,cx,cy,passo) {
+            const pontos=eixos.map(({id},i)=>{
+              const r=passo*HubPGJojo.raio(f.escolhas[id]);
+              return r ? {x:cx+r*Math.sin(i*Math.PI/3),y:cy+r*Math.cos(i*Math.PI/3)} : null;
+            });
+            const color=rgb(.71,.16,.42);
+            pontos.forEach((start,i)=>{
+              if (!start) return;
+              const end=pontos[(i+1)%pontos.length];
+              if (end) page.drawLine({start,end,color,thickness:passo*.14});
+              page.drawCircle({...start,size:passo*.24,color});
+            });
+          }
+          perfil(pagina,sistema.eixosUsuario,100,88,6);
+          perfil(pdf.getPage(1),sistema.eixos,150,671,13);
         }
         if (sistema.id==="dnd5e") retrato(pdf.getPage(1),36,444,162,218);
         if (sistema.id==="cyberpunk") retrato(pagina,18,394,181,128);

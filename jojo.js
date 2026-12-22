@@ -48,8 +48,9 @@
     return b;
   }
 
-  function radar(sis,f,salvar) {
-    const b=secao("Perfil da Aura","largo");
+  function radar(sis,f,salvar,bloco) {
+    const eixos=bloco.usuario?sis.eixosUsuario:sis.eixos;
+    const b=secao(bloco.titulo,"largo");
     b.append(el("p","ajuda","Opcional. Escolha uma nota de A a E para cada eixo. A é a maior nota. Os bônus de combate ficam separados."));
     const grade=el("div","perfil-aura");
     const canvas=el("canvas");
@@ -65,19 +66,19 @@
       const c=canvas.getContext("2d");
       if (!c) return;
       c.clearRect(0,0,840,604);
-      const pontos=sis.eixos.map((e,i)=>ponto(i,raio(f.escolhas[e.id])*42));
+      const pontos=eixos.map((e,i)=>ponto(i,raio(f.escolhas[e.id])*42));
       c.lineWidth=2;
       c.strokeStyle="#795b88";
       for (let j=1;j<=5;j++) {
         c.beginPath();
-        sis.eixos.forEach((e,i)=>c.lineTo(...ponto(i,j*42)));
+        eixos.forEach((e,i)=>c.lineTo(...ponto(i,j*42)));
         c.closePath(); c.stroke();
       }
       c.beginPath();
       c.arc(420,302,226,0,2*Math.PI);
       c.stroke();
       c.textAlign="center"; c.textBaseline="middle";
-      sis.eixos.forEach((e,i)=>{
+      eixos.forEach((e,i)=>{
         c.beginPath(); c.moveTo(420,302); c.lineTo(...ponto(i,226)); c.stroke();
         const [x,y]=ponto(i,266);
         c.fillStyle="#fff3ed"; c.font="bold 25px sans-serif";
@@ -85,7 +86,7 @@
         c.fillStyle="#ffd078"; c.font="bold 28px sans-serif";
         c.fillText(f.escolhas[e.id]||"–",x,y+20);
       });
-      const preenchido=i=>raio(f.escolhas[sis.eixos[i].id])>0;
+      const preenchido=i=>raio(f.escolhas[eixos[i].id])>0;
       c.beginPath();
       pontos.forEach((p,i)=>{
         const proximo=(i+1)%pontos.length;
@@ -103,11 +104,11 @@
         c.beginPath(); c.arc(x,y,8,0,2*Math.PI); c.fillStyle="#ffe3a6"; c.fill();
       });
     }
-    for (const e of sis.eixos) {
+    for (const e of eixos) {
       const campo=el("div","campo");
       const label=el("label","",e.rotulo);
       const select=el("select");
-      label.htmlFor=select.id="nota-"+e.id;
+      label.htmlFor=select.id=bloco.usuario?e.id:"nota-"+e.id;
       select.add(new Option("Sem nota",""));
       for (const n of "ABCDE") select.add(new Option(n,n));
       select.value=f.escolhas[e.id]||"";
@@ -220,5 +221,138 @@
     document.body.append(dialog); dialog.showModal();
   }
 
-  window.HubPGJojo={pares,radar,colar,raio};
+  function quadro(f, key) {
+    const d = f.enquadramento?.[key] || {};
+    const lim = (x, max) => Math.max(0, Math.min(max, x));
+    return { x: lim(+d.x || 0, 1), y: lim(+d.y || 0, 1), zoom: Math.max(1, lim(+d.zoom || 1, 4)) };
+  }
+  function desenhar(canvas, img, q) {
+    const ctx = canvas.getContext("2d"),
+      w = canvas.width;
+    const scale = Math.max(w / img.width, w / img.height) * q.zoom;
+    const dx = img.width * scale - w,
+      dy = img.height * scale - w;
+    ctx.clearRect(0, 0, w, w);
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(w / 2, w / 2, w / 2, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(img, -dx * q.x, -dy * q.y, w + dx, w + dy);
+    ctx.restore();
+    return { dx, dy };
+  }
+  async function recorte(f, key, canvas = document.createElement("canvas")) {
+    canvas.width = canvas.height = 420;
+    if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(f[key])) return;
+    const img = new Image();
+    img.src = f[key];
+    try {
+      await img.decode();
+    } catch {
+      return;
+    }
+    const q = f.enquadramento?.[key] ? quadro(f, key) : { x: 0.5, y: 0.5, zoom: 1 };
+    desenhar(canvas, img, q);
+    return { canvas, img, q };
+  }
+  function retratos(f, salvar, reduzir) {
+    const root = el("div", "dupla-jojo");
+    if (!f.enquadramento || typeof f.enquadramento !== "object") f.enquadramento = {};
+    for (const [key, nome] of [
+      ["foto", "Personagem"],
+      ["fotoStand", "Stand / Aura"],
+    ]) {
+      const box = el("section"),
+        canvas = el("canvas"),
+        input = el("input"),
+        range = el("input"),
+        acoes = el("div"),
+        zoom = el("label", "", "Zoom ");
+      input.type = "file";
+      input.hidden = true;
+      input.accept = "image/png,image/webp,image/jpeg";
+      range.type = "range";
+      range.min = 1;
+      range.max = 4;
+      range.step = 0.02;
+      canvas.setAttribute("aria-label", nome + " · arraste para enquadrar");
+      zoom.append(range);
+      box.append(el("h4", "", nome), canvas, zoom, input, acoes);
+      root.append(box);
+      function button(text, fn) {
+        const b = el("button", "btn btn-claro", text);
+        b.type = "button";
+        b.onclick = fn;
+        acoes.append(b);
+        return b;
+      }
+      const add = button("Adicionar", () => input.click());
+      const reset = button("Centralizar", () => {
+        delete f.enquadramento[key];
+        salvar();
+        paint();
+      });
+      const del = button("Remover", () => {
+        f[key] = "";
+        delete f.enquadramento[key];
+        salvar();
+        paint();
+      });
+      input.onchange = () => {
+        const file = input.files[0];
+        if (file)
+          reduzir(file, (url) => {
+            f[key] = url;
+            delete f.enquadramento[key];
+            salvar();
+            paint();
+          });
+        input.value = "";
+      };
+      async function paint() {
+        const result = await recorte(f, key, canvas);
+        zoom.hidden = reset.hidden = !result;
+        del.hidden = !f[key];
+        add.textContent = f[key] ? "Trocar" : "Adicionar";
+        canvas.onpointerdown = canvas.onpointermove = canvas.onlostpointercapture = null;
+        if (!result) {
+          canvas.onclick = () => input.click();
+          return;
+        }
+        canvas.onclick = null;
+        const { img, q } = result;
+        range.value = q.zoom;
+        const draw = () => {
+          f.enquadramento[key] = q;
+          desenhar(canvas, img, q);
+        };
+        range.oninput = () => {
+          q.zoom = +range.value;
+          draw();
+        };
+        range.onchange = salvar;
+        let drag;
+        canvas.onpointerdown = (e) => {
+          canvas.setPointerCapture(e.pointerId);
+          drag = { ...desenhar(canvas, img, q), x: q.x, y: q.y, u: e.clientX, v: e.clientY };
+        };
+        canvas.onpointermove = (e) => {
+          if (!drag) return;
+          const k = canvas.width / canvas.getBoundingClientRect().width;
+          const move = (pos, d, size) => (size > 0.001 ? Math.max(0, Math.min(1, pos - (k * d) / size)) : 0.5);
+          q.x = move(drag.x, e.clientX - drag.u, drag.dx);
+          q.y = move(drag.y, e.clientY - drag.v, drag.dy);
+          draw();
+        };
+        canvas.onlostpointercapture = () => {
+          drag = null;
+          salvar();
+        };
+      }
+      paint();
+    }
+    root.append(el("small", "", "Arraste cada retrato para enquadrar. O PDF usa o mesmo recorte."));
+    return root;
+  }
+  window.HubPGJojo={pares,radar,colar,raio,retratos,recorte};
 })();

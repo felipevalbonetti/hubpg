@@ -1,0 +1,18 @@
+HUBPG   /   PRIMEIROS PASSOS NA MESA
+
+Antes de começar
+
+Escolha o sistema e crie sua ficha. As mudanças ficam no navegador. Para levar o personagem a outro dispositivo, exporte o JSON ou salve uma versão em Conta e nuvem.
+
+O mestre abre Mesa, seleciona o sistema e prepara a sessão. Para guardar mapas e diários separados, abra a mesa pelo cartão da campanha.
+
+Durante a sessão
+
+1. Abra uma sala e copie o convite. O mestre aprova as entradas e mantém a aba aberta.
+2. Em Combate, selecione um personagem ou preencha os dados manualmente. Confira o dado e o bônus antes de adicionar o combatente.
+3. Em Mapa, use Ocultar tudo antes de revelar as áreas exploradas. O mestre pode atribuir cada peça a um jogador.
+4. Em Som e voz, use fones e teste o volume. Habilite o áudio compartilhado para acompanhar os efeitos da sala.
+
+Documentos e privacidade
+
+Crie cartas e pistas em Documentos. Guarde em PDF e use a Biblioteca para decidir o que publicar. Mantenha segredos, fichas preenchidas e materiais sem autorização de distribuição no modo privado. Tornar um arquivo privado impede novas leituras públicas, mas as cópias já baixadas continuam disponíveis para quem as salvou.

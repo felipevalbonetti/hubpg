@@ -14,7 +14,7 @@ import {
   pick,
   escape as e,
 } from "./base.js";
-import { gm, players, request, transmit, mine, roomOpen } from "./sala.js";
+import { gm, players, request, transmit, mine, roomOpen } from "./sala.js?v=acervo9";
 const W = 24,
   H = 16,
   S = 40;

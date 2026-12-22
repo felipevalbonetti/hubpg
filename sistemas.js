@@ -594,19 +594,28 @@ var HUBPG_CARTAO = [
     identidade:campos({nome:"Nome",jogador:"Jogador",aura:"Aura / Stand",genero:"Gênero e sexualidade",
       idade:"Idade",nacionalidade:"Nacionalidade",antecedente:"Antecedente",dinheiro:"Dinheiro",fichas:"Fichas"}),
     pares:[...atributos,...pericias], eixos,
+    eixosUsuario:pares(["Força","Destreza","Carisma","Sabedoria","Constituição","Inteligência"])
+      .map(e=>({...e,id:"perfil-"+e.id})),
     recursos:()=>[
       {id:"pv",rotulo:"PV",nome:"Vida do usuário",max:null},
       {id:"pvAura",rotulo:"PV",nome:"Vida da Aura",max:null}
     ],
     layout:[
       {tipo:"identidade"},
+      {tipo:"campos",titulo:"Personagem",itens:campos({xp:"Experiência",tamanho:"Tamanho",cor:"Cor",vidaTemp:"PV temporários",armadura:"Armadura",passiva:"Percepção passiva"})},
+      {tipo:"campos",titulo:"Stand / Aura",itens:campos({tamanhoStand:"Tamanho do Stand",corStand:"Cor do Stand",pontos:"Pontos de habilidade",proficiencia:"Proficiência",defesaStand:"Defesa do Stand",movStand:"Movimento do Stand",tempStand:"PV temp. do Stand",iniStand:"Iniciativa do Stand"})},
       {tipo:"pares",titulo:"Atributos",itens:atributos},
       {tipo:"recursos"},
       {tipo:"campos",titulo:"Combate",itens:campos({defesa:"Defesa",resistencias:"Resistências",
         iniciativa:"Iniciativa",deslocamento:"Deslocamento",sobrevida:"Sobrevida da Aura",
         alcanceAura:"Alcance da Aura",alcance:"Bônus de alcance",poder:"Bônus de poder"})},
       {tipo:"pares",titulo:"Perícias",itens:pericias,bonus:true},
+      {tipo:"radar",titulo:"Perfil do personagem",usuario:true},
       {tipo:"radar",titulo:"Perfil da Aura"},
+      {tipo:"texto",id:"descStand",titulo:"Descrição e traços do Stand"},
+      {tipo:"texto",id:"fraqueza",titulo:"Fraquezas do Stand"},
+      {tipo:"texto",id:"talentos",titulo:"Talentos"},
+      {tipo:"texto",id:"ideais",titulo:"Ideais do personagem"},
       {tipo:"lista",id:"poderes",titulo:"Poderes de Aura",campos:HUBPG_CARTAO},
       {tipo:"texto",id:"qualidades",titulo:"Qualidades e defeitos"},
       {tipo:"texto",id:"inventario",titulo:"Inventário"},

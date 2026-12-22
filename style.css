@@ -528,3 +528,15 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 @media screen and (min-width:840px) and (max-width:1249px) {
  #sistemas:has(> a:nth-child(8 of :not([hidden]))) > a:nth-child(n+5) { grid-column:span 3; }
 }
+
+/* Retratos independentes do usuário e da Aura */
+.identidade-jojo {grid-template-columns:minmax(0,1fr)}
+.dupla-jojo {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:center}
+.dupla-jojo section {padding:12px;background:linear-gradient(135deg,#ef52951f,transparent),radial-gradient(#ffdc7620 1px,transparent 1px) 0 0/6px 6px;border:1px solid #ef529560}
+.dupla-jojo h4 {font:1.5rem Bangers,serif;letter-spacing:.06em;margin:0 0 12px}
+.dupla-jojo canvas {display:block;margin:10px auto;width:min(95%,184px);aspect-ratio:1;touch-action:none;cursor:grab;border-radius:50%;box-shadow:0 0 0 3px #ffdf82,0 0 0 6px #aa2a69;background:radial-gradient(circle,#75426c,#2f1936)}
+.dupla-jojo canvas:active {cursor:grabbing}
+.dupla-jojo input[type=range] {width:70%;vertical-align:middle;accent-color:#ffcc66}
+.dupla-jojo button.btn {padding:6px 10px;font-size:.82rem;margin:4px}
+.dupla-jojo [hidden] {display:none!important}
+.dupla-jojo small {grid-column:1/-1}

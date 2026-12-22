@@ -366,7 +366,7 @@ export function paintRoom() {
     $("#pass").onclick = () => {
       const f = sheets().find((x) => x.id === $("#share").value);
       if (!f) return notice("Escolha uma ficha.");
-      const { foto, ...rest } = f;
+      const { foto, fotoStand, enquadramento, ...rest } = f;
       const value = readable(rest);
       if (value.length > 80000) return notice("Ficha muito grande para o envio.");
       request("sheet", value);

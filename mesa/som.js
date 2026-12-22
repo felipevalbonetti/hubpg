@@ -1,6 +1,17 @@
 import { $, area, notice, options, download } from "./base.js";
-import { gm, transmit, radio, spectator, roomOpen } from "./sala.js";
-const pads = ["Chuva", "Trovão", "Disparo", "Passos", "Coração", "Interferência", "Combate", "Suspense"];
+import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=acervo9";
+const pads = [
+  "Chuva",
+  "Trovão",
+  "Disparo",
+  "Passos",
+  "Coração",
+  "Interferência",
+  "Combate",
+  "Suspense",
+  "Floresta",
+  "Fogueira",
+];
 let audio,
   mix,
   destination,
@@ -24,86 +35,104 @@ function init() {
   }
   audio.resume();
 }
-function tone(freq, end, len, amp, delay = 0, shape = "sine") {
-  const at = audio.currentTime + delay,
-    g = audio.createGain();
-  let osc;
-  if (!freq) {
-    const b = audio.createBuffer(1, Math.ceil(audio.sampleRate * len), audio.sampleRate);
-    const samples = b.getChannelData(0);
-    let last = 0;
-    for (let i = 0; i < samples.length; i++) {
-      last = (Math.random() * 2 - 1) * (1 - end) + end * last;
-      samples[i] = last;
+const tracks = [
+  "chuva",
+  "trovao",
+  "disparo",
+  "passos",
+  "coracao",
+  null,
+  "combate",
+  "suspense",
+  "floresta",
+  "fogueira",
+];
+const repeat = new Set([0, 4, 6, 7, 8, 9]);
+const buffers = new Map();
+function crossfade(ctx, src) {
+  const n = Math.min(Math.floor(src.sampleRate * 0.6), Math.floor(src.length / 6));
+  const out = ctx.createBuffer(src.numberOfChannels, src.length - n, src.sampleRate);
+  for (let ch = 0; ch < src.numberOfChannels; ch++) {
+    const a = src.getChannelData(ch),
+      b = out.getChannelData(ch);
+    b.set(a.subarray(0, b.length));
+    for (let j = 0; j < n; j++) {
+      const angle = (Math.PI * 0.5 * j) / n;
+      b[j] = b[j] * Math.sin(angle) + a[b.length + j] * Math.cos(angle);
     }
-    osc = audio.createBufferSource();
-    osc.buffer = b;
-  } else {
-    osc = audio.createOscillator();
-    osc.type = shape;
-    osc.frequency.value = freq;
-    osc.frequency.exponentialRampToValueAtTime(end, at + len);
   }
-  g.gain.setValueAtTime(0, at);
-  g.gain.linearRampToValueAtTime(amp, at + 0.008);
-  g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-  osc.connect(g);
-  g.connect(mix);
-  osc.start(at);
-  osc.stop(at + len);
+  return out;
 }
-function sound(i, on) {
-  if (!audio || !Number.isInteger(i) || !pads[i]) return;
-  clearInterval(loops.get(i));
-  loops.delete(i);
-  const repeat = (fn, ms) => {
-    fn();
-    loops.set(i, setInterval(fn, ms));
-  };
-  if (on) {
-    let step = 0;
-    if (i === 0) repeat(() => tone(0, 0.35, 2, 0.16), 440);
-    if (i === 1) {
-      tone(0, 0.97, 4, 2);
-      tone(88, 23, 3, 0.55);
-      tone(0, 0.9, 1, 0.6, 0.32);
+async function sample(ctx, i) {
+  if (i === 5) {
+    const b = ctx.createBuffer(1, ctx.sampleRate * 1.25, ctx.sampleRate);
+    const a = b.getChannelData(0);
+    let prev = 0;
+    for (let j = 0; j < a.length; j++) {
+      const t = j / ctx.sampleRate;
+      prev = 0.52 * prev + 0.48 * (2 * Math.random() - 1);
+      a[j] =
+        Math.min(1, t * 55, (1.25 - t) * 6) *
+        (0.35 * prev * (0.65 + 0.35 * Math.sin(31 * t * t)) +
+          0.027 * Math.sin(6.28 * (1440 * t - 410 * t * t)));
     }
-    if (i === 2) {
-      tone(0, 0.22, 0.44, 0.9);
-      tone(210, 28, 0.42, 0.85);
-    }
-    if (i === 3)
-      for (let j = 0; j < 4; j++) {
-        tone(110, 50, 0.2, 0.35, j * 0.46);
-        tone(0, 0.8, 0.24, 0.44, j * 0.46);
-      }
-    if (i === 4)
-      repeat(() => {
-        tone(76, 45, 0.23, 0.8);
-        tone(84, 48, 0.25, 0.51, 0.22);
-      }, 960);
-    if (i === 5) {
-      tone(0, 0.05, 0.98, 0.33);
-      tone(1720, 580, 0.13, 0.05, 0.04);
-    }
-    if (i === 6)
-      repeat(() => {
-        const n = [98, 98, 110, 98, 130, 123, 110, 82][step++ % 8];
-        tone(n, n, 0.41, 0.15, 0, "triangle");
-        tone(125, 38, 0.3, 0.48);
-        tone(0, 0.4, 0.15, 0.11, 0.17);
-      }, 335);
-    if (i === 7)
-      repeat(() => {
-        tone(55, 54, 6, 0.24);
-        tone(83, 82, 5, 0.14);
-        tone(165, 168, 4, 0.09, 0.45);
-      }, 2450);
+    return b;
   }
-  const b = $("#pad" + i);
-  if (b) b.setAttribute("aria-pressed", String(loops.has(i)));
+  const response = await fetch("assets/sons/" + tracks[i] + ".mp3");
+  if (!response.ok) throw Error();
+  const b = await ctx.decodeAudioData(await response.arrayBuffer());
+  return [0, 8, 9].includes(i) ? crossfade(ctx, b) : b;
+}
+async function sound(i, on) {
+  if (!audio || !Number.isInteger(i) || !pads[i]) return;
+  const ctx = audio,
+    b = $("#pad" + i);
+  const old = loops.get(i);
+  if (old) {
+    loops.delete(i);
+    if (old.src) {
+      old.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.018);
+      old.src.stop(ctx.currentTime + 0.1);
+    }
+  }
+  b?.setAttribute("aria-pressed", String(!!on));
+  b?.removeAttribute("aria-busy");
+  if (!on) return;
+  const track = {};
+  loops.set(i, track);
+  b?.setAttribute("aria-busy", "true");
+  try {
+    if (!buffers.has(i)) buffers.set(i, sample(ctx, i));
+    const buffer = await buffers.get(i);
+    if (loops.get(i) !== track) return;
+    b?.removeAttribute("aria-busy");
+    const src = (track.src = ctx.createBufferSource()),
+      gain = (track.gain = ctx.createGain());
+    src.buffer = buffer;
+    src.loop = repeat.has(i);
+    src.connect(gain);
+    gain.connect(mix);
+    gain.gain.value = +$("#level" + i).value / 100;
+    src.onended = () => {
+      src.disconnect();
+      gain.disconnect();
+      if (loops.get(i) === track) {
+        loops.delete(i);
+        b?.setAttribute("aria-pressed", "false");
+      }
+    };
+    src.start();
+  } catch {
+    if (loops.get(i) !== track) return;
+    buffers.delete(i);
+    loops.delete(i);
+    b?.removeAttribute("aria-busy");
+    b?.setAttribute("aria-pressed", "false");
+    notice("Não foi possível carregar " + pads[i] + ". Tente novamente.");
+  }
 }
 function stop() {
+  buffers.clear();
   for (const i of loops.keys()) sound(i, false);
   if (mix) {
     mix.disconnect();
@@ -134,6 +163,68 @@ function voice() {
     const n = link(audio.createBiquadFilter());
     n.type = type;
     n.frequency.value = hz;
+  }
+  // Cada voz combina uma banda de frequências, modulação e reflexões próprias.
+  function mod(param, hz, amount) {
+    const lfo = audio.createOscillator(),
+      amp = audio.createGain();
+    lfo.frequency.value = hz;
+    amp.gain.value = amount;
+    lfo.connect(amp);
+    amp.connect(param);
+    lfo.start();
+    voiceNodes.push(lfo, amp);
+  }
+  function echo(time, feedback, rate = 0) {
+    const d = audio.createDelay(),
+      g = audio.createGain();
+    d.delayTime.value = time;
+    g.gain.value = feedback;
+    if (rate) mod(d.delayTime, rate, 0.003);
+    tail.connect(d);
+    d.connect(g);
+    g.connect(d);
+    g.connect(destination);
+    g.connect(monitor);
+    voiceNodes.push(d, g);
+  }
+  if (mode === "Cavaleiro") {
+    filter("highpass", 180);
+    filter("lowpass", 3200);
+    echo(0.006, 0.48);
+    echo(0.017, 0.31);
+  }
+  if (mode === "Oráculo") {
+    filter("highpass", 270);
+    echo(0.044, 0.38, 1.7);
+    echo(0.225, 0.46, 0.65);
+  }
+  if (mode === "Submerso") {
+    filter("lowpass", 670);
+    mod(tail.frequency, 1.4, 280);
+    echo(0.09, 0.4, 2.5);
+  }
+  if (mode === "IA de bordo") {
+    filter("highpass", 260);
+    filter("lowpass", 4900);
+    const g = link(audio.createGain());
+    g.gain.value = 0.72;
+    mod(g.gain, 112, 0.48);
+    echo(0.024, 0.34);
+  }
+  if (mode === "Entidade abissal") {
+    filter("lowpass", 880);
+    const g = link(audio.createGain());
+    g.gain.value = 0.68;
+    mod(g.gain, 19, 0.44);
+    echo(0.38, 0.54, 0.48);
+  }
+  if (mode === "Megafone") {
+    filter("bandpass", 1450);
+    tail.Q.value = 1.15;
+    const saturator = link(audio.createWaveShaper());
+    saturator.curve = Float32Array.from({ length: 1024 }, (_, j) => 0.48 * Math.tanh((j / 512 - 1) * 10));
+    echo(0.152, 0.23);
   }
   if (mode === "Rádio" || mode === "Telefone") {
     filter("highpass", mode === "Rádio" ? 500 : 350);
@@ -204,7 +295,7 @@ export function stopAudio() {
 function keys(ev) {
   if (ev.repeat || ev.ctrlKey || ev.altKey || ev.metaKey || ev.target.matches("input,textarea,select"))
     return;
-  $("#pad" + (+ev.key - 1))?.click();
+  $("#pad" + (ev.key === "0" ? 9 : +ev.key - 1))?.click();
 }
 window.addEventListener("mesa-sound", ({ detail: v }) => {
   if (accept && v) {
@@ -224,19 +315,26 @@ window.addEventListener("mesa-radio", ({ detail }) => {
   a.play().catch(() => notice("Áudio recebido. Aperte play para ouvir."));
 });
 export function audioPage() {
-  area.innerHTML = `<article><h2>Ambientes e efeitos</h2><p>Atalhos de 1 a 8. Toque novamente em uma trilha para interromper.</p>
- <div class="pads">${pads.map((n, i) => '<button aria-pressed="false" id="pad' + i + '"><small>0' + (i + 1) + "</small>" + n + "</button>").join("")}</div>
- <div class="linha"><label>Volume<input id="volume" type="range" value="60"></label><button id="stop" class="mini">Parar sons</button></div>
+  area.innerHTML = `<article><h2>Ambientes e efeitos</h2><p>Use as teclas de 1 a 9 e 0. Ajuste o volume de cada som abaixo do botão. Toque novamente em uma trilha para interromper.</p>
+ <div class="pads">${pads.map((n, i) => `<div><button aria-pressed="false" id="pad${i}"><small>${(i + 1) % 10} · ${repeat.has(i) ? "Contínuo" : "Efeito"}</small>${n}</button><input type="range" id="level${i}" value="80" aria-label="Volume de ${n}"></div>`).join("")}</div>
+ <div class="linha"><label>Volume geral<input id="volume" type="range" value="60"></label><button id="stop" class="mini">Parar sons</button></div>
  <label class="botoes"><input id="shareSound" type="checkbox">${gm() ? "Compartilhar efeitos e receber rádio" : "Receber rádio e efeitos do mestre"}</label>
- <p>Mantenha esta seção aberta para ouvir os efeitos da sala.</p></article>
+ <p>Mantenha esta seção aberta para ouvir os efeitos da sala. <a href="assets/sons/creditos.txt" target="_blank" rel="noopener">Créditos e licenças do áudio</a></p></article>
  <article><h2>Modulador de voz</h2><p>Use fones de ouvido para evitar retorno. O microfone fica neste aparelho. Só os clipes que você escolher enviar são compartilhados. Para o rádio, use clipes de até 600 KB. Ao trocar de seção o microfone desliga.</p>
- <div class="botoes"><select id="preset" aria-label="Filtro de voz">${["Rádio", "Robô", "Espectral", "Demônio", "Telefone", "Caverna", "Natural"].map((n) => "<option>" + n + "</option>").join("")}</select><button id="micro" class="btn">Ativar microfone</button><button id="record" class="mini" disabled>Gravar áudio</button></div>
+ <div class="botoes"><select id="preset" aria-label="Filtro de voz">${["Rádio", "Robô", "Espectral", "Demônio", "Telefone", "Caverna", "Cavaleiro", "Oráculo", "Submerso", "IA de bordo", "Entidade abissal", "Megafone", "Natural"].map((n) => "<option>" + n + "</option>").join("")}</select><button id="micro" class="btn">Ativar microfone</button><button id="record" class="mini" disabled>Gravar áudio</button></div>
  <label class="botoes"><input type="checkbox" id="listen"> Ouvir minha voz nos fones</label><div id="clips"></div></article>`;
   function enable() {
     init();
     mix.gain.value = +$("#volume").value / 100;
   }
   $("#volume").oninput = enable;
+  pads.forEach(
+    (_, i) =>
+      ($("#level" + i).oninput = (ev) => {
+        const node = loops.get(i)?.gain;
+        if (node) node.gain.setTargetAtTime(+ev.target.value / 100, audio.currentTime, 0.018);
+      }),
+  );
   $("#shareSound").onchange = (ev) => {
     enable();
     accept = ev.target.checked;

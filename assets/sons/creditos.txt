@@ -1,0 +1,36 @@
+HubPG • Créditos de áudio
+Arquivos convertidos em MP3, com volume normalizado. O player mistura as pontas de alguns ambientes para a repetição contínua.
+
+Chuva • Rain, ジダネ (domínio público). Filtro de graves.
+https://commons.wikimedia.org/wiki/File:Rain.ogg
+
+Trovão • Thunder, Jerimee (CC BY 3.0), síntese Csound de René Nyffenegger. Trecho com atenuação final.
+https://opengameart.org/content/thunder
+
+Disparo • Gunshots, kurt (CC0). Trecho de 22 Pistol com atenuação final.
+https://opengameart.org/content/gunshots
+
+Passos • Footsteps, spookymodem (CC BY 3.0).
+https://opengameart.org/content/footsteps
+
+Coração • Heartbeat, HerbertBoland (CC BY 3.0).
+https://commons.wikimedia.org/wiki/File:Heartbeat.ogg
+
+Combate • Battle Music, Alexandr Zhelanov (CC BY 3.0).
+https://soundcloud.com/alexandr-zhelanov
+https://opengameart.org/content/battle-music
+
+Suspense • Dark Ambience, soundtrack by Aspecty (CC BY 4.0).
+https://opengameart.org/content/dark-ambience
+
+Floresta • Forest Ambience, TinyWorlds (CC0).
+https://opengameart.org/content/forest-ambience
+
+Fogueira • Fire Crackling, AntumDeluge (CC0).
+https://opengameart.org/content/fire-crackling
+
+Interferência • Efeito gerado no HubPG com Web Audio.
+
+CC0 https://creativecommons.org/publicdomain/zero/1.0/
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/

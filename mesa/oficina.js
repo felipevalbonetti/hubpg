@@ -17,7 +17,7 @@ import {
   uid,
   textDialog,
 } from "./base.js";
-import { gm, transmit, roomOpen } from "./sala.js";
+import { gm, transmit, roomOpen } from "./sala.js?v=acervo9";
 const kinds = [
   "Personagem",
   "NPC",

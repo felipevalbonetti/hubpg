@@ -11,7 +11,7 @@ import {
   form,
   save,
 } from "./base.js";
-import { view, gm, spectator, sync, record } from "./sala.js";
+import { view, gm, spectator, sync, record } from "./sala.js?v=acervo9";
 let secret = false;
 const rules = {
   cyberpunk: [10, "REF + 1d10"],

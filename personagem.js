@@ -271,7 +271,10 @@
     if (comRetrato) {
       var env = el("div", "identidade-wrap");
       env.appendChild(g);
-      env.appendChild(blocoRetrato());
+      if (sis.id === "jojo") {
+        env.classList.add("identidade-jojo");
+        env.appendChild(HubPGJojo.retratos(f, salvar, reduzirImagem));
+      } else env.appendChild(blocoRetrato());
       b.appendChild(env);
     } else {
       b.appendChild(g);
@@ -691,7 +694,7 @@
       var no = null;
       if (d.tipo === "identidade") no = blocoIdentidade();
       else if (d.tipo === "pares") no = HubPGJojo.pares(d, f, salvar);
-      else if (d.tipo === "radar") no = HubPGJojo.radar(sis, f, salvar);
+      else if (d.tipo === "radar") no = HubPGJojo.radar(sis, f, salvar, d);
       else if (d.tipo === "avisos") no = blocoAvisos(ctx);
       else if (d.tipo === "atributos") no = blocoAtributos(ctx);
       else if (d.tipo === "recursos") no = blocoRecursos(ctx);

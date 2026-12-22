@@ -387,3 +387,32 @@ dialog pre {
     margin-bottom: 16px;
   }
 }
+.pads button,.pads input {width:100%}
+.pads button[aria-busy=true] {opacity:.66}
+.pads button {overflow-wrap:anywhere}
+.pads input {accent-color:var(--ouro);margin-top:6px}
+@media(min-width:1120px){.pads {grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* Oficina de documentos */
+.docGrid {display:grid;grid-template-columns:minmax(0,1fr) minmax(225px,30%);align-items:start;gap:20px}
+.previewDoc,.toolsDoc,#properties,.toolsDoc details[open] {display:grid;gap:12px;min-width:0}
+.previewDoc {position:sticky;top:12px}
+.desk {display:grid;justify-items:center;align-items:start;background:radial-gradient(#50404b 1px,transparent 1.5px) 0 0/15px 15px,#151119;padding:18px;border-radius:8px;box-shadow:inset 0 1px 16px #0008}
+#studio canvas {display:block;width:min(100%,46vh);touch-action:none;cursor:move;box-shadow:0 6px 20px #0009;border-radius:1px}
+#studio #docTitle {font-weight:650}
+#studio label,#studio select,#studio input,#studio .botoes {min-width:0}
+#studio details {padding:10px;border:1px solid var(--borda);border-radius:8px}
+#studio summary {cursor:pointer;font-weight:600;color:var(--ouro)}
+#studio .signs {display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.signs button {color:var(--ouro);border:1px solid var(--borda);border-radius:6px;background:#30272e;font:22px serif;padding:5px;cursor:pointer}
+.signs button:hover {background:#653727}
+#studio input[type=range] {accent-color:var(--ouro)}
+#studio .mini {padding:6px 10px}
+#books strong {overflow-wrap:anywhere}
+#books .item>div {min-width:0;flex:1 1 180px}
+@media(max-width:760px){
+ .docGrid {grid-template-columns:minmax(0,1fr)}
+ .previewDoc {position:static}
+ #studio canvas {width:100%}
+ .desk {padding:10px}
+}
