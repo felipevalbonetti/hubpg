@@ -416,3 +416,16 @@ dialog pre {
  #studio canvas {width:100%}
  .desk {padding:10px}
 }
+.pads button {min-height:104px;align-content:space-between;gap:14px}
+.pads button[aria-pressed=true] small::after {content:"  ●";color:#ffc361}
+#studio #catalog {background:#221e24;padding:14px}
+#catalog summary {font-size:1.06rem}
+#catalog .campos {margin:16px 0}
+#shelfDoc {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:10px;max-height:52vh;overflow:auto;scrollbar-color:#91704c #151119}
+#shelfDoc button {display:grid;grid-template-rows:124px auto;justify-items:center;align-items:center;gap:8px;padding:12px 8px;color:#eee5d7;background:#161418;border:1px solid #3a343e;border-radius:9px;cursor:pointer;font:500 .9rem DM,sans-serif}
+#shelfDoc button:hover,#shelfDoc button:focus-visible {border-color:var(--ouro);background:#37271e}
+#studio #shelfDoc canvas {width:auto;height:auto;max-height:122px;max-width:100%;cursor:pointer;touch-action:pan-y}
+#studio #shelfDoc canvas,#studio .desk canvas {box-shadow:0 4px 16px #0006}
+#mySounds audio {max-width:100%}
+#mySounds strong {flex:1 1 160px;overflow-wrap:anywhere}
+#area details:has(#mySounds) summary {cursor:pointer;color:var(--ouro);font-weight:600}

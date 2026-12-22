@@ -61,7 +61,8 @@
       <li>Ordem Paranormal · Henry Fuseli, <a href="https://commons.wikimedia.org/wiki/File:John_Henry_Fuseli_-_The_Nightmare.JPG">The Nightmare</a></li>
       <li>A Conduta · Arnold Böcklin, <a href="https://commons.wikimedia.org/wiki/File:Arnold_Boecklin-fiedelnder_Tod.jpg">Autorretrato com a Morte tocando violino</a></li>
       <li>D&amp;D 5e · David Revoy / Blender Foundation, <a href="https://commons.wikimedia.org/wiki/File:2010-01-C%26E_Dragon.png">C&amp;E Dragon</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, redimensionada</li>
-      <li>Cyberpunk RED · Ansimuz, <a href="https://ansimuz.itch.io/cyberpunk-street-environment">Cyberpunk Street Environment</a> · <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a></li>
+      <li>Cyberpunk RED · Santiago Betancur, <a href="https://rtalsoriangames.com/wp-content/uploads/2020/01/RTG-CPRed-Nails-SantiagoBetancur.jpg">Nails</a> · R. Talsorian Games. Direitos reservados.</li>
+      <li>Interação na galeria inspirada em <a href="https://skiper-ui.com/v1/skiper6">Hover members · Skiper UI</a></li>
       <li>Shadowdark · Gustave Doré, <a href="https://commons.wikimedia.org/wiki/File:Gustave_Dor%C3%A9_-_Death_on_the_Pale_Horse_%281865%29.jpg">Death on the Pale Horse</a></li>
       <li>JoJo · Hirohiko Araki, <a href="https://jojowiki.com/File:WSJ1991No28.png">Jotaro e Iggy</a> · Weekly Shonen Jump, nº 28 de 1991. Direitos reservados.</li>
       <li>Ficha livre · John William Waterhouse, <a href="https://commons.wikimedia.org/wiki/File:John_william_waterhouse%2C_circe_invidiosa%2C_1892_%28adelaide%2C_art_gallery_of_south_australia%29_02_ciotola_che_versa_acqua.jpg">Circe Invidiosa</a>. Fotografia de Sailko, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</li>

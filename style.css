@@ -329,7 +329,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   [data-sistema="cyberpunk"] {
     --titulo: Chakra, sans-serif; --tom: #63e9ef; --ouro: #ff6570; --borda: #453446;
     --fundo: #090d15; --painel: #131826; --campo: #090e18; --suave: #c5cadb;
-    --arte: url(assets/cyberpunk.webp?v=arte4); --foco: 60%; --linha: 2px solid #f03c53; --raio: 1px;
+    --arte: url(assets/cyberpunk.webp?v=oficina10); --foco: 35%; --linha: 2px solid #f03c53; --raio: 1px;
   }
   [data-sistema="conduta"] {
     --titulo: Tinos, "Times New Roman", serif; --tom: #f7f5ed; --ouro: #ded7bd; --borda: #504e48;
@@ -427,7 +427,7 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
   .sistema[data-sistema="conduta"] img, .sistema[data-sistema="livre"] img { object-position: center 15%; }
   .sistema[data-sistema="dnd5e"] img { object-position: 83% 100%; height:74%; }
   .sistema[data-sistema="ordem"] img { object-position: 61% center; }
-  .sistema[data-sistema="cyberpunk"] img { object-position: 63% center; }
+  .sistema[data-sistema="cyberpunk"] img { object-position: 50% 34%; }
   .sistema[data-sistema="shadowdark"] img { object-position: center 42%; }
   [data-sistema="cyberpunk"] :is(h1,h3,.legenda strong,.valor,.faixa) { font-weight: 700; text-transform: uppercase; }
   [data-sistema="cyberpunk"] h3.faixa::before { content: "// "; color: var(--ouro); }
@@ -540,3 +540,24 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 .dupla-jojo button.btn {padding:6px 10px;font-size:.82rem;margin:4px}
 .dupla-jojo [hidden] {display:none!important}
 .dupla-jojo small {grid-column:1/-1}
+
+/* Galeria de sistemas */
+.capa {position:relative;isolation:isolate;overflow:hidden}
+.arte-ativa {position:absolute;inset:0;z-index:-1;pointer-events:none;background-size:cover;opacity:0;transition:opacity .35s;mask-image:linear-gradient(to top,transparent,black 34%),linear-gradient(90deg,transparent 24%,black 75%);mask-composite:intersect}
+.arte-ativa.visivel {opacity:.95}
+.linha-topo:has(.nome-ativo) {position:relative}
+.nome-ativo {position:absolute;left:0;max-width:58%;font:600 clamp(1.25rem,2.2vw,2rem) var(--titulo);color:var(--ouro);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0}
+.com-nome .nome-ativo {opacity:1}
+.com-nome #titulo-sistemas {opacity:0}
+.cursor-sistemas {position:fixed;pointer-events:none;left:0;top:0;z-index:40;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:24px DM,sans-serif;color:#261409;background:#ffcc78;box-shadow:0 3px 22px #0007;transition:transform 85ms ease-out}
+@media(min-width:800px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  #sistemas .sistema {transition:filter .28s ease;cursor:none}
+  #sistemas.explorando .sistema:not(.em-foco) {filter:saturate(.55) brightness(.74)}
+  #sistemas .sistema.em-foco img {transform:scale(1.105);transition:transform .7s cubic-bezier(.12,.65,.27,1)}
+}
+@media(max-width:799px),(hover:none) {
+ .cursor-sistemas,.nome-ativo,.arte-ativa {display:none}
+ .com-nome #titulo-sistemas {opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.arte-ativa,#sistemas .sistema img {transition:none}}
+.bandeja {background:radial-gradient(ellipse at 50% 50%,#493833,#241c1c 72%,#181316);box-shadow:inset 0 0 0 5px #171114,inset 0 0 0 6px #79522f,inset 0 0 25px #000b}

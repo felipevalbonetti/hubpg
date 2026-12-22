@@ -1,17 +1,42 @@
-import { $, area, notice, options, download } from "./base.js";
+import { $, area, notice, get, put, download } from "./base.js";
 import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=acervo9";
-const pads = [
-  "Chuva",
-  "Trovão",
-  "Disparo",
-  "Passos",
-  "Coração",
-  "Interferência",
-  "Combate",
-  "Suspense",
-  "Floresta",
-  "Fogueira",
+// A ordem dos dez primeiros sons também define os atalhos e o protocolo da sala.
+const bank = [
+  ["Chuva", "chuva", "Clima", true],
+  ["Trovão", "trovao", "Clima"],
+  ["Disparo", "disparo", "Combate"],
+  ["Passos", "passos", "Movimento"],
+  ["Coração", "coracao", "Tensão", true],
+  ["Interferência", null, "Tensão"],
+  ["Combate", "combate", "Trilhas", true],
+  ["Suspense", "suspense", "Trilhas", true],
+  ["Floresta", "floresta", "Ambiente", true],
+  ["Fogueira", "fogueira", "Ambiente", true],
+  ["Tempestade", "tempestade", "Clima", true],
+  ["Raio próximo", "relampago", "Clima"],
+  ["Chuva forte", "temporal", "Clima", true],
+  ["Estrondo", "estrondo", "Clima"],
+  ["Ajustar cinto", "beltHandle2", "Movimento"],
+  ["Fechar livro", "bookClose", "Objetos"],
+  ["Virar página", "bookFlip2", "Objetos"],
+  ["Abrir livro", "bookOpen", "Objetos"],
+  ["Machadada", "chop", "Combate"],
+  ["Tecido", "clothBelt", "Movimento"],
+  ["Rangido", "creak1", "Tensão"],
+  ["Piso de madeira", "creak3", "Tensão"],
+  ["Abrir porta", "doorOpen_1", "Objetos"],
+  ["Fechar porta", "doorClose_2", "Objetos"],
+  ["Sacar lâmina", "drawKnife1", "Combate"],
+  ["Bolsa no chão", "dropLeather", "Objetos"],
+  ["Moedas", "handleCoins2", "Objetos"],
+  ["Corte", "knifeSlice2", "Combate"],
+  ["Clique metálico", "metalClick", "Objetos"],
+  ["Trinco", "metalLatch", "Objetos"],
+  ["Panela de metal", "metalPot1", "Objetos"],
 ];
+const pads = bank.map((v) => v[0]),
+  tracks = bank.map((v) => v[1]);
+const repeat = new Set(bank.flatMap((v, i) => (v[3] ? [i] : [])));
 let audio,
   mix,
   destination,
@@ -35,19 +60,6 @@ function init() {
   }
   audio.resume();
 }
-const tracks = [
-  "chuva",
-  "trovao",
-  "disparo",
-  "passos",
-  "coracao",
-  null,
-  "combate",
-  "suspense",
-  "floresta",
-  "fogueira",
-];
-const repeat = new Set([0, 4, 6, 7, 8, 9]);
 const buffers = new Map();
 function crossfade(ctx, src) {
   const n = Math.min(Math.floor(src.sampleRate * 0.6), Math.floor(src.length / 6));
@@ -78,10 +90,10 @@ async function sample(ctx, i) {
     }
     return b;
   }
-  const response = await fetch("assets/sons/" + tracks[i] + ".mp3");
+  const response = await fetch("assets/sons/" + tracks[i] + ".mp3?v=oficina10");
   if (!response.ok) throw Error();
   const b = await ctx.decodeAudioData(await response.arrayBuffer());
-  return [0, 8, 9].includes(i) ? crossfade(ctx, b) : b;
+  return [0, 8, 9, 10, 12].includes(i) ? crossfade(ctx, b) : b;
 }
 async function sound(i, on) {
   if (!audio || !Number.isInteger(i) || !pads[i]) return;
@@ -102,7 +114,17 @@ async function sound(i, on) {
   loops.set(i, track);
   b?.setAttribute("aria-busy", "true");
   try {
-    if (!buffers.has(i)) buffers.set(i, sample(ctx, i));
+    if (!buffers.has(i)) {
+      // Limita o uso de memória das faixas longas sem interromper a reprodução.
+      if (buffers.size >= 8) buffers.delete(buffers.keys().next().value);
+      buffers.set(
+        i,
+        sample(ctx, i).catch((err) => {
+          buffers.delete(i);
+          throw err;
+        }),
+      );
+    }
     const buffer = await buffers.get(i);
     if (loops.get(i) !== track) return;
     b?.removeAttribute("aria-busy");
@@ -112,7 +134,11 @@ async function sound(i, on) {
     src.loop = repeat.has(i);
     src.connect(gain);
     gain.connect(mix);
-    gain.gain.value = +$("#level" + i).value / 100;
+    const volume = +$("#level" + i).value / 100;
+    if (src.loop) {
+      gain.gain.value = 0;
+      gain.gain.linearRampToValueAtTime(volume, ctx.currentTime + 0.34);
+    } else gain.gain.value = volume;
     src.onended = () => {
       src.disconnect();
       gain.disconnect();
@@ -285,7 +311,87 @@ function off() {
     $("#listen").checked = false;
   }
 }
+const localPlayers = new Map();
+function stopLocal(clear = false) {
+  for (const [node, dispose] of localPlayers) {
+    node.pause();
+    if (clear) dispose();
+    else if (node.readyState) node.currentTime = 0;
+  }
+}
+async function localSounds(enable) {
+  const input = $("#localAudio"),
+    panel = $("#mySounds");
+  const tracks = (await get("sons-locais")) || [];
+  if (!panel.isConnected) return;
+  function row(track) {
+    const line = document.createElement("div");
+    line.className = "linha item";
+    const name = document.createElement("strong"),
+      player = document.createElement("audio");
+    name.textContent = track.file.name;
+    player.controls = true;
+    player.preload = "none";
+    player.src = URL.createObjectURL(track.file);
+    let source;
+    player.onplay = () => {
+      enable();
+      if (!source) {
+        source = audio.createMediaElementSource(player);
+        source.connect(mix);
+      }
+    };
+    player.onerror = () => notice("Formato indisponível neste navegador. Tente MP3 ou WAV.");
+    const repeat = document.createElement("label"),
+      box = document.createElement("input");
+    box.type = "checkbox";
+    repeat.className = "botoes";
+    repeat.append(box, "Repetir");
+    box.onchange = () => (player.loop = box.checked);
+    const del = document.createElement("button");
+    del.className = "mini";
+    del.textContent = "Excluir";
+    const dispose = () => {
+      player.pause();
+      source?.disconnect();
+      URL.revokeObjectURL(player.src);
+      localPlayers.delete(player);
+      line.remove();
+    };
+    localPlayers.set(player, dispose);
+    del.onclick = async () => {
+      if (!confirm("Excluir o áudio deste navegador?")) return;
+      tracks.splice(tracks.indexOf(track), 1);
+      await put("sons-locais", tracks);
+      dispose();
+    };
+    line.append(name, player, repeat, del);
+    panel.append(line);
+  }
+  tracks.forEach(row);
+  input.disabled = false;
+  input.onchange = async () => {
+    input.disabled = true;
+    try {
+      for (const file of input.files) {
+        if (!file.type.startsWith("audio/") || !file.size || file.size > 40 * 1024 * 1024) {
+          notice("Use arquivos de áudio de até 40 MB cada.");
+          continue;
+        }
+        const track = { file };
+        await put("sons-locais", [...tracks, track]);
+        tracks.push(track);
+        if (panel.isConnected) row(track);
+      }
+    } finally {
+      input.value = "";
+      input.disabled = false;
+    }
+  };
+}
+
 export function stopAudio() {
+  stopLocal(true);
   off();
   if (gm() && $("#shareSound")?.checked) transmit("sound", { stop: true });
   stop();
@@ -316,23 +422,53 @@ window.addEventListener("mesa-radio", ({ detail }) => {
 });
 export function audioPage() {
   area.innerHTML = `<article><h2>Ambientes e efeitos</h2><p>Use as teclas de 1 a 9 e 0. Ajuste o volume de cada som abaixo do botão. Toque novamente em uma trilha para interromper.</p>
- <div class="pads">${pads.map((n, i) => `<div><button aria-pressed="false" id="pad${i}"><small>${(i + 1) % 10} · ${repeat.has(i) ? "Contínuo" : "Efeito"}</small>${n}</button><input type="range" id="level${i}" value="80" aria-label="Volume de ${n}"></div>`).join("")}</div>
  <div class="linha"><label>Volume geral<input id="volume" type="range" value="60"></label><button id="stop" class="mini">Parar sons</button></div>
+ <div class="botoes"><input id="findSound" type="search" placeholder="Buscar entre ${pads.length} sons" aria-label="Buscar som"><select id="groupSound" aria-label="Categoria de som"><option value="">Todas as categorias</option>${Array.from(new Set(bank.map((v) => v[2])), (g) => "<option>" + g + "</option>").join("")}<option value="playing">Em reprodução</option></select></div>
+ <details><summary>Meus sons · importar áudio</summary><p>Importe arquivos autorizados de até 40 MB cada. Eles ficam neste navegador e entram nas gravações de voz enquanto tocam. Os efeitos da galeria abaixo podem ser compartilhados ao vivo.</p>
+ <input id="localAudio" type="file" aria-label="Importar sons" accept="audio/*" multiple disabled><div id="mySounds"></div></details>
+ <div class="pads">${pads.map((n, i) => `<div><button aria-pressed="false" id="pad${i}"><small>${i < 10 ? ((i + 1) % 10) + " · " : ""}${repeat.has(i) ? "Contínuo" : bank[i][2]}</small>${n}</button><input type="range" id="level${i}" value="80" aria-label="Volume de ${n}"></div>`).join("")}</div>
+ <p id="noSounds" hidden>Nenhum som com esse filtro.</p>
  <label class="botoes"><input id="shareSound" type="checkbox">${gm() ? "Compartilhar efeitos e receber rádio" : "Receber rádio e efeitos do mestre"}</label>
  <p>Mantenha esta seção aberta para ouvir os efeitos da sala. <a href="assets/sons/creditos.txt" target="_blank" rel="noopener">Créditos e licenças do áudio</a></p></article>
  <article><h2>Modulador de voz</h2><p>Use fones de ouvido para evitar retorno. O microfone fica neste aparelho. Só os clipes que você escolher enviar são compartilhados. Para o rádio, use clipes de até 600 KB. Ao trocar de seção o microfone desliga.</p>
  <div class="botoes"><select id="preset" aria-label="Filtro de voz">${["Rádio", "Robô", "Espectral", "Demônio", "Telefone", "Caverna", "Cavaleiro", "Oráculo", "Submerso", "IA de bordo", "Entidade abissal", "Megafone", "Natural"].map((n) => "<option>" + n + "</option>").join("")}</select><button id="micro" class="btn">Ativar microfone</button><button id="record" class="mini" disabled>Gravar áudio</button></div>
  <label class="botoes"><input type="checkbox" id="listen"> Ouvir minha voz nos fones</label><div id="clips"></div></article>`;
+  const norm = (v) =>
+    v
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase();
+  function filterSounds() {
+    const cat = $("#groupSound").value,
+      q = norm($("#findSound").value);
+    let count = 0;
+    bank.forEach(([n, , g], i) => {
+      const show = (!cat || (cat === "playing" ? loops.has(i) : cat === g)) && norm(n + " " + g).includes(q);
+      $("#pad" + i).parentElement.hidden = !show;
+      if (show) count++;
+    });
+    $("#noSounds").hidden = !!count;
+  }
+  $("#findSound").oninput = $("#groupSound").onchange = filterSounds;
+  const group = $("#groupSound");
+  const observer = new MutationObserver(() => {
+    if (group.isConnected && group.value === "playing") filterSounds();
+  });
+  observer.observe($(".pads"), { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
   function enable() {
     init();
     mix.gain.value = +$("#volume").value / 100;
   }
+  localSounds(enable);
   $("#volume").oninput = enable;
   pads.forEach(
     (_, i) =>
       ($("#level" + i).oninput = (ev) => {
         const node = loops.get(i)?.gain;
-        if (node) node.gain.setTargetAtTime(+ev.target.value / 100, audio.currentTime, 0.018);
+        if (node) {
+          node.gain.cancelScheduledValues(audio.currentTime);
+          node.gain.setTargetAtTime(+ev.target.value / 100, audio.currentTime, 0.018);
+        }
       }),
   );
   $("#shareSound").onchange = (ev) => {
@@ -347,6 +483,7 @@ export function audioPage() {
       if (accept && gm()) transmit("sound", { i, on });
     };
   $("#stop").onclick = () => {
+    stopLocal();
     for (const i of loops.keys()) sound(i, false);
     if (accept && gm()) transmit("sound", { stop: true });
   };

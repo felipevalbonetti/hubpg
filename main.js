@@ -23,7 +23,7 @@
     link.dataset.sistema = id;
     link.href = destino;
     var img = el("img");
-    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=" + (id === "jojo" ? "jotaro8" : "mesa7");
+    img.src = "assets/" + (categorias[id] ? id : "livre") + ".webp?v=" + (id === "cyberpunk" ? "oficina10" : id === "jojo" ? "jotaro8" : "mesa7");
     img.alt = "";
     var texto = el("span", "legenda");
     texto.append(el("strong", "", titulo), el("span", "", detalhe));
@@ -49,6 +49,55 @@
     });
     document.getElementById("sem-resultado").hidden = !!grade.querySelector("a:not([hidden])");
   });
+
+  // Revela o nome e a arte do sistema ativo sem alterar o destino dos links.
+  const titulo = document.querySelector("#titulo-sistemas");
+  const nome = el("span", "nome-ativo");
+  nome.setAttribute("aria-hidden","true");
+  const cursor = el("span","cursor-sistemas","↗");
+  cursor.setAttribute("aria-hidden","true");
+  document.body.append(cursor);
+  titulo.after(nome);
+  const capa = document.querySelector(".capa");
+  const revelacao = el("div","arte-ativa");
+  capa.prepend(revelacao);
+  const reduzir = matchMedia("(prefers-reduced-motion: reduce)");
+  let ativo;
+  function revelar(link) {
+    if (link === ativo) return;
+    ativo=link;
+    grade.classList.toggle("explorando",!!link);
+    for (const item of grade.children) item.classList.toggle("em-foco",item===link);
+    titulo.parentElement.classList.toggle("com-nome",!!link);
+    revelacao.classList.toggle("visivel",!!link);
+    if (!link) {
+      cursor.hidden=true;
+      return;
+    }
+    const img=link.querySelector("img");
+    revelacao.style.backgroundImage='url("'+img.src+'")';
+    revelacao.style.backgroundPosition=getComputedStyle(img).objectPosition;
+    nome.textContent=link.querySelector("strong").textContent;
+    if (!reduzir.matches) {
+      nome.animate([{opacity:0,transform:"translateY(55%)"},{opacity:1,transform:"translateY(0)"}],{duration:360,easing:"cubic-bezier(.15,.74,.3,1)"});
+      revelacao.animate([{opacity:0,transform:"scale(1.08)"},{opacity:.95,transform:"scale(1)"}],{duration:470});
+    }
+  }
+  cursor.hidden=true;
+  for (const link of grade.children) {
+    link.addEventListener("pointermove",e=>{
+      if(e.pointerType==="touch") return;
+      revelar(link);
+      if (!reduzir.matches) {
+        cursor.hidden=false;
+        cursor.style.transform="translate3d("+(e.clientX-21)+"px,"+(e.clientY-21)+"px,0)";
+      }
+    });
+    link.addEventListener("pointerleave",()=>revelar(null));
+    link.addEventListener("focus",()=>{if(link.matches(":focus-visible"))revelar(link)});
+    link.addEventListener("blur",()=>revelar(null));
+  }
+  window.addEventListener("scroll",()=>{if(ativo&&!ativo.matches(":hover,:focus-visible"))revelar(null)},{passive:true});
 
   function mostrarFichas() {
     var salvas = document.getElementById("salvas");

@@ -1,12 +1,12 @@
-import { documents } from "./documentos.js?v=acervo9";
+import { documents } from "./documentos.js?v=oficina10";
 import { $, area, notice, escape as e, systems } from "./base.js";
 import { account } from "./conta.js";
 import { room, paintRoom, view, gm, spectator } from "./sala.js?v=acervo9";
 import { combat, paintCombat } from "./combate.js?v=acervo9";
-import { library, clearBook } from "./livros.js?v=acervo9";
+import { library, clearBook } from "./livros.js?v=oficina10";
 import { tokens, stopAnimation } from "./tokens.js";
 import { mapPage, updateOwners } from "./mapa.js?v=acervo9";
-import { audioPage, stopAudio } from "./som.js?v=acervo9";
+import { audioPage, stopAudio } from "./som.js?v=oficina10";
 import { journal, clues, builder } from "./oficina.js?v=acervo9";
 const routes = {
   sala: ["Sala de jogo", room, "M4 21V4h16v17M8 21V8h8v13M12 15h1"],

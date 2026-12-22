@@ -590,7 +590,7 @@ var HUBPG_CARTAO = [
     id:"jojo", nome:"JoJo’s Bizarre Adventure", tema:"jojo",
     aliases:["jojo","jojos","jo jo","jojo s bizarre adventure","jjba","bizar adventure","bizarre adventure"],
     resumo:"Registre o usuário e sua Aura lado a lado. Preencha os valores conforme as regras da mesa.",
-    modelo:"Ficha da comunidade · Usuário e Aura em duas páginas",
+    modelo:"Baixar PDF usa as folhas de Personagem e Stand. PDF de pares mantém o modelo do HubPG.",
     identidade:campos({nome:"Nome",jogador:"Jogador",aura:"Aura / Stand",genero:"Gênero e sexualidade",
       idade:"Idade",nacionalidade:"Nacionalidade",antecedente:"Antecedente",dinheiro:"Dinheiro",fichas:"Fichas"}),
     pares:[...atributos,...pericias], eixos,

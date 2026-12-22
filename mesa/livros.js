@@ -13,7 +13,7 @@ const models = [
     title: "Ficha de personagem e Stand",
     system: "jojo",
     txt: false,
-    path: "assets/jojo-modelo.pdf?v=acervo9",
+    path: "assets/jojo-modelo.pdf?v=oficina10",
   },
 ];
 let currentUrl, controller;

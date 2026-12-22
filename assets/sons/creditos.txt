@@ -1,11 +1,27 @@
 HubPG • Créditos de áudio
-Arquivos convertidos em MP3, com volume normalizado. O player mistura as pontas de alguns ambientes para a repetição contínua.
+Arquivos convertidos em MP3, com volume normalizado e trechos recortados. O player mistura as pontas de alguns ambientes para a repetição contínua.
 
-Chuva • Rain, ジダネ (domínio público). Filtro de graves.
-https://commons.wikimedia.org/wiki/File:Rain.ogg
+Chuva • Bourne woods rain, Robert EA Harvey. CC BY-SA 4.0, filtro de graves.
+https://commons.wikimedia.org/wiki/File:Bourne_woods_rain_2020-05-10_0757.mp3
 
-Trovão • Thunder, Jerimee (CC BY 3.0), síntese Csound de René Nyffenegger. Trecho com atenuação final.
-https://opengameart.org/content/thunder
+Trovão • Thunder Claps, Jonathan Hunt. CC BY-SA 4.0, graves filtrados e fades.
+https://commons.wikimedia.org/wiki/File:Thunder_Claps.ogg
+
+Tempestade e Raio próximo • RHumphries, CC BY 3.0. Trechos com filtro e fades.
+https://commons.wikimedia.org/wiki/File:Rhumphries_-_rbh-thunder-storm.ogg
+
+Chuva forte • Fiver, der Hellseher. CC BY-SA 3.0, filtro de graves.
+https://commons.wikimedia.org/wiki/File:Heavy_Rain_in_Summer.ogg
+
+Estrondo • KTerPalmers. CC BY-SA 4.0, filtro de graves e fades.
+https://commons.wikimedia.org/wiki/File:Booming_Thunder_2023-10-09_2-07-34_am.ogg
+
+As adaptações acima mantêm a licença de cada gravação original.
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+Objetos, lâminas, rangidos, tecido, machadada e cinto • 50 RPG Sound Effects, Kenney, CC0.
+https://opengameart.org/content/50-rpg-sound-effects
 
 Disparo • Gunshots, kurt (CC0). Trecho de 22 Pistol com atenuação final.
 https://opengameart.org/content/gunshots

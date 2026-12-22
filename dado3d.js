@@ -62,9 +62,8 @@
     const faces=malha(n), alvo=faces[valor-1];
     const resto=(1-tempo)**1.55;
     const balanco=Math.sin(tempo*8*Math.PI)*Math.sin(tempo*Math.PI)*.26;
-    const inclinacao=n===4 ? .49 : n===6 ? .41 : n===8 ? .30 : .10;
-    const ax=resto*(tau*1.9+indice)+inclinacao+balanco;
-    const ay=desvio*4+resto*(tau+indice*.4)-inclinacao*1.12;
+    const ax=resto*(tau*1.9+indice)+balanco;
+    const ay=desvio*4+resto*(tau+indice*.4);
     const az=resto*4+balanco+(n===6 ? Math.PI/4 : 0);
     function rot(v) {
       let a=produto(v,alvo.x), b=produto(v,alvo.y), c=produto(v,alvo.z);
@@ -121,12 +120,25 @@
         ? [[10,Math.floor((v%100)/10)+1,"dezena"],[10,v%10+1,"unidade"]]
         : [[faces,v,"normal"]]);
       const w=canvas.width,h=canvas.height;
-      const raio=Math.min(h*.385,w/(2.15*itens.length));
-      const inicio=performance.now();
-      // Trajetória com ricochete na lateral e saltos progressivamente menores.
-      const lado=Math.random()<.5 ? 1 : -1;
-      const duracao=1420;
+      // A câmera fica a prumo. O salto muda a escala e a sombra, nunca a posição no plano.
+      const colunas=itens.length>3 ? Math.ceil(itens.length/2) : itens.length;
+      const linhas=Math.ceil(itens.length/colunas);
+      const raio=Math.min(h*.36/linhas,w/(2.5*colunas));
+      const inicio=performance.now(),duracao=1460;
+      const origem=Math.random()<.5 ? 1 : -1;
       const batidas=[0,.39,.66,.84,.95,1];
+      const trajetorias=itens.map((_,i)=>{
+        const fila=Math.floor(i/colunas), n=Math.min(colunas,itens.length-fila*colunas);
+        const x=w/2+(i%colunas-(n-1)/2)*raio*2.42;
+        const y=h/2+(fila-(linhas-1)/2)*raio*2.45;
+        const angulo=origem*Math.PI/2+i*2.4+Math.random()*.8;
+        return {x,y,dx:Math.cos(angulo),dy:Math.sin(angulo)};
+      });
+      // Reflexão nas quatro bordas da bandeja.
+      function refletir(pos,tamanho) {
+        const margem=raio*1.11,livre=tamanho-2*margem;
+        return margem+Math.abs(((pos-margem+livre)%(2*livre)+2*livre)%(2*livre)-livre);
+      }
       function altura(t) {
         const j=batidas.findIndex(fim=>fim>t);
         if (j<1) return 0;
@@ -141,25 +153,16 @@
           const t=animar ? Math.min(1,Math.max(0,(agora-inicio-i*55)/duracao)) : 1;
           if (t<1) continuar=true;
           const salto=altura(t);
-          const fim=w/2+(i-(itens.length-1)/2)*raio*2.12;
-          const sentido=lado*(i%2 ? -1 : 1);
-          const parede=sentido>0 ? w-raio : raio;
-          const partida=sentido>0 ? raio : w-raio;
-          const progresso=1-(1-t)**2;
-          const x=progresso<.58
-            ? partida+(parede-partida)*progresso/.58
-            : parede+(fim-parede)*(progresso-.58)/.42;
-          const faixa=itens.length<=2 ? 0 : (i%3-1)*Math.max(0,h*.47-raio);
-          const y=h*.55+Math.sin(t*Math.PI*3+i)*(1-t)*h*.045;
-          ctx.save();ctx.translate(x,y);ctx.scale(raio,raio);
-          const sombra=ctx.createRadialGradient(0,.73,0,0,.73,1);
+          const {x,y,dx,dy}=trajetorias[i];
+          const distancia=(1-t)**2*w*.97;
+          const px=refletir(x+dx*distancia,w),py=refletir(y+dy*distancia,h);
+          ctx.save();ctx.translate(px,py);ctx.scale(raio,raio);
+          const sombra=ctx.createRadialGradient(.05,.08,.25,.07,.1,1.08+salto*.2);
           sombra.addColorStop(0,"#000e");sombra.addColorStop(1,"#0000");
-          ctx.save();ctx.globalAlpha=1-salto*.7;ctx.translate(0,.53);ctx.scale(1,.3);
-          ctx.fillStyle=sombra;ctx.fillRect(-1,-.3,2,2.1);ctx.restore();
-          const alturaLivre=h*.52-raio*.98;
-          const deslocamento=(faixa*.65-alturaLivre*.3)*Math.sin(t*Math.PI);
-          ctx.translate(0,(deslocamento-salto*(alturaLivre+deslocamento))/raio);
-          desenhar(ctx,n,v,t,i,modo,(x-fim)/w);
+          ctx.save();ctx.globalAlpha=1-salto*.63;
+          ctx.translate(.13*salto,.19*salto);ctx.fillStyle=sombra;ctx.fillRect(-1.5,-1.5,3,3);ctx.restore();
+          ctx.scale(1+salto*.12,1+salto*.12);
+          desenhar(ctx,n,v,t,i,modo,(px-x)/w);
           ctx.restore();
         });
         if (continuar) frame=requestAnimationFrame(pintar);

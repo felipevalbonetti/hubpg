@@ -176,7 +176,26 @@
           if (n!=="" && n!=null && Number(n)>=0) dados[prefixo+id]="+"+Number(n);
         }
       }
-      tabela("poderes",6);
+      if (form.getFieldMaybe("aura2") && form.getFieldMaybe("vidaUsuario")) {
+        for (const eixo of sistema.eixos) dados["mini-"+eixo.id]=f.escolhas[eixo.id];
+        Object.assign(dados,{
+          jogadorStand:dados.jogador, xpStand:dados.xp, vidaUsuario:dados.vida, defesaUsuario:dados.defesa,
+          descResumida:dados.descStand, equipStand:dados.inventario, habilidades:juntar("poderes"),
+          "bonus-habilidades":dados.proficiencia, "bonus-pericias":dados.proficiencia,
+          notasStand:[["Alcance",dados.alcanceAura],["Poder",dados.poder],["Sobrevida",dados.sobrevida]]
+            .filter(([,v])=>v).map(([k,v])=>k+"\n"+v).join("\n\n")
+        });
+        // Os pares da mesa têm perícias e atributos diferentes dos dois formulários.
+        const detalhes=sistema.identidade.filter(c=>!form.getFieldMaybe(c.id)&&dados[c.id])
+          .map(c=>c.rotulo+": "+dados[c.id]);
+        if (dados.resistencias) detalhes.push("Resistências: "+dados.resistencias);
+        if (dados.alcance) detalhes.push("Bônus de alcance: "+dados.alcance);
+        anexar("Personagem",detalhes);
+        const pares=sistema.pares.map(c=>({
+          id:c.id, nome:c.rotulo, valores:[dados["usuario-"+c.id],dados["aura-"+c.id]]
+        })).filter(c=>c.valores.some(v=>v!=null&&v!==""));
+        if (pares.length) grupos.push(["Atributos e perícias  ·  Usuário / Aura",pares,"pares"]);
+      } else tabela("poderes",6);
       return dados;
     }
     if (sistema.id==="shadowdark") {
@@ -222,13 +241,13 @@
     return dados;
   }
 
-  async function gerar(sistema,f,ctx,campanha,serie) {
+  async function gerar(sistema,f,ctx,campanha,serie,pares) {
     const { PDFDocument,StandardFonts,rgb }=await biblioteca();
     const conduta=sistema.id==="conduta";
     const modelo=["ordem","cyberpunk","dnd5e","conduta","shadowdark","jojo"].includes(sistema.id);
     let pdf;
     if (modelo) {
-      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":"-modelo")+".pdf?v=acervo9");
+      const resposta=await fetch("assets/"+sistema.id+(serie?"-serie-modelo":pares?"-pares":"-modelo")+".pdf?v=oficina10");
       if (!resposta.ok) throw new Error("Modelo indisponível.");
       pdf=await PDFDocument.load(await resposta.arrayBuffer());
     } else pdf=await PDFDocument.create();
@@ -295,7 +314,10 @@
             const crop=await HubPGJojo.recorte(f,key);
             if (!crop) continue;
             const image=await pdf.embedPng(crop.canvas.toDataURL());
-            pdf.getPage(i).drawImage(image,{x:452,y:i?654:652,width:104,height:104});
+            const escala=pagina.getWidth()/736;
+            const pos=pares ? {x:452,y:i?654:652,width:104,height:104} :
+              {x:515*escala,y:788*escala,width:168*escala,height:168*escala};
+            pdf.getPage(i).drawImage(image,pos);
           }
           // Os centros e passos correspondem aos dois gráficos do formulário.
           function perfil(page,eixos,cx,cy,passo) {
@@ -311,8 +333,15 @@
               page.drawCircle({...start,size:passo*.24,color});
             });
           }
-          perfil(pagina,sistema.eixosUsuario,100,88,6);
-          perfil(pdf.getPage(1),sistema.eixos,150,671,13);
+          if (pares) {
+            perfil(pagina,sistema.eixosUsuario,100,88,6);
+            perfil(pdf.getPage(1),sistema.eixos,150,671,13);
+          } else {
+            const escala=pagina.getWidth()/736;
+            perfil(pagina,sistema.eixosUsuario,368*escala,584*escala,13*escala);
+            perfil(pagina,sistema.eixos,319*escala,116*escala,10*escala);
+            perfil(pdf.getPage(1),sistema.eixos,368*escala,520*escala,18*escala);
+          }
         }
         if (sistema.id==="dnd5e") retrato(pdf.getPage(1),36,444,162,218);
         if (sistema.id==="cyberpunk") retrato(pagina,18,394,181,128);
@@ -331,7 +360,7 @@
         if (!multi) valor=valor.replace(/\n/g," ");
         const cabe=()=>multi ? linhas(valor,fonte,tamanho,width-6).length*tamanho*1.32<=height-5 :
           fonte.widthOfTextAtSize(valor,tamanho)<width-2;
-        while (!cabe() && tamanho>6) tamanho-=.5;
+        while (!cabe() && tamanho>(sistema.id==="jojo" && !pares && !multi ? 4 : 6)) tamanho-=.5;
         const excede=!cabe();
         if (excede || seguro(original)!==original) {
           extras.push(id.replace(/-/g," ")+": "+original);
@@ -380,9 +409,27 @@
       const img=await pdf.embedPng(c.toDataURL());
       pagina.drawImage(img,{x:38,y:y-5,width:524,height:17});
     }
-    for (const [titulo,itens] of grupos) {
-      if (!pagina || y<103) novaPagina();
+    for (const [titulo,itens,tipo] of grupos) {
+      const linhasPares=tipo==="pares" ? Math.ceil(itens.length/2) : 0;
+      if (!pagina || y<103+linhasPares*25) novaPagina();
       secao(titulo);
+      if (tipo==="pares") {
+        const form=pdf.getForm();
+        itens.forEach(({id,nome,valores},i)=>{
+          const x=i<linhasPares?38:307, base=y-(i%linhasPares)*25;
+          pagina.drawText(nome,{x,y:base-7,font:fonte,size:10,color:tinta});
+          valores.forEach((v,j)=>{
+            const campo=form.createTextField("par-"+(j?"aura-":"usuario-")+id);
+            campo.setText(String(v??""));
+            campo.addToPage(pagina,{x:x+144+j*55,y:base-13,width:51,height:19,
+              borderWidth:.5,borderColor:rgb(.75,.72,.7),font:fonte});
+            campo.setFontSize(10);
+            campo.updateAppearances(fonte);
+          });
+        });
+        y-=linhasPares*25+8;
+        continue;
+      }
       if (titulo==="Retrato") {
         retrato(pagina,36,y-154,154,154);
         y-=174;
@@ -418,8 +465,8 @@
     return pdf.save({updateFieldAppearances:false});
   }
 
-  window.HubPGExportarPDF=async function(sistema,f,ctx,campanha,arquivo,serie=false) {
-    const dados=await gerar(sistema,JSON.parse(JSON.stringify(f)),ctx,campanha,serie);
+  window.HubPGExportarPDF=async function(sistema,f,ctx,campanha,arquivo,serie=false,pares=false) {
+    const dados=await gerar(sistema,JSON.parse(JSON.stringify(f)),ctx,campanha,serie,pares);
     const link=document.createElement("a");
     link.href=URL.createObjectURL(new Blob([dados],{type:"application/pdf"}));
     link.download=arquivo+".pdf";

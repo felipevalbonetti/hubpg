@@ -14,8 +14,8 @@ import {
   readFile,
   uid,
 } from "./base.js";
-const W = 794,
-  H = 1123;
+import { themes, formats, model, marks, decorate, finish } from "./modelos.js?v=oficina10";
+const W = 794;
 const fonts = {
   Fell: "Inscrição · IM Fell",
   Cinzel: "Romana · Cinzel",
@@ -143,6 +143,7 @@ function template(p) {
   };
 }
 function background(d) {
+  const H = d.h || 1123;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -184,6 +185,7 @@ function background(d) {
         c.restore();
       }
   }
+  decorate(c, d);
   return canvas;
 }
 function wrap(c, s, w) {
@@ -250,8 +252,60 @@ function paint(ctx, p, images, selected) {
   } else if (p.type === "pic") {
     if (images.has(p.src)) {
       ctx.filter = p.filter;
-      ctx.drawImage(images.get(p.src), 0, 0, p.w, h);
+      const im = images.get(p.src);
+      const scale = Math.max(p.w / im.width, h / im.height) * (p.zoom || 1);
+      ctx.beginPath();
+      ctx.rect(0, 0, p.w, h);
+      ctx.clip();
+      ctx.drawImage(
+        im,
+        ((p.w - im.width * scale) * (p.panX ?? 50)) / 100,
+        ((h - im.height * scale) * (p.panY ?? 50)) / 100,
+        im.width * scale,
+        im.height * scale,
+      );
       ctx.filter = "none";
+    } else if (p.slot) {
+      const g = ctx.createLinearGradient(0, 0, p.w, h);
+      g.addColorStop(0, "#786d5e");
+      g.addColorStop(1, "#29232e");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, p.w, h);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, p.w, h);
+      ctx.clip();
+      ctx.fillStyle = "#fff1c249";
+      ctx.beginPath();
+      ctx.arc(0.74 * p.w, 0.24 * h, 0.078 * Math.min(p.w, h), 0, Math.PI * 2);
+      ctx.fill();
+      for (let j = 0; j < 3; j++) {
+        ctx.fillStyle = ["#2f253944", "#211b2a66", "#171620ab"][j];
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let k = 0; k <= 90; k++) {
+          const a = k / 90;
+          ctx.lineTo(
+            p.w * a,
+            h *
+              (0.47 +
+                j * 0.17 +
+                Math.sin(5 * a - j) * 0.13 +
+                Math.sin(20 * a + j) * 0.032 +
+                Math.cos(76 * a) * 0.009),
+          );
+        }
+        ctx.lineTo(p.w, h);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.fillStyle = "#fff7dd";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = Math.min(56, h / 4, p.w / 4) + "px DM";
+      ctx.fillText("+", p.w / 2, h * 0.45);
+      ctx.font = Math.min(23, h / 8, p.w / 10) + "px DM";
+      ctx.fillText("Inserir foto", p.w / 2, h * 0.57);
     }
   } else if (p.type === "circle") {
     ctx.beginPath();
@@ -272,6 +326,7 @@ function paint(ctx, p, images, selected) {
     Math.abs((b - y) * Math.cos(r) - (a - x) * Math.sin(r)) < Math.max(14, h / 2);
 }
 export async function documents() {
+  let H = 1123;
   const key = "documentos";
   let drafts = (await get(key)) || [];
   if (location.hash !== "#documentos") return;
@@ -287,9 +342,15 @@ export async function documents() {
   area.innerHTML = `<article id="studio">
  <div class="botoes"><input id="docTitle" maxlength="90" aria-label="Nome do documento"><select id="draft" aria-label="Abrir rascunho"></select><button class="mini" id="saveDoc">Salvar</button><button class="mini" id="delDoc">Excluir</button></div>
  <div class="botoes"><small>Novo documento</small><button class="btn" data-new="white">Folha em branco</button><button class="mini" data-new="parchment">Carta real</button><button class="mini" data-new="file">Dossiê</button><button class="mini" data-new="night">Terminal</button></div>
+ <details id="catalog"><summary>Galeria de modelos · ${formats.length} opções</summary>
+ <div class="campos"><label>Universo<select id="themeDoc">${options(Object.fromEntries(Object.entries(themes).map(([k, t]) => [k, t[0]])))}</select></label>
+ <label>Categoria<select id="categoryDoc"><option value="">Todas</option>${options(Object.fromEntries(formats.map((v) => [v.section, v.section])))}</select></label>
+ <label>Nível do cartão de acesso<select id="passLevel">${Array.from({ length: 10 }, (_, i) => "<option>" + (i + 1) + "</option>").join("")}</select></label>
+ <label>Buscar modelo<input type="search" id="searchDoc" placeholder="Foto, chave, jornal…"></label></div>
+ <div id="shelfDoc"></div></details>
  <div class="docGrid">
  <div class="previewDoc">
- <div class="linha"><small>A4 · 210 × 297 mm</small><div class="botoes"><button class="mini" id="undo">Desfazer</button><button class="mini" id="redo">Refazer</button></div></div>
+ <div class="linha"><small id="formatDoc"></small><div class="botoes"><button class="mini" id="undo">Desfazer</button><button class="mini" id="redo">Refazer</button></div></div>
  <div class="desk"><canvas width="1588" height="2246" aria-label="Documento A4. Selecione e arraste os elementos ou use o menu de camadas."></canvas></div>
  <small id="savedDoc">Arraste os elementos para posicionar. Rascunhos privados neste navegador.</small>
  <div class="botoes"><button class="btn" id="asPDF">Baixar PDF</button><button class="mini" id="asPNG">PNG</button><button class="mini" id="asBook">Guardar na biblioteca</button></div>
@@ -302,16 +363,17 @@ export async function documents() {
  <div id="properties"></div>
  <details open><summary>Página</summary>
  <label>Papel<select id="paper">${options(Object.fromEntries(Object.entries(papers).map(([k, v]) => [k, v[0]])))}</select></label>
- <label>Desgaste<input id="age" type="range"></label>
+ <label>Acabamento<select id="markDoc">${options(marks)}</select></label><label>Desgaste<input id="age" type="range"></label>
  <label class="botoes"><input type="checkbox" id="frame"> Moldura</label>
  </details></div></div></article>`;
-  const canvas = $("#studio canvas"),
+  const canvas = $("#studio .desk canvas"),
     status = $("#savedDoc");
   function draw(target = canvas) {
     const ctx = target.getContext("2d");
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     ctx.drawImage(paper, 0, 0);
     const hit = d.items.map((p, i) => paint(ctx, p, images, target === canvas && sel === i));
+    finish(ctx, d);
     if (target === canvas) hits = hit;
   }
   function selectDraft() {
@@ -344,6 +406,18 @@ export async function documents() {
     updateHistory();
   }
   function sync() {
+    H = d.h || 1123;
+    canvas.height = 2 * H;
+    canvas.style.width = "min(100%," + (68 * W) / H + "vh)";
+    $("#markDoc").value = d.mark || "none";
+    const fmt = formats.find((f) => f.id === d.kind);
+    $("#formatDoc").textContent = fmt
+      ? fmt.label + " · " + themes[d.system][0] + " · " + (d.mm || 210) + " mm"
+      : "A4 · 210 × 297 mm";
+    canvas.setAttribute(
+      "aria-label",
+      $("#formatDoc").textContent + ". Arraste as camadas ou selecione na lista.",
+    );
     paper = background(d);
     $("#paper").value = d.paper;
     $("#age").value = d.age;
@@ -386,6 +460,43 @@ export async function documents() {
     sync();
     save();
   }
+  const theme = $("#themeDoc"),
+    kind = $("#categoryDoc"),
+    shelf = $("#shelfDoc");
+  theme.value = Object.hasOwn(themes, d.system || data.system) ? d.system || data.system : "livre";
+  function gallery() {
+    const query = $("#searchDoc").value.toLocaleLowerCase();
+    shelf.replaceChildren();
+    for (const f of formats) {
+      if ((kind.value !== f.section && kind.value) || !f.label.toLocaleLowerCase().includes(query)) continue;
+      const doc = model(f.id, theme.value, $("#passLevel").value);
+      const b = document.createElement("button");
+      b.dataset.model = f.id;
+      const thumb = document.createElement("canvas");
+      thumb.width = 228;
+      thumb.height = Math.round((f.h * 228) / W);
+      const c = thumb.getContext("2d");
+      c.scale(228 / W, 228 / W);
+      c.fillStyle = papers[doc.paper][1];
+      c.fillRect(0, 0, W, f.h);
+      decorate(c, doc);
+      for (const p of doc.items) paint(c, p, images, false);
+      finish(c, doc);
+      b.append(thumb, f.label);
+      shelf.append(b);
+      b.onclick = async () => {
+        await openDoc(doc);
+        $("#catalog").open = false;
+        $("#studio").scrollIntoView({ block: "start" });
+      };
+    }
+    if (!shelf.children.length) shelf.textContent = "Nenhum modelo encontrado.";
+  }
+  $("#catalog").ontoggle = () => {
+    if ($("#catalog").open) gallery();
+  };
+  kind.onchange = theme.onchange = $("#passLevel").onchange = $("#searchDoc").oninput = gallery;
+
   $("#draft").onchange = (ev) => {
     const doc = drafts.find((v) => v.id === ev.target.value);
     if (doc) openDoc(doc);
@@ -407,6 +518,7 @@ export async function documents() {
     };
     el.onchange = () => (editing = null);
   }
+  bind($("#markDoc"), (v) => (d.mark = v));
   bind($("#docTitle"), (v) => (d.title = v));
   for (const field of ["paper", "age", "frame"])
     bind($("#" + field), (v) => {
@@ -418,7 +530,7 @@ export async function documents() {
     const item = layer(
       kind,
       117,
-      Math.min(870, 260 + 39 * n),
+      Math.min(H * 0.4, 260 + 39 * n),
       560,
       32,
       text || "Novo texto",
@@ -435,17 +547,27 @@ export async function documents() {
     });
     if (["text", "stamp"].includes(kind)) $("#properties textarea").select();
   }
+  let replacing = null;
   const file = $("#choosePic input");
+  function choosePhoto(p = null) {
+    replacing = p;
+    file.click();
+  }
   file.onchange = async () => {
-    const doc = d;
+    const doc = d,
+      replace = replacing;
     try {
       const im = await bitmap(file.files[0], 1600),
         src = im.toDataURL("image/webp", 0.94),
         ratio = im.height / im.width;
       if (d !== doc || !canvas.isConnected) return;
       images.set(src, im);
-      const w = Math.min(520, 720 / ratio);
-      add("pic", "", { src, w, x: (W - w) / 2, ratio, y: 160 });
+      if (replace && d.items.includes(replace)) {
+        change(() => Object.assign(replace, { src, panX: 50, panY: 50, zoom: 1 }));
+        return;
+      }
+      const w = Math.min(520, (H * 0.77) / ratio);
+      add("pic", "", { src, w, x: (W - w) / 2, ratio, y: (H - w * ratio) / 2 });
     } catch {
       notice("Use uma imagem PNG, JPEG ou WebP de até 18 MB.");
     } finally {
@@ -453,7 +575,7 @@ export async function documents() {
     }
   };
   for (const b of area.querySelectorAll("[data-add]"))
-    b.onclick = () => (b.dataset.add === "pic" ? file.click() : add(b.dataset.add));
+    b.onclick = () => (b.dataset.add === "pic" ? choosePhoto() : add(b.dataset.add));
   for (const b of area.querySelectorAll(".signs button")) b.onclick = () => add("symbol", b.textContent);
   function layers() {
     $("#layers").innerHTML =
@@ -488,6 +610,11 @@ export async function documents() {
       box.innerHTML = "<p>Selecione um elemento na folha ou na lista para editar.</p>";
       return;
     }
+    if (p.type === "pic") {
+      p.panX ??= 50;
+      p.panY ??= 50;
+      p.zoom ??= 1;
+    }
     const text = ["text", "symbol", "stamp"].includes(p.type);
     const range = (field, label, min, max) =>
       "<label>" +
@@ -506,7 +633,13 @@ export async function documents() {
         ? `<label>Conteúdo<textarea data-prop="text" rows="4" maxlength="5000">${esc(p.text)}</textarea></label><label>Fonte<select data-prop="font">${options(fonts, p.font)}</select></label><label>Alinhamento<select data-prop="align">${options({ left: "Esquerda", center: "Centro", right: "Direita" }, p.align)}</select></label>`
         : "") +
       (p.type === "pic"
-        ? '<label>Efeito<select data-prop="filter">' + options(filters, p.filter) + "</select></label>"
+        ? '<button class="mini" id="replacePhoto">Trocar imagem</button>' +
+          range("zoom", "Zoom", 1, 5) +
+          range("panX", "Horizontal", 0, 100) +
+          range("panY", "Vertical", 0, 100) +
+          '<label>Efeito<select data-prop="filter">' +
+          options(filters, p.filter) +
+          "</select></label>"
         : '<label>Cor<input type="color" data-prop="color" value="' +
           p.color +
           '"></label>' +
@@ -515,6 +648,10 @@ export async function documents() {
       range("angle", "Rotação", -180, 180) +
       range("alpha", "Opacidade", 0, 100) +
       '<div class="botoes"><button class="mini" id="front">Subir</button><button class="mini" id="back">Descer</button><button class="mini" id="center">Centralizar</button><button class="mini" id="copy">Duplicar</button><button class="mini" id="erase">Remover</button></div>';
+    if (p.type === "pic") {
+      $("#replacePhoto").onclick = () => choosePhoto(p);
+      box.querySelector("[data-prop=zoom]").step = 0.05;
+    }
     for (const el of box.querySelectorAll("[data-prop]"))
       bind(el, (v) => {
         p[el.dataset.prop] = v;
@@ -555,6 +692,10 @@ export async function documents() {
     controls();
     draw();
     if (sel < 0) return;
+    if (d.items[sel].slot && !d.items[sel].src) {
+      choosePhoto(d.items[sel]);
+      return;
+    }
     canvas.setPointerCapture(ev.pointerId);
     drag = { x, y, p: { ...d.items[sel] }, changed: false };
   };
@@ -577,6 +718,9 @@ export async function documents() {
   };
   async function output(mode) {
     const title = d.title.trim() || "Documento";
+    const system = d.system || data.system,
+      width = ((d.mm || 210) * 72) / 25.4,
+      size = d.h ? [width, (width * d.h) / W] : [595.28, 841.89];
     const target = document.createElement("canvas");
     target.width = canvas.width;
     target.height = canvas.height;
@@ -586,7 +730,7 @@ export async function documents() {
       if (mode !== "png") {
         if (!window.PDFLib) await load("assets/vendor/pdf-lib.min.js");
         const pdf = await PDFLib.PDFDocument.create(),
-          page = pdf.addPage([595.28, 841.89]);
+          page = pdf.addPage(size);
         page.drawImage(await pdf.embedPng(await blob.arrayBuffer()), { ...page.getSize(), x: 0, y: 0 });
         blob = new Blob([await pdf.save()], { type: "application/pdf" });
       }
@@ -594,10 +738,7 @@ export async function documents() {
         const books = (await get("livros")) || [],
           id = uid();
         await put(id, blob);
-        await put("livros", [
-          { id, title, system: data.system, txt: false, fav: false, page: 1, note: "" },
-          ...books,
-        ]);
+        await put("livros", [{ id, title, system, txt: false, fav: false, page: 1, note: "" }, ...books]);
         notice("PDF privado salvo. Abra a Biblioteca para ler ou publicar.");
         return;
       }

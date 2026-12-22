@@ -880,6 +880,13 @@
       }
     });
     ferr.appendChild(baixar);
+    if (sis.id === "jojo") {
+      ferr.appendChild(botao("PDF de pares", "btn btn-claro", async function () {
+        try {
+          await window.HubPGExportarPDF(sis, f, calcular(), campanha && campanha.titulo, slug(f.ident.nome)+"-jojo-pares",false,true);
+        } catch { setStatus("Não foi possível baixar o PDF de pares."); }
+      }));
+    }
     if (sis.regrasSerie) {
       ferr.appendChild(botao("Ficha de série", "btn btn-claro", function () {
         var serie = document.getElementById("serie");
