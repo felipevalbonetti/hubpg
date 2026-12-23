@@ -2,6 +2,7 @@ import {
   $,
   area,
   data,
+  suffix,
   form,
   uid,
   escape as e,
@@ -11,8 +12,8 @@ import {
   sheets,
   systems,
   readFile,
-} from "./base.js";
-import { view, gm, spectator, roomOpen, request, sync } from "./sala.js?v=13";
+} from "./base.js?v=17";
+import { view, gm, spectator, roomOpen, request, sync } from "./sala.js?v=17";
 import { groups, sections, campaignRows, line } from "./registros.js";
 const records = (data.registros ??= []);
 const campaigns = () => HubPGDados.lerLocal().lista;
@@ -60,6 +61,7 @@ function tree(list) {
     "</svg></div>"
   );
 }
+import { summary } from "./painel.js";
 export function archive() {
   const master = gm(),
     [extra, who, body] = fields[tab],
@@ -74,7 +76,7 @@ export function archive() {
       .map((x) => x.ident?.nome)
       .filter(Boolean),
   ];
-  area.innerHTML = `<article class="arte"><h2>${e(view().title)}</h2><div class="botoes" id="sections">${Object.entries(
+  area.innerHTML = `<article class="arte"><h2>${e(view().title)}</h2><div class="botoes" id="sections">${gm() ? '<a class="mini" href="#diario">Diário privado e cartas</a>' : ""}${Object.entries(
     sections,
   )
     .map(
@@ -147,6 +149,7 @@ export function archive() {
     paintRecords();
   };
   paintRecords();
+  summary();
 }
 export function paintRecords() {
   const box = $("#records");
@@ -184,8 +187,10 @@ export function paintRecords() {
         archive();
         $("#recordEditor").scrollIntoView();
       });
-      btn("Excluir", () => {
+      btn("Excluir", async () => {
         if (confirm("Remover " + r.name + "?")) {
+          await cofre.keep("sessao" + suffix, data, "Lixeira");
+          if (!records.includes(r)) return;
           records.splice(records.indexOf(r), 1);
           editing = null;
           sync();
@@ -217,17 +222,44 @@ export function profile() {
     ["Viajante", new Set(chars.map((f) => f.sistema)).size > 1],
     ["Veterano", history.length >= 3],
   ];
+  const banner = localStorage.getItem("hubpg-banner") || "";
+  const bio = localStorage.getItem("hubpg-bio") || "",
+    title = localStorage.getItem("hubpg-titulo") || "",
+    badge = localStorage.getItem("hubpg-insignia") || "✦";
   const src = localStorage.getItem("hubpg-avatar") || "";
-  area.innerHTML = `<article class="arte"><div class="linha"><img id="avatar" alt="Avatar" src="${e(src || "assets/d20.svg")}"><h2>${e(localStorage.getItem("hubpg-apelido") || "Perfil de jogador")}</h2></div>
- <form id="profile" class="botoes"><label>Apelido<input name="nick" required maxlength="32"></label><label>Avatar${readFile}</label><button class="btn">Salvar perfil</button><button class="mini" type="button" id="resetAvatar">Remover avatar</button></form><small>Perfil e conquistas deste navegador.</small></article>
+  area.innerHTML = `<article class="arte" id="profileCard"><img alt="Banner do perfil" id="profileCover" ${banner ? 'src="' + e(banner) + '"' : "hidden"}><div class="linha"><img id="avatar" alt="Avatar" src="${e(src || "assets/d20.svg")}"><h2>${e(localStorage.getItem("hubpg-apelido") || "Perfil de jogador")}</h2></div>
+ <strong>${e(badge + " " + title)}</strong><p>${e(bio)}</p>
+ <form id="profile"><div class="campos"><label>Banner${readFile.replace("type=", 'id="coverFile" type=')}</label><button type="button" class="mini" id="removeCover">Remover banner</button>
+ <label>Título<input name="title" maxlength="48" value="${e(title)}" placeholder="Guardião da noite"></label><label>Insígnia<select name="badge">${options({ "✦": "✦ Estrela", "♜": "♜ Torre", "☾": "☾ Lua", "⚔": "⚔ Espadas", "♛": "♛ Coroa" }, badge)}</select></label></div>
+ <label>Biografia<textarea maxlength="500" name="bio">${e(bio)}</textarea></label><label>Apelido<input name="nick" required maxlength="32"></label><label>Avatar${readFile}</label><button class="btn">Salvar perfil</button><button class="mini" type="button" id="resetAvatar">Remover avatar</button></form><a class="mini" href="#conta">Conta e sincronização</a></article>
  <article><h2>Conquistas</h2><div class="botoes">${badges.map(([title, on]) => '<span class="badge ' + (on ? "earned" : "") + '">' + (on ? "✦ " : "◇ ") + title + "</span>").join("")}</div></article>
  <div class="dupla"><article><h2>Personagens</h2>${chars.map((f) => '<a class="mini" href="personagem.html?' + e(new URLSearchParams({ sistema: f.sistema, ficha: f.id, campanha: f.campanha || "" })) + '">' + e(f.ident?.nome || "Sem nome") + " · " + e(systems[f.sistema]?.nome || f.sistema) + "</a>").join("") || "<p>Nenhuma ficha salva.</p>"}</article>
  <article><h2>Histórico de campanhas</h2>${history.map((x) => '<p class="item">' + e(x) + "</p>").join("") || "<p>Entre em uma sala ou abra uma mesa vinculada.</p>"}</article></div>`;
   const f = $("#profile");
   f.elements.nick.value = localStorage.getItem("hubpg-apelido") || "";
+  let cover = banner;
+  const img = $("#profileCover");
+  $("#removeCover").onclick = () => {
+    cover = "";
+    img.hidden = true;
+    $("#coverFile").value = "";
+  };
+  $("#coverFile").onchange = async (ev) => {
+    if (!ev.target.files.length) return;
+    submit.disabled = true;
+    try {
+      cover = (await bitmap(ev.target.files[0], 1100)).toDataURL("image/webp", 0.8);
+      img.src = cover;
+      img.hidden = false;
+    } catch {
+      notice("Imagem inválida.");
+    } finally {
+      submit.disabled = false;
+    }
+  };
   let portrait = src;
   const submit = f.querySelector(".btn");
-  f.querySelector("input[type=file]").onchange = async (ev) => {
+  f.querySelector("input[type=file]:not(#coverFile)").onchange = async (ev) => {
     if (!ev.target.files.length) return;
     submit.disabled = true;
     $("#resetAvatar").disabled = true;
@@ -245,13 +277,20 @@ export function profile() {
   $("#resetAvatar").onclick = () => {
     portrait = "";
     $("#avatar").src = "assets/d20.svg";
-    f.querySelector("input[type=file]").value = "";
+    f.querySelector("input[type=file]:not(#coverFile)").value = "";
   };
   form("#profile", (v) => {
     if (!v.nick.trim() || submit.disabled) return;
     try {
       localStorage.setItem("hubpg-apelido", v.nick.trim());
       localStorage.setItem("hubpg-avatar", portrait);
+      for (const [k, value] of Object.entries({
+        titulo: v.title,
+        bio: v.bio,
+        insignia: v.badge,
+        banner: cover,
+      }))
+        localStorage.setItem("hubpg-" + k, value);
     } catch {
       return notice("Espaço insuficiente para salvar o perfil.");
     }

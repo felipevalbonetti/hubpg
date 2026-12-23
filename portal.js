@@ -1,9 +1,9 @@
 // Cabeçalho e rolagem compartilhados entre as páginas.
 (function () {
   "use strict";
-  window.HubPGExcluirFicha = function (ficha) {
+  window.HubPGExcluirFicha = async function (ficha) {
     const nome = ficha.ident?.nome || "Sem nome";
-    if (!confirm('Excluir a ficha de “' + nome + '” deste navegador? Esta ação não pode ser desfeita.')) return false;
+    if (!confirm('Excluir a ficha de “' + nome + '”? Uma cópia ficará na lixeira local. Se conectar sua conta, a exclusão será sincronizada.')) return false;
     try {
       const chave = "hubpg-fichas";
       const lista = JSON.parse(localStorage.getItem(chave) || "[]");
@@ -12,8 +12,14 @@
         alert("Esta ficha mudou em outra aba. Recarregue a página para conferir a versão atual.");
         return false;
       }
-      localStorage.setItem(chave, JSON.stringify(lista.filter(f => f.id !== ficha.id)));
-      if (ficha.sistema==="jojo") HubPGRetratos.remove(ficha.id);
+      if (atual) await cofre.keep("ficha/" + atual.id, atual, "Lixeira");
+      const novamente = JSON.parse(localStorage.getItem(chave) || "[]");
+      if (novamente.find(x => x.id === ficha.id)?.atualizado !== atual?.atualizado) {
+        alert("Esta ficha mudou em outra aba. Confira antes de excluir.");
+        return false;
+      }
+      localStorage.setItem(chave, JSON.stringify(novamente.filter(x => x.id !== ficha.id)));
+      if (atual) await HubPGRetratos.remove(atual.id).catch(() => {});
       return true;
     } catch {
       alert("Não foi possível excluir a ficha neste navegador.");

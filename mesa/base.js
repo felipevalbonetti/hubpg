@@ -78,8 +78,11 @@ async function access(fn, mode) {
       r = fn(t.objectStore("dados"));
     t.oncomplete = () => ok(r.result);
     t.onabort = () => fail(t.error);
+    // Inicie a confirmação antes que uma navegação encerre esta página.
+    if (mode === "readwrite") t.commit?.();
   });
 }
+export const keys = () => access((s) => s.getAllKeys(), "readonly");
 export const get = (k) => access((s) => s.get(k), "readonly");
 export const put = (k, v) =>
   access((s) => s.put(v, k), "readwrite").catch((e) => {
@@ -136,6 +139,14 @@ export const data = (await get("sessao" + suffix)) || {
   secrets: [],
   sessions: [],
 };
+window.addEventListener("hub-import", ({ detail: { key, value } }) => {
+  if (key !== "sessao" + suffix || !value) return;
+  const records = data.registros || [];
+  records.splice(0, records.length, ...(value.registros || []));
+  for (const k of Object.keys(data)) delete data[k];
+  Object.assign(data, value, { registros: records });
+  window.dispatchEvent(new Event("mesa-refresh"));
+});
 export const save = () => put("sessao" + suffix, data);
 export function textDialog(title, text) {
   const d = document.createElement("dialog");

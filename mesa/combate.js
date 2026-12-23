@@ -10,8 +10,9 @@ import {
   data,
   form,
   save,
-} from "./base.js";
-import { view, gm, spectator, sync, record, request, roomOpen } from "./sala.js?v=13";
+} from "./base.js?v=17";
+import { view, gm, spectator, sync, record, request, roomOpen } from "./sala.js?v=17";
+import { meter } from "./painel.js";
 let secret = false;
 const choice = document.createElement("label");
 choice.className = "botoes secretChoice";
@@ -148,7 +149,24 @@ export function paintCombat() {
       }
       btn("Dano / cura", () => {
         const amount = Number(prompt("Use um número negativo para dano ou positivo para cura.", "-1"));
-        if (Number.isFinite(amount)) a.hp = Math.max(0, Math.min(a.max, a.hp + amount));
+        if (Number.isFinite(amount)) {
+          const before = a.hp;
+          a.hp = Math.max(0, Math.min(a.max, a.hp + amount));
+          const stats = meter();
+          stats.damage += Math.max(0, before - a.hp);
+          if (before > 0 && a.hp === 0) stats.down = (stats.down || 0) + 1;
+        }
+      });
+      btn(a.dead ? "Reviver" : "Registrar morte", () => {
+        a.dead = !a.dead;
+        if (a.dead) {
+          meter().deaths++;
+          a.hp = 0;
+          a.cond = "Morto";
+        } else {
+          a.hp = 1;
+          a.cond = "";
+        }
       });
       btn("Condição", () => (a.cond = (prompt("Condições", a.cond) ?? a.cond).slice(0, 80)));
       btn("Remover", () => {

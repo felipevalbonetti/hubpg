@@ -202,9 +202,14 @@
         ns + (ns === 1 ? " sessão" : " sessões")].filter(Boolean).join(" · ")));
       var acoes = el("div", "acoes-linha");
       acoes.appendChild(botao("Editar", "btn btn-claro", function () { abrirEditor(idx, false); }));
-      acoes.appendChild(botao("Remover", "btn btn-claro", function () {
+      acoes.appendChild(botao("Remover", "btn btn-claro", async function () {
         var msg = 'Remover a campanha "' + c.titulo + '"';
         if (!confirm(msg + (local ? " da cópia local?" : "? Isso só vale depois de salvar."))) return;
+        if (local) {
+          try { await cofre.keep("campanha/" + c.id, c, "Lixeira"); }
+          catch { aviso("Sem espaço na lixeira. A campanha foi mantida."); return; }
+          if (S.lista[idx] !== c) return;
+        }
         S.lista.splice(idx, 1);
         fecharEditor();
         concluirAlteracao();

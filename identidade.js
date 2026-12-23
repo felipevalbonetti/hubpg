@@ -60,3 +60,29 @@
   });
   capa.onpointerleave = () => move(0, 0);
 })();
+
+(() => {
+  let audio;
+  function sound(clip) {
+    if (localStorage.getItem("hubpg-mudo") === "1") return;
+    audio?.pause();
+    audio = new Audio("assets/sons/" + clip + ".mp3");
+    audio.volume = 0.19;
+    audio.play().catch(() => {});
+  }
+  window.hubInterface = sound;
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const a = ev.target.closest("a");
+      if (a?.closest("#trilhas")) sound("switch_001");
+      else if (a?.getAttribute("href")?.startsWith("#")) sound("bookFlip2");
+      else if (a?.closest(".portal") && !a.target) sessionStorage.setItem("hubpg-folha", "1");
+    },
+    true,
+  );
+  if (sessionStorage.getItem("hubpg-folha")) {
+    sessionStorage.removeItem("hubpg-folha");
+    sound("bookFlip2");
+  }
+})();

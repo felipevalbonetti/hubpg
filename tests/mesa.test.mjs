@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { visibleRecords } from "../mesa/registros.js";
-import { W, vision, clearLine } from "../mesa/visao.js";
+import { W, H, setSize, distance, vision, clearLine } from "../mesa/visao.js";
 const board = () => ({
   tiles: {},
   fog: {},
@@ -54,4 +54,34 @@ test("Compartilhamento remove missões secretas, notas privadas e campos interno
   assert.equal(copy.length, 1);
   assert.equal(copy[0].name, "Lanterna");
   assert.ok(!JSON.stringify(copy).includes("senha"));
+});
+
+test("A ampliação da grade mantém a posição e a visão na última linha", () => {
+  try {
+    for (const n of [1, 2, 3]) {
+      setSize(n);
+      assert.equal(W, 24 * n);
+      assert.equal(H, 16 * n);
+      const pos = W * H - 1;
+      const map = { ...board(), pieces: [{ pos, owner: "a" }] };
+      assert.equal(distance(pos, pos - W), 1);
+      assert.equal(vision(map, "a").has(pos), true);
+      assert.equal(vision(map, "b").size, 0);
+      map.tiles[pos - W] = "wall";
+      assert.equal(vision(map, "a").has(pos - 2 * W), false);
+    }
+    setSize(12345);
+    assert.equal(W, 24);
+  } finally {
+    setSize(1);
+  }
+});
+
+test("Cartas da campanha preservam a censura e omitem o vínculo privado", () => {
+  const [card] = visibleRecords([
+    { kind: "Personagem", body: "Veio de ██████", secret: "Arquivo", cardSource: "privado" },
+  ]);
+  assert.equal(card.body, "Veio de ██████");
+  assert.equal("secret" in card, false);
+  assert.equal("cardSource" in card, false);
 });

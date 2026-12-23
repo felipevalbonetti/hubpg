@@ -1,6 +1,11 @@
-export const W = 24,
-  H = 16,
-  S = 40;
+export let W = 24,
+  H = 16;
+export const S = 40;
+export function setSize(mult) {
+  const n = [1, 2, 3].includes(mult) ? mult : 1;
+  W = 24 * n;
+  H = 16 * n;
+}
 const x = (i) => i % W,
   y = (i) => Math.floor(i / W);
 export const distance = (a, b) => Math.hypot(x(a) - x(b), y(a) - y(b));
@@ -101,7 +106,7 @@ export function animate(canvas, weather) {
     if (!canvas.isConnected) return;
     const mode = weather();
     if (!mode && mode === prior) return;
-    if (ms - last >= 33 || mode !== prior) {
+    if (ms - last >= (document.body.classList.contains("leve") ? 120 : 33) || mode !== prior) {
       last = ms;
       prior = mode;
       ctx.clearRect(0, 0, w, h);

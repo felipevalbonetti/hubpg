@@ -12,10 +12,49 @@ import {
   download,
   image,
   pick,
-} from "./base.js";
-import { gm, players, request, individual, mine, roomOpen } from "./sala.js?v=13";
-import { W, H, S, clearLine, vision, ruler, animate } from "./visao.js";
-let measure, restartWeather;
+} from "./base.js?v=17";
+import { gm, players, request, individual, mine, roomOpen } from "./sala.js?v=17";
+import { W, H, S, setSize, clearLine, vision, ruler, animate } from "./visao.js?v=17";
+import { lighting, ink, mix, extras } from "./efeitos.js";
+let measure, restartWeather, video;
+const sectorKey = "setor" + suffix;
+let sector = (await get(sectorKey)) || [0, 0, 0];
+const mapKey = () => "tabuleiro" + suffix + (sector.some(Boolean) ? "/zona/" + sector.join("_") : "");
+let loaded = mapKey();
+function makeBoard() {
+  return { tiles: {}, fog: {}, pieces: [], night: 0, grid: true, bg: "" };
+}
+function clearVideo() {
+  video?.pause();
+  video?.removeAttribute("src");
+  video = null;
+}
+function startVideo() {
+  clearVideo();
+  if (!gm() || !board.video) return;
+  video = document.createElement("video");
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.src = board.video;
+  video.play().catch(() => notice("Não foi possível reproduzir o vídeo."));
+}
+function resize(n) {
+  const ratio = [1, 2, 3].includes(n) ? n : 1;
+  if (ratio === (board.size || 1)) return;
+  if (ratio < (board.size || 1)) return notice("Para reduzir a grade, crie outro setor.");
+  const old = W;
+  setSize(ratio);
+  const move = (i) => Math.floor(i / old) * W + (i % old);
+  for (const k of ["tiles", "fog"])
+    board[k] = Object.fromEntries(Object.entries(board[k]).map(([i, t]) => [move(+i), t]));
+  for (const p of board.pieces) p.pos = move(p.pos);
+  for (const m of board.marks || []) m.pos = move(m.pos);
+  board.size = ratio;
+  changed();
+  mapPage();
+}
+
 const types = {
   move: "Mover peça",
   place: "Colocar token",
@@ -55,14 +94,21 @@ const icons = {
   chest: "▣",
   enemy: "☠",
 };
-const board = (await get("tabuleiro" + suffix)) || {
-  tiles: {},
-  fog: {},
-  pieces: [],
-  night: 0,
-  grid: true,
-  bg: "",
-};
+let board = (await get(loaded)) || makeBoard();
+setSize(board.size);
+window.addEventListener("hub-import", async ({ detail: { key, value } }) => {
+  if (key === sectorKey) {
+    sector = value || [0, 0, 0];
+    loaded = mapKey();
+  } else if (key !== loaded) return;
+  const next = loaded,
+    latest = await get(next);
+  if (loaded !== next) return;
+  board = latest || makeBoard();
+  setSize(board.size);
+  imgs.clear();
+  clearVideo();
+});
 let remote,
   chosen = null,
   sendTimer;
@@ -73,6 +119,7 @@ function ready(src) {
     imgs.set(src, null);
     image(src)
       .then((im) => {
+        if (!imgs.has(src)) return;
         imgs.set(src, im);
         draw();
         if (gm() && roomOpen()) schedule();
@@ -82,10 +129,10 @@ function ready(src) {
   return imgs.get(src);
 }
 const visible = (p) => !board.fog[p.pos];
-function scenery(ctx, master, mask) {
+function scenery(ctx, master, mask, owner) {
   ctx.fillStyle = "#403740";
   ctx.fillRect(0, 0, W * S, H * S);
-  const bg = ready(board.bg);
+  const bg = video?.readyState >= 2 ? video : ready(board.bg);
   if (bg) ctx.drawImage(bg, 0, 0, W * S, H * S);
   for (let i = 0; i < W * H; i++) {
     const x = (i % W) * S,
@@ -111,26 +158,8 @@ function scenery(ctx, master, mask) {
       ctx.strokeRect(x + 0.5, y + 0.5, S, S);
     }
   }
-  if (board.night) {
-    const shade = document.createElement("canvas");
-    shade.width = W * S;
-    shade.height = H * S;
-    const g = shade.getContext("2d");
-    g.fillStyle = "rgba(2,2,18," + board.night / 100 + ")";
-    g.fillRect(0, 0, W * S, H * S);
-    g.globalCompositeOperation = "destination-out";
-    for (const [i, t] of Object.entries(board.tiles))
-      if (t === "torch") {
-        const x = (i % W) * S + 20,
-          y = Math.floor(i / W) * S + 20,
-          r = g.createRadialGradient(x, y, 10, x, y, 160);
-        r.addColorStop(0, "black");
-        r.addColorStop(1, "transparent");
-        g.fillStyle = r;
-        g.fillRect(x - 160, y - 160, 320, 320);
-      }
-    ctx.drawImage(shade, 0, 0);
-  }
+  ink(ctx, board, master);
+  lighting(ctx, board, owner);
   for (let i = 0; i < W * H; i++) {
     if (master ? !board.fog[i] : mask.has(i)) continue;
     ctx.fillStyle = master ? "#0d091989" : "#0e0c15";
@@ -140,12 +169,18 @@ function scenery(ctx, master, mask) {
 function draw() {
   const c = $("#board");
   if (!c) return;
+  if (c.width !== W * S) {
+    for (const canvas of [c, $("#strike")]) {
+      canvas.width = W * S;
+      canvas.height = H * S;
+    }
+  }
   const ctx = c.getContext("2d");
   ctx.clearRect(0, 0, c.width, c.height);
   if (gm()) scenery(ctx, true);
   else {
     const bg = ready(remote?.bg);
-    if (bg) ctx.drawImage(bg, 0, 0);
+    if (bg) ctx.drawImage(bg, 0, 0, W * S, H * S);
   }
   for (const p of (gm() ? board : remote)?.pieces || []) {
     const x = (p.pos % W) * S + 20,
@@ -193,38 +228,74 @@ function publish() {
   c.height = H * S;
   const snapshot = (owner) => {
     const mask = vision(board, owner);
-    scenery(c.getContext("2d"), false, mask);
+    scenery(c.getContext("2d"), false, mask, owner);
+    let img = c;
+    if (c.width > 1440) {
+      img = document.createElement("canvas");
+      img.width = 1440;
+      img.height = 960;
+      img.getContext("2d").drawImage(c, 0, 0, 1440, 960);
+    }
     return {
-      bg: c.toDataURL("image/webp", 0.88),
-      pieces: board.pieces.filter((p) => mask.has(p.pos)),
+      bg: img.toDataURL("image/webp", video?.readyState >= 2 ? 0.64 : 0.84),
+      size: board.size || 1,
+      marks: (board.marks || [])
+        .filter((m) => m.type === "audio" && mask.has(m.pos))
+        .map(({ type, id, pos, clip }) => ({ type, id, pos, clip })),
+      pieces: board.pieces
+        .filter((p) => mask.has(p.pos))
+        .map((p) => {
+          if (!p.src || p.src.length < 24000) return p;
+          const image = ready(p.src);
+          if (!image) return { ...p, src: "" };
+          if (!image.token) {
+            const thumb = document.createElement("canvas");
+            thumb.width = thumb.height = 112;
+            thumb.getContext("2d").drawImage(image, 0, 0, 112, 112);
+            image.token = thumb.toDataURL("image/webp", 0.82);
+          }
+          return { ...p, src: image.token };
+        }),
       weather: board.weather,
     };
   };
   let common;
-  individual((id) => (board.individual ? snapshot(id) : (common ??= snapshot(id))));
+  individual((id) =>
+    board.individual || board.pieces.some((p) => p.lamp === "night")
+      ? snapshot(id)
+      : (common ??= snapshot(id)),
+  );
 }
 function schedule() {
   clearTimeout(sendTimer);
   sendTimer = setTimeout(publish, 120);
 }
 function changed() {
-  put("tabuleiro" + suffix, board);
+  put(loaded, board);
+  mix(board);
   draw();
   schedule();
 }
 window.addEventListener("mesa-joined", schedule);
 window.addEventListener("mesa-exit", () => {
   remote = null;
+  setSize(board.size);
+  mix(null);
+  clearVideo();
   restartWeather?.();
   chosen = null;
   imgs.clear();
 });
 window.addEventListener("mesa-board", ({ detail: b }) => {
   if (gm() || !Array.isArray(b?.pieces)) return;
+  const old = remote;
   remote = b;
-  restartWeather?.();
-  imgs.clear();
-  draw();
+  setSize(b.size);
+  mix(b);
+  if (old?.weather !== b.weather) restartWeather?.();
+  const keep = new Set([b.bg, ...b.pieces.map((p) => p.src)]);
+  for (const k of imgs.keys()) if (!keep.has(k)) imgs.delete(k);
+  if (!$("#board") || !b.bg || ready(b.bg)) draw();
 });
 window.addEventListener("mesa-move", ({ detail: { owner, move } }) => {
   const p = board.pieces.find((p) => p.id === move?.id && p.owner === owner);
@@ -243,6 +314,9 @@ window.addEventListener("mesa-move", ({ detail: { owner, move } }) => {
   }
 });
 function dungeon() {
+  board.marks = [];
+  board.video = "";
+  clearVideo();
   board.tiles = {};
   board.bg = "";
   board.pieces = [];
@@ -276,26 +350,32 @@ function dungeon() {
 export async function mapPage() {
   const tokens = (await get("tokens")) || [];
   if (location.hash !== "#mapa") return;
+  setSize(gm() ? board.size : remote?.size);
   measure = null;
   chosen = null;
   area.innerHTML = `<article>${
     gm()
       ? `<div class="campos"><label>Ferramenta<select id="tool">${options(types)}</select></label><label>Peça<select id="piece">${options({ "": "Iniciais", ...Object.fromEntries(tokens.map((t) => [t.id, t.name])) })}</select></label>
  <label>Nome<input id="pieceName" maxlength="25" placeholder="NPC"></label><label>Controlado por<select id="owner"></select></label></div>
- <div class="campos" id="stats" hidden><label>Vida<input type="number" min="0" value="10" id="life"></label><label>Máxima<input type="number" min="1" value="10" id="maximum"></label><label>Condição<input id="condition" maxlength="36" placeholder="Ex. envenenado"></label><button class="mini" id="savePiece" hidden>Salvar token</button></div>`
+ <div class="campos" id="stats" hidden><label>Vida<input type="number" min="0" value="10" id="life"></label><label>Máxima<input type="number" min="1" value="10" id="maximum"></label><label>Luz<select id="lamp">${options({ off: "Nenhuma", beam: "Lanterna", torch: "Tocha", night: "Visão noturna" })}</select></label><label>Direção em graus<input type="number" id="angle" step="15" value="0"></label><label>Condição<input id="condition" maxlength="36" placeholder="Ex. envenenado"></label><button class="mini" id="savePiece" hidden>Salvar token</button></div>`
       : ""
   }
  <div class="regua"><select id="measure" aria-label="Medição">${options({ off: "Sem medição", line: "Distância", area: "Área circular", cone: "Cone de 60°", square: "Retângulo" })}</select><input aria-label="Metros por casa" id="meters" type="number" value="1.5" step=".1" min=".1"> m por casa</div>
  <p id="hint" aria-live="polite">Selecione uma peça e toque no destino.</p>
- <div class="tabuleiro"><canvas id="board" width="960" height="640" aria-label="Mapa de 24 por 16 casas"></canvas>
+ <div class="tabuleiro"><div id="surface"><canvas id="board" width="${W * S}" height="${H * S}" aria-label="Mapa de ${W} por ${H} casas"></canvas>
+ <canvas id="strike" width="${W * S}" height="${H * S}" aria-hidden="true"></canvas></div>
  <canvas id="clima" width="960" height="640" aria-hidden="true"></canvas></div>
  <p>${gm() ? "A névoa usa a posição dos tokens atribuídos aos jogadores. Sem token na visão individual, a tela fica escura. Paredes e portas fechadas bloqueiam a visão automática. Use Porta na mesma casa para mudar o estado. A névoa manual prevalece." : "A borda dourada indica as suas peças. Peça ao mestre para abrir portas e atribuir um token se o mapa estiver escuro."} Para medir, escolha o formato e arraste no mapa.</p>
  ${
    gm()
-     ? `<details open><summary>Mapa e iluminação</summary><div class="campos">
+     ? `<details><summary>Andares e expansão · setor ${sector[0]}, ${sector[1]} · andar ${sector[2]}</summary>
+ <form class="campos" id="sector">${["Setor X", "Setor Y", "Andar (0 = térreo)"].map((label, i) => "<label>" + label + '<input type="number" required name="p' + i + '" value="' + sector[i] + '"></label>').join("")}<button class="btn">Abrir ou criar</button></form>
+ <div class="botoes" id="travel">${["← Oeste", "Leste →", "↑ Norte", "Sul ↓", "Subir andar", "Descer andar"].map((t, i) => '<button class="mini" data-travel="' + i + '">' + t + "</button>").join("")}</div>
+ <div class="botoes"><select id="sizeMap">${options({ 1: "24 × 16", 2: "48 × 32", 3: "72 × 48" }, String(board.size || 1))}</select><button id="expand" class="mini">Ampliar grade</button></div></details>
+ <details open><summary>Mapa e iluminação</summary><div class="campos">
  <label>Névoa de guerra<select id="vision">${options({ manual: "Manual", party: "Visão do grupo", individual: "Visão individual" }, board.individual ? "individual" : board.party ? "party" : "manual")}</select></label>
  <label>Raio em casas<input id="radius" type="number" min="1" max="30" value="${board.radius || 8}"></label>
- <label>Clima<select id="weather">${options({ off: "Sem efeito", rain: "Chuva", fire: "Fogo", smoke: "Fumaça", snow: "Neve" }, board.weather)}</select></label></div><div class="campos"><label>Imagem do mapa${readFile}</label><label>Escuridão<input type="range" min="0" max="98" id="dark" value="${board.night}"></label><label class="botoes"><input type="checkbox" id="grid" ${board.grid ? "checked" : ""}> Grade</label></div>
+ <label>Clima<select id="weather">${options({ off: "Sem efeito", rain: "Chuva", fire: "Fogo", smoke: "Fumaça", snow: "Neve" }, board.weather)}</select></label></div><div class="campos"><label>Imagem ou vídeo MP4 / WebM<input id="mapMedia" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"></label><label>Escuridão<input type="range" min="0" max="98" id="dark" value="${board.night}"></label><label class="botoes"><input type="checkbox" id="grid" ${board.grid ? "checked" : ""}> Grade</label></div>
  <div class="botoes"><button class="btn" id="generate">Gerar masmorra</button><button class="mini" id="hide">Ocultar tudo</button><button class="mini" id="show">Revelar tudo</button><button class="mini" id="clear">Limpar mapa</button><button class="mini" id="export">Baixar vista do mestre</button></div></details>`
      : ""
  }</article>`;
@@ -307,6 +387,7 @@ export async function mapPage() {
   restartWeather();
   updateOwners();
   $("#measure").onchange = () => {
+    if ($("#measure").value !== "off" && $("#brush")) $("#brush").value = "off";
     measure = null;
     chosen = null;
     draw();
@@ -319,6 +400,8 @@ export async function mapPage() {
   function stats() {
     const max = Math.max(1, Math.min(99999, +$("#maximum").value || 1));
     return {
+      lamp: $("#lamp").value,
+      angle: +$("#angle").value || 0,
       max,
       hp: Math.max(0, Math.min(max, +$("#life").value)),
       condition: $("#condition").value.trim(),
@@ -353,6 +436,8 @@ export async function mapPage() {
     if (mode === "edit") {
       if (!p) return notice("Escolha uma peça.");
       chosen = p.id;
+      $("#lamp").value = p.lamp || "off";
+      $("#angle").value = p.angle || 0;
       $("#pieceName").value = p.name;
       $("#maximum").value = p.max || 10;
       $("#life").value = p.hp ?? 10;
@@ -396,7 +481,7 @@ export async function mapPage() {
         id: uid(),
         pos,
         name: $("#pieceName").value || t?.name || "NPC",
-        src: t?.src || "",
+        src: c.hero?.foto || t?.src || "",
         ...stats(),
       });
     } else if (mode === "door") {
@@ -418,8 +503,60 @@ export async function mapPage() {
   };
   c.onpointermove = (ev) => click(ev, true);
   c.onlostpointercapture = () => (paint = false);
+  extras(c, board, () => remote, changed, draw);
   draw();
   if (!gm()) return;
+  startVideo();
+  let lastSend = 0;
+  const frame = setInterval(() => {
+    if (!c.isConnected || !gm()) {
+      clearInterval(frame);
+      if (!$("#board") || !gm()) clearVideo();
+      return;
+    }
+    if (
+      document.hidden ||
+      (!video &&
+        (!board.night ||
+          (!Object.values(board.tiles).includes("torch") &&
+            !board.pieces.some((p) => p.lamp === "torch") &&
+            !board.marks?.some((m) => m.type === "fire"))))
+    )
+      return;
+    const now = performance.now(),
+      eco = document.body.classList.contains("leve");
+    if (!eco || now - lastSend >= 500) draw();
+    if (now - lastSend >= (eco ? 900 : video ? 350 : 1000)) {
+      lastSend = now;
+      if (roomOpen() && (video || board.night)) publish();
+    }
+  }, 80);
+  $("#expand").onclick = () => resize(+$("#sizeMap").value);
+  for (const b of document.querySelectorAll("#travel button"))
+    b.onclick = () => {
+      const i = Number(b.dataset.travel),
+        axis = Math.floor(i / 2),
+        f = $("#sector");
+      f.elements["p" + axis].value = sector[axis] + [-1, 1, -1, 1, 1, -1][i];
+      f.requestSubmit();
+    };
+  $("#sector").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const v = new FormData(ev.target);
+    const coords = [0, 1, 2].map((i) => Number(v.get("p" + i)));
+    if (!coords.every(Number.isSafeInteger)) return notice("Coordenadas inválidas.");
+    await put(loaded, board);
+    await put(sectorKey, coords);
+    sector = coords;
+    loaded = mapKey();
+    board = (await get(loaded)) || makeBoard();
+    setSize(board.size);
+    imgs.clear();
+    clearVideo();
+    await mapPage();
+    schedule();
+  };
+
   $("#vision").onchange = (ev) => {
     board.individual = ev.target.value === "individual";
     board.party = ev.target.value === "party";
@@ -436,6 +573,7 @@ export async function mapPage() {
     changed();
   };
   $("#tool").onchange = (ev) => {
+    c.hero = null;
     $("#stats").hidden = !["place", "edit"].includes(ev.target.value);
     $("#savePiece").hidden = true;
     chosen = null;
@@ -452,9 +590,26 @@ export async function mapPage() {
     $("#savePiece").hidden = true;
     changed();
   };
-  $("#area input[type=file]").onchange = async (ev) => {
+  $("#mapMedia").onchange = async (ev) => {
     try {
-      const im = await bitmap(ev.target.files[0], 1600);
+      const file = ev.target.files[0];
+      if (!file) return;
+      if (["video/mp4", "video/webm"].includes(file.type)) {
+        if (file.size > 10 * 1024 * 1024) return notice("Use vídeo de até 10 MB.");
+        board.video = await new Promise((ok, bad) => {
+          const r = new FileReader();
+          r.onload = () => ok(r.result);
+          r.onerror = bad;
+          r.readAsDataURL(file);
+        });
+        board.bg = "";
+        startVideo();
+        changed();
+        return;
+      }
+      const im = await bitmap(file, 2400);
+      board.video = "";
+      clearVideo();
       board.bg = im.toDataURL("image/webp", 0.88);
       imgs.clear();
       changed();
@@ -470,8 +625,11 @@ export async function mapPage() {
     board.night = +ev.target.value;
     changed();
   };
-  $("#generate").onclick = () => {
-    if (confirm("Substituir o mapa e as peças por uma masmorra?")) dungeon();
+  $("#generate").onclick = async () => {
+    if (confirm("Substituir o mapa e as peças por uma masmorra?")) {
+      await cofre.keep(loaded, board, "Lixeira");
+      dungeon();
+    }
   };
   $("#hide").onclick = () => {
     for (let i = 0; i < W * H; i++) board.fog[i] = true;
@@ -481,9 +639,11 @@ export async function mapPage() {
     board.fog = {};
     changed();
   };
-  $("#clear").onclick = () => {
+  $("#clear").onclick = async () => {
     if (confirm("Apagar mapa e peças?")) {
-      Object.assign(board, { tiles: {}, bg: "", pieces: [], fog: {} });
+      await cofre.keep(loaded, board, "Lixeira");
+      clearVideo();
+      Object.assign(board, { tiles: {}, bg: "", pieces: [], fog: {}, video: "", marks: [] });
       changed();
     }
   };

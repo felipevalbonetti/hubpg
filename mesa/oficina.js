@@ -13,11 +13,12 @@ import {
   sysOptions,
   form,
   data,
+  suffix,
   save,
   uid,
   textDialog,
-} from "./base.js";
-import { gm, transmit, roomOpen } from "./sala.js?v=13";
+} from "./base.js?v=17";
+import { gm, transmit, roomOpen, sync } from "./sala.js?v=17";
 const kinds = [
   "Personagem",
   "Criatura",
@@ -161,7 +162,7 @@ window.addEventListener("mesa-handout", (ev) => {
 export function journal() {
   const s = data.system;
   const types = [...(custom[s] || custom.livre), ...kinds];
-  area.innerHTML = `<article><div class="linha"><h2>Enciclopédia · ${e(data.title)}</h2><button class="mini" id="npc">Gerar NPC</button></div>
+  area.innerHTML = `<article><div class="linha"><h2>Arquivo privado · ${e(data.title)}</h2><button class="mini" id="npc">Gerar NPC</button></div>
  <p>${e(systems[s].nome)} · Troque o sistema na sala para mudar os tipos de registro. Tudo fica privado até você escolher revelar.</p>
  <form id="entry">
  <div class="campos"><label>Categoria<select name="kind">${types.map((v) => "<option>" + v + "</option>").join("")}</select></label><label>Título<input name="name" required maxlength="120"></label><label>Data<input name="date" type="date" value="${new Date().toISOString().slice(0, 10)}"></label></div>
@@ -278,6 +279,30 @@ export function journal() {
             draw();
           });
       }
+      const publicKind = { NPC: "Personagem", Local: "Localidade", Organização: "Facção" }[x.kind] || x.kind;
+      if (
+        ["Personagem", "Criatura", "Facção", "Localidade", "Sessão", "Acontecimento", "Item"].includes(
+          publicKind,
+        )
+      ) {
+        const found = data.registros?.find((r) => r.cardSource === x.id);
+        btn(found ? "Atualizar na campanha" : "Publicar na campanha", () => {
+          if (!confirm("Compartilhar o título e o texto visível com a campanha? O segredo fica no diário."))
+            return;
+          const record = {
+            kind: publicKind,
+            name: x.name,
+            when: x.date,
+            body: publicBody(x),
+            cardSource: x.id,
+          };
+          if (found) Object.assign(found, record);
+          else (data.registros ??= []).push({ ...record, id: uid(), qty: 1 });
+          sync();
+          draw();
+          notice("Registro atualizado na campanha.");
+        });
+      }
       btn("Editar", () => {
         fill(x);
         editing = x.id;
@@ -294,8 +319,10 @@ export function journal() {
               transmit("handout", x.name + "\n" + publicBody(x));
           });
       }
-      btn("Excluir", () => {
+      btn("Excluir", async () => {
         if (confirm("Excluir este registro?")) {
+          await cofre.keep("sessao" + suffix, data, "Lixeira");
+          if (!data.cards.includes(x)) return;
           data.cards.splice(data.cards.indexOf(x), 1);
           save();
           draw();
@@ -393,8 +420,9 @@ export function clues() {
         }
         draw();
       };
-      el.children[1].onclick = () => {
+      el.children[1].onclick = async () => {
         if (confirm("Retirar esta pista?")) {
+          await cofre.keep("sessao" + suffix, data, "Lixeira");
           first = null;
           data.clues.splice(data.clues.indexOf(x), 1);
           data.lines = data.lines.filter((p) => !p.includes(x.id));

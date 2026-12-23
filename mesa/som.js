@@ -1,7 +1,7 @@
 import { online, reference } from "./acervo-sonoro.js?v=mesa12";
 let browserAudio;
-import { $, area, notice, get, put, download } from "./base.js";
-import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=13";
+import { $, area, notice, get, put, download } from "./base.js?v=17";
+import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=17";
 // A ordem dos dez primeiros sons também define os atalhos e o protocolo da sala.
 const bank = [
   ["Chuva", "chuva", "Clima", true],
@@ -443,6 +443,7 @@ async function localSounds(enable) {
       del.disabled = true;
       try {
         await update(async () => {
+          await cofre.keep("sons-locais/"+crypto.randomUUID(),{item:track,title:track.file.name},"Lixeira")
           await put(
             "sons-locais",
             tracks.filter((t) => t !== track),

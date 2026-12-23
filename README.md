@@ -11,6 +11,45 @@ O rodapé **Créditos das ilustrações** reúne as fontes disponíveis. A nova 
 
 A Conduta usa Tinos em branco e reserva a textura de tinta para bordas e divisórias. JoJo usa Bangers nos títulos. Shadowdark usa UnifrakturCook e IM Fell English SC. As fontes e suas licenças ficam em `assets/`.
 
+## Conta, salvamento e recuperação
+
+1. Abra [Conta e nuvem](https://felipevalbonetti.github.io/hubpg/mesa.html#conta) e clique em **Conectar com ChatGPT**. Entre na conta e confirme na janela do [serviço do HubPG](https://biblioteca-hubpg.eternalflag256.chatgpt.site). Se o login interromper a conexão, clique de novo em **Conectar com ChatGPT** na mesa.
+2. Use um perfil de navegador pessoal. A autorização abrange os dados do HubPG nesse navegador, inclusive suas notas privadas. Ao desconectar, as cópias locais permanecem no aparelho. Para trocar de usuário, use outro perfil do navegador.
+3. Mantenha a aba da mesa e a janela de conexão abertas. A sincronização consulta a conta a cada 15 segundos e pode levar mais tempo em segundo plano. Antes de fechar, clique em **Sincronizar agora** e confira o horário da última sincronização. Em outro dispositivo, repita o login com a mesma conta.
+4. Perfil, campanhas locais, fichas, sessões, setores do mapa, cenas, pistas, recursos dos sistemas e rascunhos de documentos usam o espaço privado. Cada registro pode ocupar até 16 MB, incluindo imagens codificadas. Cenas e pistas são agrupadas por campanha. A biblioteca local, os tokens, os áudios particulares e as preferências de interface ficam no navegador. A autenticação da mesa usa a mesma conta do acervo público e dos links de campanha. O painel Firebase opcional é independente.
+5. Se houver edições concorrentes, escolha a versão a manter em **Conta e nuvem**. Uma cópia da outra vai para o histórico local. Reabra as fichas que já estavam em edição para ver mudanças recebidas de outro dispositivo.
+6. **Histórico** na ficha abre as versões daquele personagem. **Histórico e lixeira** exibe as cópias locais, com até 20 por item e tipo. O histórico de edição agrupa mudanças em intervalos de 20 segundos. Ao excluir ou restaurar um item sincronizado, a alteração vai para os outros aparelhos. Em coleções, a recuperação restaura o conjunto inteiro. Limpar os dados do site apaga o histórico local. Guarde também uma exportação dos dados importantes.
+
+### Salas persistentes
+
+Em **Conta e nuvem**, crie uma sala e compartilhe o código permanente. Quem usar **Pedir entrada** aguarda aprovação em **Participantes e permissões**. O administrador pode aprovar, mudar papéis e revogar acessos. Mestres e administradores podem editar o mural. Participantes aprovados podem conversar e enviar arquivos. A sala guarda as últimas 150 mensagens e até 60 arquivos de 10 MB cada em PDF, TXT, PNG, JPG ou WebP. A exclusão de um arquivo coletivo pelo autor ou administrador é definitiva.
+
+O mural, os arquivos, as permissões e a conversa continuam disponíveis com o mestre desconectado. Para jogar em tempo real, crie uma sessão em **Sala de jogo**. Na mesma aba, volte à sala persistente e use **Fixar convite da sessão ao vivo**. A conexão em tempo real tem convite e aprovação próprios. Encerra quando o anfitrião sai. A autorização da sala persistente não concede acesso aos dados privados do anfitrião.
+
+### Durante a partida
+
+- Em **Meu perfil**, defina banner, avatar, título, insígnia e biografia. Na barra da mesa, silencie os sons da interface ou ative **Modo leve**. **Modo foco** esconde a navegação até sair pelo botão ou pela tecla Esc. **Abrir janela** permite consultar uma ficha, a iniciativa ou um bloco de notas sobre o mapa. Arraste pelo cabeçalho e redimensione pelo canto.
+- Em **Campanha**, acompanhe o dano descontado dos PV e as quedas a zero. Registre mortes no combate, marque críticos manualmente e inicie ou pause o cronômetro. Em **Diário privado e cartas**, use **Publicar na campanha** em registros compatíveis. Trechos entre colchetes duplos ficam censurados e o campo de segredo é omitido. A publicação seguinte atualiza o mesmo registro.
+- Em **Mundo e tempo**, ajuste o calendário e a hora, avance os dias, consulte a fase aproximada da lua e marque locais no mapa-múndi. A reputação de facções e NPCs varia de −10 a +10.
+- Em **Cenas e NPCs**, escolha duração, câmera, trilha, efeito e instante de reprodução. Salve as cenas, ajuste a ordem e inicie a sequência. Cada navegador reproduz os efeitos ao receber a cena. Latência e bloqueio de reprodução automática podem afetar a sincronia.
+- Em **Investigar**, prepare pastas, mensagens, cofres, fechaduras, enigmas e documentos com ultravioleta, calor, rasura ou sobreposição. Use apenas senhas fictícias. O mestre libera as pistas e seu navegador valida combinações. O conteúdo desbloqueado vai apenas a quem acertou. **Permitir visões** autoriza efeitos de sanidade individuais, incluindo distorção visual e sussurros.
+- Em **Mapa**, amplie a grade até 72 × 48 casas e crie setores por coordenadas e andares positivos ou negativos. Cada setor é independente. Use a roda do mouse ou os botões de zoom e **Mover câmera** para navegar. Vídeos MP4 e WebM de até 10 MB rodam em loop enquanto o mapa está aberto no mestre. O grupo recebe quadros comprimidos com a névoa aplicada, em frequência reduzida. A iluminação é visual. Use a névoa para ocultar informações.
+- Arraste uma ficha ou toque no nome e depois na casa de destino. Edite a luz do token e sua direção. Em **Desenho, ataques e efeitos**, use ping, projéteis, magia, marcas persistentes, textos e formas. O som espacial usa a distância até o token controlado mais próximo. Ative-o no dispositivo que vai ouvir.
+- Em **Criar documento**, troque a bancada entre couro, madeira, metal e gesso. A textura da bancada fica fora do arquivo exportado.
+
+### Recursos de cada RPG
+
+Em **Sala de jogo**, salve o sistema e abra **Sistema de RPG**. Os controles guardam seus valores por mesa, sistema e personagem, separados da ficha. Os resultados e catálogos ajudam na condução da partida. Consulte o livro adotado pela mesa para regras completas.
+
+| Sistema | Ferramentas |
+| --- | --- |
+| Ordem Paranormal | Grimório, conjuração, afinidade, exposição e efeitos de sanidade opcionais |
+| A Conduta | Dossiês de ocorrências e apresentação com trechos censurados |
+| D&D 5e | Preparação e uso de magias, descansos, seleção do SRD 5.1, estimativa de encontros de 2014 e tesouros |
+| Cyberpunk RED | Mercado de exemplo, implantes, humanidade e terminal fictício de símbolos |
+| Shadowdark | Tocha de uma hora, registro de salas, encontros e acesso ao gerador de masmorras |
+| JoJo | Gráfico animado do Stand, poderes da Aura, evolução e apresentação das habilidades |
+
 ## Compartilhar uma campanha
 
 1. Em **Campanhas**, escolha a campanha em modo mestre. Em **Editar campanha** você pode incluir uma capa JPG, PNG ou WebP. Salve as alterações.
@@ -34,16 +73,16 @@ O compartilhamento é manual e funciona sem Firebase. O link de leitura não dá
 
 Abra [Mesa](https://felipevalbonetti.github.io/hubpg/mesa.html) ou **Abrir mesa da campanha**. Cada campanha guarda sua sessão por ID, separada da mesa avulsa. Trocar o sistema muda as ferramentas de preparação. Os arquivos da biblioteca e a galeria de tokens são compartilhados entre suas mesas neste navegador.
 
-1. Em **Conta e nuvem**, conecte sua conta do [Puter](https://docs.puter.com/). Escolha uma ficha e use **Salvar nova versão**. Cada versão é um arquivo separado no espaço do usuário, incluindo retrato e anotações. A recuperação cria outra ficha local. O SDK externo só é solicitado ao conectar. Sair da conta ou excluir uma versão não apaga as cópias locais. As cópias são manuais e apenas de fichas. O admin das campanhas públicas continua separado.
+1. Em **Conta e nuvem**, use **Acessar cópias antigas no Puter** para conectar sua conta do [Puter](https://docs.puter.com/). Escolha uma ficha e use **Salvar nova versão**. Cada versão é um arquivo separado no espaço do usuário, incluindo retrato e anotações. A recuperação cria outra ficha local. O SDK externo só é solicitado ao conectar. Sair da conta ou excluir uma versão não apaga as cópias locais. As cópias são manuais e apenas de fichas. O admin das campanhas públicas continua separado.
 2. Em **Sala de jogo**, salve o nome e o sistema, prepare o mapa e confira o histórico público antes de convidar o grupo. O mestre cria a sala, copia o convite e aprova cada entrada. Jogadores podem enviar uma cópia da ficha sem o retrato, mandar mensagens, rolar dados e mover peças atribuídas a eles. Espectadores acompanham em modo leitura. As mensagens diretas passam pelo mestre. Nomes de sala são apelidos e não comprovam identidade.
 3. Em **Combate**, o mestre define os combatentes e ajusta os dados da iniciativa conforme a mesa. É possível informar o valor final para substituir a rolagem. Dano usa sinal negativo e cura usa positivo. O histórico guarda até 100 rolagens no navegador do mestre, que também controla o relógio de tensão e a tocha. Os resultados são calculados no navegador de quem rolou.
 4. Em **Biblioteca**, qualquer pessoa pode ler documentos públicos sem entrar. Para adicionar um PDF ou TXT, escolha Público ou Privado antes de salvar. Filtre por título, anotação, favoritos ou sistema. O leitor de PDFs depende do navegador, que também pode oferecer pesquisa dentro do documento. Use o marcador para retomar uma página.
 5. Em **Oficina de tokens**, escolha um retrato e arraste a imagem. O recorte de fundo por cor funciona melhor com fundos uniformes. Guarde uma peça no navegador, exporte PNG ou ajuste articulações, malha, brilho e balanço para exportar um ciclo em WebM onde houver suporte.
-6. Em **Mapa**, use a grade de 24 × 16, desenhe paredes, coloque objetos e arraste a ferramenta para pintar. A masmorra substitui o mapa atual após confirmação. Para esconder uma área, use a névoa. A escuridão é visual. A sala recebe uma versão achatada do mapa com a névoa aplicada e as peças visíveis. Coloque tokens estáticos, escolha o controlador e use **Mover peça** com um toque na origem e outro no destino.
+6. Em **Mapa**, use a grade inicial de 24 × 16, desenhe paredes, coloque objetos e arraste a ferramenta para pintar. A masmorra substitui o mapa atual após confirmação. Para esconder uma área, use a névoa. A escuridão é visual. A sala recebe uma versão achatada do mapa com a névoa aplicada e as peças visíveis. Coloque tokens estáticos, escolha o controlador e use **Mover peça** com um toque na origem e outro no destino.
 7. Em **Som e voz**, busque entre 87 sons, combine ambientes e ajuste os volumes individuais. Busque por **tiros** para ver os sete efeitos de disparo. As teclas de 1 a 9 e 0 acionam os dez primeiros. Em **Buscar mais sons online**, procure gravações no Wikimedia Commons, ouça a prévia e salve uma cópia com o link de autoria e licença. Confira os termos de cada faixa antes de publicar uma gravação. Em **Meus sons**, importe arquivos de áudio autorizados de até 40 MB. Eles ficam no dispositivo e entram nas gravações se estiverem tocando. O compartilhamento ao vivo usa apenas os sons da galeria. Há 13 opções de voz, incluindo a natural. Consulte os [créditos das trilhas e efeitos](assets/sons/creditos.txt). Os participantes precisam abrir essa seção e aceitar o áudio. Grave com fones e envie clipes curtos pelo rádio. A saída é local, sem criação de um dispositivo virtual de áudio.
-8. **Diário e cartas** inclui o gerador de NPC, a linha do tempo e campos por sistema. Use [[texto]] para censurar trechos de descrições ao exportar uma carta ou revelá-la. O botão **Nova cena** repõe usos de habilidades e poderes de Aura. O **Mural de pistas** é privado. Em **Criar sistema**, os modelos locais usam somas, subtrações e multiplicações de valores numéricos. Não se executam expressões JavaScript do jogador.
+8. **Campanha → Diário privado e cartas** inclui o gerador de NPC, a linha do tempo e campos por sistema. Use [[texto]] para censurar trechos de descrições ao exportar uma carta ou revelá-la. O botão **Nova cena** repõe usos de habilidades e poderes de Aura. O **Mural de pistas** é privado. Em **Criar sistema**, os modelos locais usam somas, subtrações e multiplicações de valores numéricos. Não se executam expressões JavaScript do jogador.
 
-As salas usam PeerJS 1.5.5 (licença MIT em `assets/vendor`) e o servidor público de sinalização da PeerJS. As conexões WebRTC podem expor o IP aos pares e dependem da rede e da disponibilidade do serviço. A sala termina ao fechar a aba do mestre. A aplicação não possui um servidor de chat ou de mídia próprio. Mapas, arquivos locais, rascunhos, diário, mural e galeria ficam no IndexedDB. Limpar o armazenamento do site apaga dados locais.
+As sessões ao vivo usam PeerJS 1.5.5 (licença MIT em `assets/vendor`) e o servidor público de sinalização da PeerJS. As conexões WebRTC podem expor o IP aos pares e dependem da rede e da disponibilidade do serviço. A transmissão ao vivo termina ao fechar a aba do mestre. Mapas, arquivos locais, rascunhos, diário, mural e galeria ficam no IndexedDB. Limpar o armazenamento do site apaga dados locais.
 
 ### Biblioteca e criação de documentos
 

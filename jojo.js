@@ -62,11 +62,11 @@
       const a=i*Math.PI/3;
       return [420+Math.sin(a)*r,302-Math.cos(a)*r];
     }
-    function desenhar() {
+    function desenhar(fator=1) {
       const c=canvas.getContext("2d");
       if (!c) return;
       c.clearRect(0,0,840,604);
-      const pontos=eixos.map((e,i)=>ponto(i,raio(f.escolhas[e.id])*42));
+      const pontos=eixos.map((e,i)=>ponto(i,raio(f.escolhas[e.id])*42*fator));
       c.lineWidth=2;
       c.strokeStyle="#795b88";
       for (let j=1;j<=5;j++) {
@@ -114,12 +114,24 @@
       select.value=f.escolhas[e.id]||"";
       select.addEventListener("change",()=>{
         f.escolhas[e.id]=select.value;
-        desenhar(); salvar();
+        animarRadar(); salvar();
       });
       campo.append(label,select); notas.append(campo);
     }
     grade.append(canvas,notas); b.append(grade);
-    desenhar();
+    let quadro;
+    function animarRadar() {
+      cancelAnimationFrame(quadro);
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return desenhar();
+      const inicio = performance.now();
+      function step(t) {
+        const n = Math.min(1,Math.max(0,(t-inicio)/480));
+        desenhar(1-Math.pow(1-n,3));
+        if (n<1 && canvas.isConnected) quadro=requestAnimationFrame(step);
+      }
+      quadro=requestAnimationFrame(step);
+    }
+    animarRadar();
     return b;
   }
 

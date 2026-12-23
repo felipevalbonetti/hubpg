@@ -1,6 +1,6 @@
-import { $, area, notice, sheets, sheetOptions, escape as e, load, uid, systems } from "./base.js";
+import { $, area, notice, sheets, sheetOptions, escape as e, load, uid, systems } from "./base.js?v=17";
 let service;
-export function account() {
+export function legacy() {
   area.innerHTML = `<article class="arte"><h2>Suas fichas na nuvem</h2>
  <p>Crie uma conta ou entre pelo Puter. Escolha quais fichas guardar e recupere uma cópia em outro navegador.</p>
  <button id="conectar" class="btn">Conectar ao Puter</button></article>

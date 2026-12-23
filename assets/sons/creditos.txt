@@ -60,6 +60,7 @@ Fogueira • Fire Crackling, AntumDeluge (CC0).
 https://opengameart.org/content/fire-crackling
 
 Interferência • Efeito gerado no HubPG com Web Audio.
+Sussurros • Efeito original de respiração e vozes indistintas criado com o Sound da OpenAI para o HubPG.
 
 CC0 https://creativecommons.org/publicdomain/zero/1.0/
 CC BY 3.0 https://creativecommons.org/licenses/by/3.0/

@@ -11,7 +11,7 @@ import {
   download,
   readFile,
   image,
-} from "./base.js";
+} from "./base.js?v=17";
 let raf,
   recorder,
   source,
@@ -323,8 +323,9 @@ export async function tokens() {
         e(t.name) +
         '</b><button class="mini">Baixar</button><button class="mini">Excluir</button>';
       d.querySelector("button").onclick = async () => download(await get(t.id), "token.png");
-      d.lastChild.onclick = () => {
+      d.lastChild.onclick = async () => {
         if (confirm("Remover este token da galeria?")) {
+          await cofre.keep("tokens/"+t.id,{item:t,original:await get(t.id),title:t.name},"Lixeira")
           list.splice(list.indexOf(t), 1);
           put("tokens", list);
           remove(t.id);

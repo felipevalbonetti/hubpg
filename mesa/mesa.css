@@ -507,3 +507,65 @@ body[data-pagina=mesa] {--raio:10px}
 #area .arte :is(h2,small,label,summary,p){text-shadow:0 2px 5px #000}
 #trilhas a:focus-visible,.toolRow button:focus-visible{outline:2px solid var(--ouro);outline-offset:-2px}
 @media(max-width:660px){#fold{grid-column:1/-1}.palco.folded aside{margin:0}#trilhas .toolRow button{min-width:32px}}
+/* Mesa, consulta e foco */
+#dock{margin:-6px 0 24px;gap:7px}
+#dock .mini{padding:7px 12px;font-size:.86rem;border-radius:18px;background:var(--painel)}
+#dock button[aria-pressed=true],#dock #focusMode{border-color:#b3824b;color:var(--ouro)}
+body.focado :is(.portal,.palco>aside,#cabeca,.rodape,#dock>button:nth-child(n+3)){display:none}
+.focado .palco{width:96%;grid-template-columns:minmax(0,1fr);padding-top:18px}
+.focado #dock{position:sticky;top:0;z-index:9;padding:8px 0;background:#101013ed}
+.flutuante{position:fixed;left:6vw;top:14vh;width:min(460px,92vw);max-width:98vw;height:min(540px,76dvh);max-height:92dvh;min-width:240px;resize:both;overflow:auto;background:#17171e;border:1px solid #725236;border-radius:14px;box-shadow:0 15px 60px #000d;display:flex;flex-direction:column}
+.flutuante>header{display:flex;align-items:center;justify-content:space-between;touch-action:none;cursor:grab;user-select:none;background:#30251e;color:#ffd094;padding:9px 14px}
+.flutuante>div{display:flex;flex:1;flex-direction:column;padding:9px;gap:8px;min-height:0}
+.janela-corpo{flex:1;overflow:auto}
+.janela-corpo iframe{display:block;border:0;width:100%;height:100%}
+#profileCover{width:100%;height:clamp(110px,20vw,235px);object-fit:cover;border-radius:12px}
+#profileCard>strong,.numeros strong,#events,#roomLog b{color:#ffcb87}
+#profileCard>p,#cloudRoom p,.vault p{white-space:pre-wrap}
+#profileCard .linha{justify-content:flex-start}
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));gap:8px}
+.numeros div{background:#111116;padding:13px;border-radius:10px}
+.numeros strong{display:block;font-size:1.34rem}
+#persistent,#cloudRoom,#copies,#roomFiles,#conflicts{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+#roomLog,#copies{max-height:350px;overflow:auto}
+#worldMap{position:relative;display:grid;place-items:center;cursor:crosshair;border:2px solid #b68d58;background:linear-gradient(#20131b99,#20131b60),var(--bancada,url(../assets/materiais/brown_leather.webp)) center/cover;border-radius:10px}
+#worldMap span{font-size:104px;padding:15% 0;color:#f4d39c6b}
+#worldMap img{width:100%;display:block}
+#worldMap button{position:absolute;transform:translate(-50%,-50%);background:#211420;color:#ffde91;border:2px solid #ffe7ad;border-radius:50%;width:28px;height:28px;box-shadow:0 2px 8px #0009;cursor:pointer}
+#pc{display:grid;grid-template-columns:minmax(150px,32%) minmax(0,1fr);background:#0c181b;border:1px solid #336562;border-radius:12px;color:#8ce9d6;padding:14px;min-height:290px;gap:12px}
+#folders{display:flex;flex-direction:column;gap:15px;border-right:1px solid #305853;padding-right:10px}
+#folders .mini{display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;margin:7px 0}
+#inspector{padding:10px;display:grid;gap:18px;align-content:start}
+#inspector small,#inspector h3{color:#a6eee0}
+.tileGrid{display:grid;grid-template-columns:repeat(3,1fr);width:min(100%,300px);gap:4px}
+.tileGrid button{aspect-ratio:1;font-size:1.3rem;text-shadow:0 2px 5px black}
+.vault{width:min(680px,96vw)}
+.cluePage{position:relative;min-height:310px;isolation:isolate;margin-block:16px;padding:28px;font:18px/1.6 Tinos,serif;color:#28221a;background:#f5ebd7}
+.cluePage.uv{background:#2e155b;color:#e6ddff;text-shadow:0 0 9px #b999ff}
+.cluePage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.cluePage img{display:block;width:100%;margin-bottom:16px}
+.delirio{position:fixed;inset:0;z-index:8000;pointer-events:none;background:radial-gradient(ellipse,transparent 46%,#3414269e);animation:delirio 6.5s both}
+.delirio[data-level="3"] i{position:absolute;bottom:0;right:4%;width:25%;height:68%;background:radial-gradient(ellipse 16% 16% at 50% 18%,#02030a 70%,transparent),radial-gradient(ellipse 43% 61% at 50% 83%,#02030a 65%,transparent);filter:blur(12px)}
+@keyframes delirio{0%,100%{opacity:0}38%,70%{opacity:.7;backdrop-filter:blur(1px) hue-rotate(-18deg)}}
+.radarAura{max-height:290px;width:100%}
+.pulseAura{transform-origin:160px 130px;animation:aura .85s ease-out}
+@keyframes aura{from{transform:scale(.1);opacity:0}}
+.scene img{transform-origin:center}
+.scene{overflow:hidden}
+.scene .exit{z-index:2}
+#surface{position:relative;transform-origin:center center;touch-action:none}
+.tabuleiro{background:radial-gradient(#4e434b 1px,transparent 1px) 0 0/18px 18px,#120f16;touch-action:none}
+#strike{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#artTools .regua input[type=color]{min-height:42px;padding:2px}
+#area details#dragCards .botoes{padding-top:12px}
+#dragCards button{cursor:grab}
+#area .regua select{flex:0 1 auto;max-width:100%}
+#area .regua input{flex:0 0 76px}
+#area #studio {background:linear-gradient(135deg,#25201f,#14151b 55%);padding:clamp(12px,2vw,24px)}
+#studio .desk{border:1px solid #88643f;border-radius:12px;padding:clamp(26px,4vw,54px) 6%;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 34% 18%,#ffdb9f43,transparent 60%,#190c0ba1),url(../assets/materiais/plywood.webp) center/cover;box-shadow:inset 0 0 36px #10090ac9}
+#studio .desk::before{content:"";position:absolute;inset:7% 8%;z-index:-1;background:linear-gradient(140deg,#47352a4d,#1d0e1188),var(--bancada,url(../assets/materiais/brown_leather.webp)) center/cover;box-shadow:0 7px 12px #160b09ad;outline:1px dashed #c8a074;outline-offset:-7px;border-radius:8px;transform:rotate(-3deg)}
+#studio .desk canvas{filter:drop-shadow(3px 9px 7px #1e0e0a98);box-shadow:none}
+#studio .toolsDoc{padding:15px;background:#121217;border:1px solid #464043;border-radius:12px;align-content:start}
+.leve .delirio,.leve .pulseAura,.leve .scene img{animation:none;backdrop-filter:none}
+@media(prefers-reduced-motion:reduce){.pulseAura,.delirio{animation:none}}
+@media(max-width:650px){#pc{grid-template-columns:minmax(0,1fr)}#folders{border:none}.flutuante{left:4vw}#dock .mini{font-size:.8rem;padding:6px 8px}.scene.speaker[open]{grid-template-columns:1fr}.speaker .frame{grid-column:1}.speaker img{width:100%}.scene .frame{min-width:0}}

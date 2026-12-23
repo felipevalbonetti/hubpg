@@ -128,10 +128,14 @@
       atualizarSeletor();
       return;
     }
+    if (f.atualizado && lista.some(x => x.id === f.id && x.atualizado !== f.atualizado)) {
+      setStatus("Outra aba ou aparelho alterou a ficha. Exporte o JSON antes de recarregar para preservar sua edição.");
+      return;
+    }
     var anterior = f.atualizado;
     f.atualizado = new Date().toISOString();
     for (var i = 0; i < lista.length; i++) {
-      if (lista[i].id === f.id) { lista[i] = f; achou = true; break; }
+      if (lista[i].id === f.id) { cofre.keep("ficha/"+f.id,lista[i]).catch(()=>setStatus("Sem espaço para o histórico.")); lista[i] = f; achou = true; break; }
     }
     if (!achou) lista.push(f);
     if (gravarFichas(lista)) {
@@ -899,12 +903,13 @@
     }
     ferr.appendChild(botao("Imprimir", "btn btn-claro", function () { window.print(); }));
 
-    excluir = botao("Excluir ficha", "btn btn-claro excluir", function () {
-      if (!HubPGExcluirFicha(f)) return;
+    excluir = botao("Excluir ficha", "btn btn-claro excluir", async function () {
+      if (!(await HubPGExcluirFicha(f))) return;
       novaFicha(); atualizarSeletor(); atualizarEndereco(""); render();
       setStatus("Ficha excluída deste navegador.");
     });
     ferr.appendChild(excluir);
+    ferr.appendChild(botao("Histórico", "btn btn-claro",()=>{location.href="mesa.html?historico="+encodeURIComponent(f.id)+"#conta"}));
     statusEl = el("span", "status-salvo", "Nada salvo ainda.");
     statusEl.setAttribute("role", "status");
     ferr.appendChild(statusEl);

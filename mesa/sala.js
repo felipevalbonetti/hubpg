@@ -15,7 +15,7 @@ import {
   form,
   textDialog,
   options,
-} from "./base.js";
+} from "./base.js?v=17";
 
 const clients = new Map();
 let peer,
@@ -64,6 +64,8 @@ export const view = () => remote || (gm() ? data : snapshot());
 export const spectator = () => me.role === "watch";
 export const mine = (id) => id === me.id;
 export const roomOpen = () => active;
+export const liveInvite = () =>
+  gm() && active && peer?.id ? location.href.split(/[?#]/)[0] + "?sala=" + peer.id.slice(6) : "";
 export const update = (type = "refresh", detail) =>
   window.dispatchEvent(new CustomEvent("mesa-" + type, { detail }));
 const publicPerson = ({ id, name, role }) => ({ id, name, role });
@@ -85,6 +87,8 @@ function snapshot() {
     torch,
     log: log.filter((x) => !x.secret),
     registros: publicRecords(),
+    stats: data.stats,
+    world: data.world,
     members: [me, ...clients.values()].map(publicPerson),
   };
 }
@@ -186,6 +190,7 @@ function dispatch(c, msg) {
     );
     notice("Rolagem secreta de " + c.name + " no histórico de combate.");
   }
+  if (msg.type === "solve") update("solve", { id: c.id, answer: msg.value, name: c.name });
   if (msg.type === "move") update("move", { owner: c.id, move: msg.value });
   if (msg.type === "sheet" && typeof msg.value === "string") {
     c.sheet = msg.value.slice(0, 80000);
@@ -222,7 +227,8 @@ function receive(c, raw) {
     }
     if (msg.type === "radio" && validAudio(msg.value)) update("radio", msg);
     if (msg.type === "chat") chat(msg);
-    if (["board", "sound", "handout", "scene"].includes(msg.type)) update(msg.type, msg.value);
+    if (["board", "sound", "handout", "scene", "case", "solved", "vision", "strike"].includes(msg.type))
+      update(msg.type, msg.value);
     return;
   }
   if (!clients.has(c.peer)) {
@@ -359,7 +365,7 @@ export function room() {
  <form id="lobby"><div class="campos"><label>Seu nome<input name="name" maxlength="32" required placeholder="Apelido"></label>
  <label>Participar como<select name="role">${options({ gm: "Mestre", player: "Jogador", watch: "Espectador" }, gm() ? "gm" : "player")}</select></label>
  <label id="invite">Código da sala<input name="code" value="${e(code)}" pattern="[0-9a-f]{16}" maxlength="16"></label></div>
- <button class="btn" id="open"></button></form></article>
+ <button class="btn" id="open"></button></form><a class="mini" href="#conta">Salas persistentes e arquivos do grupo</a></article>
  <article><h3>Conexão entre participantes</h3><p>Ao abrir ou entrar, o PeerJS ajuda a conectar os navegadores via WebRTC. A conexão pode revelar seu IP aos demais. Use com pessoas de confiança. O mestre aprova cada entrada e precisa manter a aba aberta. Mapas, combatentes e histórico público serão compartilhados. Algumas redes bloqueiam a conexão.</p></article></section>
  <div id="live"></div>
  <article id="config"><h2>Preparar a sessão</h2><form id="settings"><div class="campos"><label>Campanha<input name="title" required maxlength="64" value="${e(data.title)}"></label><label>Sistema<select name="system">${sysOptions(data.system)}</select></label></div>
@@ -476,3 +482,7 @@ function drawChat() {
 }
 window.addEventListener("mesa-chat", drawChat);
 export const players = () => snapshot().members.filter((m) => m.role === "player");
+export function direct(id, type, value) {
+  if (!gm() || !active) return;
+  send(clients.get(id)?.conn, { type, value });
+}

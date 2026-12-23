@@ -16,7 +16,7 @@ import {
   readFile,
   suffix,
   uid,
-} from "./base.js";
+} from "./base.js?v=17";
 import { loadMaterials } from "./materiais.js?v=mesa12";
 import { themes, formats, medieval, catalogFor, model, marks, decorate, finish } from "./modelos.js?v=mesa12";
 const W = 794;
@@ -356,7 +356,7 @@ export async function documents() {
  <div id="shelfDoc"></div></details>
  <div class="docGrid">
  <div class="previewDoc">
- <div class="linha"><small id="formatDoc"></small><div class="botoes"><button class="mini" id="undo">Desfazer</button><button class="mini" id="redo">Refazer</button></div></div>
+ <div class="linha"><small id="formatDoc"></small><label>Bancada<select id="materialDesk"><option value="brown_leather">Couro</option><option value="metal_plate">Metal</option><option value="plywood">Madeira</option><option value="grey_plaster_02">Gesso</option></select></label><div class="botoes"><button class="mini" id="undo">Desfazer</button><button class="mini" id="redo">Refazer</button></div></div>
  <div class="desk"><canvas width="1588" height="2246" aria-label="Documento A4. Selecione e arraste os elementos ou use o menu de camadas."></canvas></div>
  <small id="savedDoc">Arraste os elementos para posicionar. Rascunhos privados neste navegador.</small>
  <div class="botoes"><button class="btn" id="asPDF">Baixar PDF</button><button class="mini" id="asPNG">PNG</button><button class="mini" id="asBook">Guardar na biblioteca</button><button class="mini" id="creditsDoc" hidden>Baixar créditos</button></div>
@@ -378,6 +378,13 @@ export async function documents() {
  <label>Acabamento<select id="markDoc">${options(marks)}</select></label><label>Desgaste<input id="age" type="range"></label>
  <label class="botoes"><input type="checkbox" id="frame"> Moldura</label>
  </details></div></div></article>`;
+  const material = $("#materialDesk");
+  material.value = localStorage.getItem("hubpg-bancada") || "brown_leather";
+  material.onchange = () => {
+    $("#studio").style.setProperty("--bancada", "url(" + new URL("assets/materiais/" + material.value + ".webp", document.baseURI).href + ")");
+    localStorage.setItem("hubpg-bancada", material.value);
+  };
+  material.onchange();
   const canvas = $("#studio .desk canvas"),
     status = $("#savedDoc");
   function draw(target = canvas) {
@@ -554,9 +561,11 @@ export async function documents() {
     if (doc) openDoc(doc);
   };
   $("#saveDoc").onclick = save;
-  $("#delDoc").onclick = () => {
-    if (!confirm("Excluir o rascunho “" + d.title + "” deste navegador?")) return;
+  $("#delDoc").onclick = async () => {
+    if (!confirm("Mover o rascunho “" + d.title + "” para a lixeira local? A exclusão também será sincronizada se a conta estiver conectada.")) return;
+    await cofre.keep("doc/"+d.id,d,"Lixeira");
     drafts = drafts.filter((v) => v.id !== d.id);
+    await put(key,drafts);
     openDoc(drafts[0] || template("white"));
   };
   for (const btn of area.querySelectorAll("[data-new]"))

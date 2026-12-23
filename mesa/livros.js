@@ -1,4 +1,4 @@
-import { $, area, notice, get, put, remove, uid, escape as e, sysOptions, systems, form } from "./base.js";
+import { $, area, notice, get, put, remove, uid, escape as e, sysOptions, systems, form } from "./base.js?v=17";
 const server = "https://biblioteca-hubpg.eternalflag256.chatgpt.site";
 const models = [
   {
@@ -198,6 +198,7 @@ export async function library() {
             )
           )
             return;
+          await cofre.keep("livros/"+b.id,{item:b, original:await get(b.id),title:b.title},"Lixeira")
           closeReader();
           books.splice(books.indexOf(b), 1);
           await put("livros", books);
@@ -225,9 +226,13 @@ export async function library() {
       } else blob = await get(b.id);
       if (signal.aborted || n !== seq) return;
       currentUrl = URL.createObjectURL(blob);
+      window.hubInterface?.("bookOpen");
       const target = $("#reader");
       target.innerHTML = `<article><div class="linha"><h2>${e(b.title)}</h2><button class="mini" id="closeBook">Fechar</button></div><div class="botoes"><label id="mark">Marcador de página<input id="page" type="number" min="1" value="${b.page}"></label><button class="mini" id="go">Ir para página</button><a target="_blank" rel="noopener" class="mini" href="${currentUrl}">Abrir em outra aba</a></div><label>Anotações privadas<textarea id="annotation">${e(b.note)}</textarea></label><div id="book"></div></article>`;
-      $("#closeBook").onclick = closeReader;
+      $("#closeBook").onclick = () => {
+        window.hubInterface?.("bookClose");
+        closeReader();
+      };
       $("#annotation").oninput = (ev) => {
         b.note = ev.target.value;
         persist(b);
@@ -244,7 +249,10 @@ export async function library() {
         $("#book").append(pre);
         pre.textContent = await blob.text();
       } else {
-        $("#go").onclick = go;
+        $("#go").onclick = () => {
+          window.hubInterface?.("bookFlip2");
+          go();
+        };
         go();
       }
       target.scrollIntoView();

@@ -202,8 +202,8 @@ import {publish,shared} from "./partilha.js?v=14";
         var excluir = el("button", "excluir", "Excluir ficha");
         excluir.type = "button";
         excluir.setAttribute("aria-label", "Excluir ficha de " + link.querySelector("strong").textContent);
-        excluir.addEventListener("click", function () {
-          if (HubPGExcluirFicha(f)) mostrarFichas();
+        excluir.addEventListener("click", async function () {
+          if (await HubPGExcluirFicha(f)) mostrarFichas();
         });
         item.append(link, excluir);
         salvas.appendChild(item);
