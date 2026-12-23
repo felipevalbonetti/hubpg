@@ -12,18 +12,18 @@ import {
   download,
   image,
   pick,
-  escape as e,
 } from "./base.js";
-import { gm, players, request, transmit, mine, roomOpen } from "./sala.js?v=acervo9";
-const W = 24,
-  H = 16,
-  S = 40;
+import { gm, players, request, individual, mine, roomOpen } from "./sala.js?v=13";
+import { W, H, S, clearLine, vision, ruler, animate } from "./visao.js";
+let measure, restartWeather;
 const types = {
   move: "Mover peça",
   place: "Colocar token",
   floor: "Piso",
   wall: "Parede",
-  door: "Porta",
+  door: "Porta · abrir / fechar",
+  locked: "Porta · trancar / destrancar",
+  edit: "Editar token",
   wood: "Móvel",
   grass: "Grama",
   water: "Água",
@@ -39,11 +39,22 @@ const colors = {
   floor: "#76665c",
   wall: "#27242a",
   door: "#a97341",
+  locked: "#842e30",
+  opened: "#37765f",
   wood: "#644434",
   water: "#295571",
   grass: "#47583e",
 };
-const icons = { door: "▥", wood: "▰", torch: "☀", trap: "▲", chest: "▣", enemy: "☠" };
+const icons = {
+  door: "▥",
+  locked: "×",
+  opened: "↔",
+  wood: "▰",
+  torch: "☀",
+  trap: "▲",
+  chest: "▣",
+  enemy: "☠",
+};
 const board = (await get("tabuleiro" + suffix)) || {
   tiles: {},
   fog: {},
@@ -71,7 +82,7 @@ function ready(src) {
   return imgs.get(src);
 }
 const visible = (p) => !board.fog[p.pos];
-function scenery(ctx, master) {
+function scenery(ctx, master, mask) {
   ctx.fillStyle = "#403740";
   ctx.fillRect(0, 0, W * S, H * S);
   const bg = ready(board.bg);
@@ -120,7 +131,8 @@ function scenery(ctx, master) {
       }
     ctx.drawImage(shade, 0, 0);
   }
-  for (const i of Object.keys(board.fog)) {
+  for (let i = 0; i < W * H; i++) {
+    if (master ? !board.fog[i] : mask.has(i)) continue;
     ctx.fillStyle = master ? "#0d091989" : "#0e0c15";
     ctx.fillRect((i % W) * S, Math.floor(i / W) * S, S, S);
   }
@@ -153,19 +165,43 @@ function draw() {
       ctx.textAlign = "center";
       ctx.fillText(p.name.slice(0, 2), x, y + 6);
     }
+    if (p.max > 0) {
+      ctx.fillStyle = "#210d0d";
+      ctx.fillRect(x - 18, y + 13, 36, 6);
+      ctx.fillStyle = p.hp / p.max > 0.33 ? "#70de97" : "#fc5c54";
+      ctx.fillRect(x - 17, y + 14, (34 * p.hp) / p.max, 4);
+    }
+    if (p.condition) {
+      ctx.fillStyle = "#431222";
+      ctx.fillRect(x - 20, y - 20, 40, 13);
+      ctx.font = "bold 11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffd3cf";
+      ctx.fillText(p.condition.slice(0, 6), x, y - 10, 39);
+    }
     if (gm() && !visible(p)) {
       ctx.fillStyle = "#17111cb0";
       ctx.fillRect(x - 19, y - 19, 38, 38);
     }
   }
+  if (measure) $("#hint").textContent = ruler(ctx, measure, Math.max(0.1, Number($("#meters").value) || 1.5));
 }
 function publish() {
   if (!gm() || !roomOpen()) return;
   const c = document.createElement("canvas");
   c.width = W * S;
   c.height = H * S;
-  scenery(c.getContext("2d"), false);
-  transmit("board", { bg: c.toDataURL("image/webp", 0.82), pieces: board.pieces.filter(visible) });
+  const snapshot = (owner) => {
+    const mask = vision(board, owner);
+    scenery(c.getContext("2d"), false, mask);
+    return {
+      bg: c.toDataURL("image/webp", 0.88),
+      pieces: board.pieces.filter((p) => mask.has(p.pos)),
+      weather: board.weather,
+    };
+  };
+  let common;
+  individual((id) => (board.individual ? snapshot(id) : (common ??= snapshot(id))));
 }
 function schedule() {
   clearTimeout(sendTimer);
@@ -179,12 +215,14 @@ function changed() {
 window.addEventListener("mesa-joined", schedule);
 window.addEventListener("mesa-exit", () => {
   remote = null;
+  restartWeather?.();
   chosen = null;
   imgs.clear();
 });
 window.addEventListener("mesa-board", ({ detail: b }) => {
   if (gm() || !Array.isArray(b?.pieces)) return;
   remote = b;
+  restartWeather?.();
   imgs.clear();
   draw();
 });
@@ -196,8 +234,9 @@ window.addEventListener("mesa-move", ({ detail: { owner, move } }) => {
     Number.isInteger(move.pos) &&
     move.pos >= 0 &&
     move.pos < W * H &&
-    !board.fog[move.pos] &&
-    board.tiles[move.pos] !== "wall"
+    vision(board, owner).has(move.pos) &&
+    !board.pieces.some((other) => other !== p && other.pos === move.pos) &&
+    clearLine(board, p.pos, move.pos)
   ) {
     p.pos = move.pos;
     changed();
@@ -237,22 +276,59 @@ function dungeon() {
 export async function mapPage() {
   const tokens = (await get("tokens")) || [];
   if (location.hash !== "#mapa") return;
+  measure = null;
+  chosen = null;
   area.innerHTML = `<article>${
     gm()
       ? `<div class="campos"><label>Ferramenta<select id="tool">${options(types)}</select></label><label>Peça<select id="piece">${options({ "": "Iniciais", ...Object.fromEntries(tokens.map((t) => [t.id, t.name])) })}</select></label>
- <label>Nome<input id="pieceName" maxlength="25" placeholder="NPC"></label><label>Controlado por<select id="owner"></select></label></div>`
+ <label>Nome<input id="pieceName" maxlength="25" placeholder="NPC"></label><label>Controlado por<select id="owner"></select></label></div>
+ <div class="campos" id="stats" hidden><label>Vida<input type="number" min="0" value="10" id="life"></label><label>Máxima<input type="number" min="1" value="10" id="maximum"></label><label>Condição<input id="condition" maxlength="36" placeholder="Ex. envenenado"></label><button class="mini" id="savePiece" hidden>Salvar token</button></div>`
       : ""
   }
- <canvas id="board" width="960" height="640" aria-label="Mapa de 24 por 16 casas"></canvas>
- <p id="hint">Selecione uma peça e toque na casa de destino. ${gm() ? "As casas escuras ficam ocultas dos jogadores. A borracha remove a peça ou o terreno." : "A borda dourada indica as suas peças."}</p>
+ <div class="regua"><select id="measure" aria-label="Medição">${options({ off: "Sem medição", line: "Distância", area: "Área circular", cone: "Cone de 60°", square: "Retângulo" })}</select><input aria-label="Metros por casa" id="meters" type="number" value="1.5" step=".1" min=".1"> m por casa</div>
+ <p id="hint" aria-live="polite">Selecione uma peça e toque no destino.</p>
+ <div class="tabuleiro"><canvas id="board" width="960" height="640" aria-label="Mapa de 24 por 16 casas"></canvas>
+ <canvas id="clima" width="960" height="640" aria-hidden="true"></canvas></div>
+ <p>${gm() ? "A névoa usa a posição dos tokens atribuídos aos jogadores. Sem token na visão individual, a tela fica escura. Paredes e portas fechadas bloqueiam a visão automática. Use Porta na mesma casa para mudar o estado. A névoa manual prevalece." : "A borda dourada indica as suas peças. Peça ao mestre para abrir portas e atribuir um token se o mapa estiver escuro."} Para medir, escolha o formato e arraste no mapa.</p>
  ${
    gm()
-     ? `<details open><summary>Mapa e iluminação</summary><div class="campos"><label>Imagem do mapa${readFile}</label><label>Escuridão<input type="range" min="0" max="98" id="dark" value="${board.night}"></label><label class="botoes"><input type="checkbox" id="grid" ${board.grid ? "checked" : ""}> Grade</label></div>
+     ? `<details open><summary>Mapa e iluminação</summary><div class="campos">
+ <label>Névoa de guerra<select id="vision">${options({ manual: "Manual", party: "Visão do grupo", individual: "Visão individual" }, board.individual ? "individual" : board.party ? "party" : "manual")}</select></label>
+ <label>Raio em casas<input id="radius" type="number" min="1" max="30" value="${board.radius || 8}"></label>
+ <label>Clima<select id="weather">${options({ off: "Sem efeito", rain: "Chuva", fire: "Fogo", smoke: "Fumaça", snow: "Neve" }, board.weather)}</select></label></div><div class="campos"><label>Imagem do mapa${readFile}</label><label>Escuridão<input type="range" min="0" max="98" id="dark" value="${board.night}"></label><label class="botoes"><input type="checkbox" id="grid" ${board.grid ? "checked" : ""}> Grade</label></div>
  <div class="botoes"><button class="btn" id="generate">Gerar masmorra</button><button class="mini" id="hide">Ocultar tudo</button><button class="mini" id="show">Revelar tudo</button><button class="mini" id="clear">Limpar mapa</button><button class="mini" id="export">Baixar vista do mestre</button></div></details>`
      : ""
  }</article>`;
   const c = $("#board");
+  restartWeather = animate($("#clima"), () => {
+    const v = (gm() ? board : remote)?.weather;
+    return v !== "off" ? v : null;
+  });
+  restartWeather();
   updateOwners();
+  $("#measure").onchange = () => {
+    measure = null;
+    chosen = null;
+    draw();
+    $("#hint").textContent =
+      $("#measure").value === "off"
+        ? "Selecione uma peça e toque no destino."
+        : "Arraste para medir. Escolha Sem medição para voltar.";
+  };
+  $("#meters").oninput = draw;
+  function stats() {
+    const max = Math.max(1, Math.min(99999, +$("#maximum").value || 1));
+    return {
+      max,
+      hp: Math.max(0, Math.min(max, +$("#life").value)),
+      condition: $("#condition").value.trim(),
+      owner: $("#owner").value,
+    };
+  }
+  function describe(p) {
+    return [p.name, p.max ? p.hp + "/" + p.max + " PV" : "", p.condition].filter(Boolean).join(" · ");
+  }
+
   let paint = false,
     prev;
   function click(ev, drag) {
@@ -262,28 +338,57 @@ export async function mapPage() {
     if (x < 0 || x >= W || y < 0 || y >= H) return;
     const pos = y * W + x,
       mode = gm() ? $("#tool").value : "move";
-    if (drag && (!paint || prev === pos || ["move", "place", "erase"].includes(mode))) return;
+    if (drag && (!paint || prev === pos)) return;
+    if ($("#measure").value !== "off") {
+      if (!drag) measure = { a: pos, b: pos, mode: $("#measure").value };
+      else if (measure) measure.b = pos;
+      prev = pos;
+      draw();
+      return;
+    }
+    if (drag && ["move", "place", "edit", "erase", "door", "locked"].includes(mode)) return;
     prev = pos;
     const pieces = (gm() ? board : remote)?.pieces || [],
       p = pieces.find((t) => t.pos === pos);
+    if (mode === "edit") {
+      if (!p) return notice("Escolha uma peça.");
+      chosen = p.id;
+      $("#pieceName").value = p.name;
+      $("#maximum").value = p.max || 10;
+      $("#life").value = p.hp ?? 10;
+      $("#condition").value = p.condition || "";
+      $("#owner").value = players().some((a) => a.id === p.owner) ? p.owner : "gm";
+      $("#savePiece").hidden = false;
+      $("#hint").textContent = describe(p);
+      draw();
+      return;
+    }
     if (mode === "move") {
       if (chosen) {
         const a = pieces.find((t) => t.id === chosen);
         chosen = null;
+        if (p && p !== a) {
+          draw();
+          return notice("Casa ocupada.");
+        }
         if (a && gm()) {
           a.pos = pos;
           changed();
         } else if (a) request("move", { id: a.id, pos });
         draw();
+      } else if (p && !gm() && !mine(p.owner)) {
+        $("#hint").textContent = describe(p);
       } else if (p && (gm() || mine(p.owner))) {
         chosen = p.id;
-        $("#hint").textContent = p.name + " · escolha o destino.";
+        $("#hint").textContent = describe(p) + " · escolha o destino.";
         draw();
       }
       return;
     }
     chosen = null;
     if (mode === "place") {
+      if (["wall", "door", "locked"].includes(board.tiles[pos]))
+        return notice("Remova a parede ou abra a porta antes de colocar a peça.");
       if (p) return notice("Casa ocupada.");
       if (pieces.length >= 32) return notice("Limite de 32 peças por mapa.");
       const t = tokens.find((t) => t.id === $("#piece").value);
@@ -292,9 +397,13 @@ export async function mapPage() {
         pos,
         name: $("#pieceName").value || t?.name || "NPC",
         src: t?.src || "",
-        owner: $("#owner").value,
+        ...stats(),
       });
-    } else if (mode === "hide") board.fog[pos] = true;
+    } else if (mode === "door") {
+      if (board.tiles[pos] === "locked") return notice("Destranque a porta primeiro.");
+      board.tiles[pos] = board.tiles[pos] === "door" ? "opened" : "door";
+    } else if (mode === "locked") board.tiles[pos] = board.tiles[pos] === "locked" ? "door" : "locked";
+    else if (mode === "hide") board.fog[pos] = true;
     else if (mode === "show") delete board.fog[pos];
     else if (mode === "erase") {
       if (p) pieces.splice(pieces.indexOf(p), 1);
@@ -311,6 +420,38 @@ export async function mapPage() {
   c.onlostpointercapture = () => (paint = false);
   draw();
   if (!gm()) return;
+  $("#vision").onchange = (ev) => {
+    board.individual = ev.target.value === "individual";
+    board.party = ev.target.value === "party";
+    changed();
+  };
+  $("#radius").onchange = (ev) => {
+    board.radius = Math.max(1, Math.min(30, Math.round(+ev.target.value || 8)));
+    ev.target.value = board.radius;
+    changed();
+  };
+  $("#weather").onchange = (ev) => {
+    board.weather = ev.target.value;
+    restartWeather();
+    changed();
+  };
+  $("#tool").onchange = (ev) => {
+    $("#stats").hidden = !["place", "edit"].includes(ev.target.value);
+    $("#savePiece").hidden = true;
+    chosen = null;
+    $("#measure").value = "off";
+    $("#measure").onchange();
+    if (ev.target.value === "edit") $("#hint").textContent = "Toque em um token para editar.";
+  };
+  $("#savePiece").onclick = () => {
+    const p = board.pieces.find((p) => p.id === chosen);
+    if (!p) return;
+    Object.assign(p, stats(), { name: $("#pieceName").value || p.name });
+    $("#hint").textContent = describe(p);
+    chosen = null;
+    $("#savePiece").hidden = true;
+    changed();
+  };
   $("#area input[type=file]").onchange = async (ev) => {
     try {
       const im = await bitmap(ev.target.files[0], 1600);

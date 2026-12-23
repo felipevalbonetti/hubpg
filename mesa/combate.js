@@ -11,8 +11,26 @@ import {
   form,
   save,
 } from "./base.js";
-import { view, gm, spectator, sync, record } from "./sala.js?v=acervo9";
+import { view, gm, spectator, sync, record, request, roomOpen } from "./sala.js?v=13";
 let secret = false;
+const choice = document.createElement("label");
+choice.className = "botoes secretChoice";
+choice.innerHTML = '<input id="blind" type="checkbox"> Rolagem secreta · só o mestre vê';
+$("#dados .animacao").after(choice);
+function privateDice(v) {
+  secret = v;
+  $("#blind").checked = v;
+  if ($("#secret")) $("#secret").checked = v;
+}
+$("#blind").onchange = (ev) => privateDice(ev.target.checked);
+window.addEventListener("hubpg-pedido", (ev) => {
+  if (!secret || gm()) return;
+  ev.preventDefault();
+  if (roomOpen() && !spectator()) {
+    request("blind", ev.detail);
+    ev.detail.message = "Rolagem enviada ao mestre.";
+  } else ev.detail.message = "Entre como jogador para pedir uma rolagem secreta.";
+});
 const rules = {
   cyberpunk: [10, "REF + 1d10"],
   shadowdark: [20, "DES + 1d20"],
@@ -42,7 +60,7 @@ export function combat() {
  ${spectator() ? "" : `<label class="botoes"><input type="checkbox" id="secret" ${secret ? "checked" : ""}> Enviar rolagens só ao mestre</label>`}
  <div id="log"></div></article>`;
   if (!spectator()) {
-    $("#secret").onchange = (ev) => (secret = ev.target.checked);
+    $("#secret").onchange = (ev) => privateDice(ev.target.checked);
     $("#roll").onclick = () => $(".rolar").click();
   }
   paintCombat();
@@ -149,7 +167,7 @@ export function paintCombat() {
       )
       .join("") || "<p>As próximas rolagens aparecerão aqui.</p>";
 }
-window.addEventListener("mesa-exit", () => (secret = false));
+window.addEventListener("mesa-exit", () => privateDice(false));
 window.addEventListener("hubpg-rolagem", ({ detail: r }) =>
   record(
     r.n +

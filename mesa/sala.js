@@ -1,3 +1,4 @@
+import { visibleRecords, campaignRows } from "./registros.js";
 import {
   $,
   area,
@@ -26,8 +27,40 @@ let me = { name: "Mestre", id: "gm", role: "gm" },
   remote,
   members = [],
   messages = [];
-export const gm = () => !host;
-export const view = () => remote || data;
+const invite = new URLSearchParams(location.search);
+let localMaster = !invite.get("sala") && localStorage.getItem("hubpg-modo") !== "player";
+export const gm = () => !host && localMaster;
+export function modeMaster(master) {
+  if (peer || starting) return;
+  localMaster = master;
+  localStorage.setItem("hubpg-modo", master ? "gm" : "player");
+  update();
+}
+export const isBusy = () => !!peer || starting;
+export function remember(title) {
+  if (!title) return;
+  const k = "hubpg-historico",
+    list = JSON.parse(localStorage.getItem(k) || "[]");
+  localStorage.setItem(k, JSON.stringify([title, ...list.filter((x) => x !== title)].slice(0, 100)));
+}
+const linked = HubPGDados.lerLocal().lista.find((c) => c.id === invite.get("campanha"));
+if (linked) {
+  remember(linked.titulo);
+  const defaults = { title: linked.titulo, system: HubPGSistemas.daCampanha(linked).id };
+  for (const key of ["title", "system"]) {
+    if (!data.linkedDefaults || data[key] === data.linkedDefaults[key]) data[key] = defaults[key];
+  }
+  data.linkedDefaults = defaults;
+}
+function publicRecords() {
+  return [...campaignRows(linked), ...visibleRecords(data.registros)];
+}
+export function individual(fn) {
+  if (gm() && active)
+    for (const client of clients.values())
+      send(client.conn, { type: "board", value: fn(client.id, client.role) });
+}
+export const view = () => remote || (gm() ? data : snapshot());
 export const spectator = () => me.role === "watch";
 export const mine = (id) => id === me.id;
 export const roomOpen = () => active;
@@ -51,6 +84,7 @@ function snapshot() {
     tension,
     torch,
     log: log.filter((x) => !x.secret),
+    registros: publicRecords(),
     members: [me, ...clients.values()].map(publicPerson),
   };
 }
@@ -123,6 +157,35 @@ function dispatch(c, msg) {
     broadcast(clip);
     update("radio", clip);
   }
+  if (msg.type === "inventory") update("inventory", msg.value);
+  if (msg.type === "blind") {
+    const { n, faces, mod } = msg.value || {};
+    if (
+      ![4, 6, 8, 10, 12, 20, 100].includes(faces) ||
+      !Number.isInteger(n) ||
+      n < 1 ||
+      n > 100 ||
+      !Number.isInteger(mod) ||
+      Math.abs(mod) > 999
+    )
+      return;
+    const rolls = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * faces));
+    addLog(
+      c.name,
+      n +
+        "d" +
+        faces +
+        " [" +
+        rolls.join(", ") +
+        "] " +
+        (mod >= 0 ? "+" : "") +
+        mod +
+        " = " +
+        rolls.reduce((a, b) => a + b, mod),
+      true,
+    );
+    notice("Rolagem secreta de " + c.name + " no histórico de combate.");
+  }
   if (msg.type === "move") update("move", { owner: c.id, move: msg.value });
   if (msg.type === "sheet" && typeof msg.value === "string") {
     c.sheet = msg.value.slice(0, 80000);
@@ -159,7 +222,7 @@ function receive(c, raw) {
     }
     if (msg.type === "radio" && validAudio(msg.value)) update("radio", msg);
     if (msg.type === "chat") chat(msg);
-    if (["board", "sound", "handout"].includes(msg.type)) update(msg.type, msg.value);
+    if (["board", "sound", "handout", "scene"].includes(msg.type)) update(msg.type, msg.value);
     return;
   }
   if (!clients.has(c.peer)) {
@@ -190,6 +253,10 @@ function close() {
   old?.destroy();
   $("#status").textContent = "Mesa local";
   $("#sair").hidden = true;
+  if ($("#lobby")) {
+    $("#lobby").elements.role.value = gm() ? "gm" : "player";
+    $("#lobby").elements.role.onchange();
+  }
   update("exit");
   update();
 }
@@ -203,13 +270,25 @@ window.addEventListener("beforeunload", (ev) => {
 function opened(label) {
   clearTimeout(timeout);
   active = true;
+  localStorage.setItem("hubpg-modo", gm() ? "gm" : "player");
+  remember(view().title);
   $("#status").textContent = label;
   update();
 }
 async function start(name, role, code) {
   if (peer || starting) return;
+  if (
+    role === "gm" &&
+    publicRecords().length &&
+    !confirm(
+      "Os jogadores e espectadores verão os personagens, as sessões e os registros públicos da campanha. Abrir a sala?",
+    )
+  )
+    return;
   starting = true;
+  localMaster = role === "gm";
   $("#status").textContent = "Conectando…";
+  update();
   $("#sair").hidden = false;
   try {
     if (!window.Peer) await load("assets/vendor/peerjs.min.js");
@@ -278,7 +357,7 @@ export function room() {
   area.innerHTML = `<section id="offline" ${peer ? "hidden" : ""}>
  <article class="arte"><h2>Reúna o grupo</h2><p>Jogue presencialmente com as ferramentas locais ou abra uma sala para conectar até 12 pessoas.</p>
  <form id="lobby"><div class="campos"><label>Seu nome<input name="name" maxlength="32" required placeholder="Apelido"></label>
- <label>Participar como<select name="role">${options({ gm: "Mestre", player: "Jogador", watch: "Espectador" }, code ? "player" : "gm")}</select></label>
+ <label>Participar como<select name="role">${options({ gm: "Mestre", player: "Jogador", watch: "Espectador" }, gm() ? "gm" : "player")}</select></label>
  <label id="invite">Código da sala<input name="code" value="${e(code)}" pattern="[0-9a-f]{16}" maxlength="16"></label></div>
  <button class="btn" id="open"></button></form></article>
  <article><h3>Conexão entre participantes</h3><p>Ao abrir ou entrar, o PeerJS ajuda a conectar os navegadores via WebRTC. A conexão pode revelar seu IP aos demais. Use com pessoas de confiança. O mestre aprova cada entrada e precisa manter a aba aberta. Mapas, combatentes e histórico público serão compartilhados. Algumas redes bloqueiam a conexão.</p></article></section>
@@ -289,6 +368,7 @@ export function room() {
  <article id="chat" hidden><h2>Conversas</h2><div id="messages" aria-live="polite"></div>
  <form id="msg" class="botoes"><select name="to" aria-label="Destinatário"></select><input name="text" required maxlength="700" placeholder="Mensagem"><button class="btn">Enviar</button></form><p>As mensagens diretas passam pelo navegador do mestre e chegam ao destinatário. Saem do histórico ao desconectar.</p></article>`;
   const f = $("#lobby");
+  f.elements.name.value = localStorage.getItem("hubpg-apelido") || "";
   function mode() {
     const master = f.elements.role.value === "gm";
     $("#invite").hidden = master;
@@ -296,17 +376,20 @@ export function room() {
     f.elements.code.required = !master;
     $("#open").textContent = master ? "Criar sala" : "Entrar na sala";
   }
-  f.elements.role.onchange = mode;
+  f.elements.role.onchange = () => {
+    mode();
+    $("#config").hidden = f.elements.role.value !== "gm";
+  };
   mode();
   form("#lobby", (v) => {
     if (v.name.trim()) {
       start(v.name.trim(), v.role, v.code);
-      $("#offline").hidden = true;
     }
   });
   form("#settings", (v) => {
     data.title = v.title;
     data.system = v.system;
+    remember(data.title);
     sync();
     notice("Sessão salva.");
   });
@@ -319,8 +402,8 @@ export function room() {
 }
 export function paintRoom() {
   if (!$("#live")) return;
-  $("#offline").hidden = !!peer;
-  $("#config").hidden = !gm();
+  $("#offline").hidden = !!peer || starting;
+  $("#config").hidden = !gm() || !!peer || $("#lobby").elements.role.value !== "gm";
   $("#chat").hidden = !active;
   $("#live").replaceChildren();
   if (!active) return;

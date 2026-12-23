@@ -11,6 +11,25 @@ O rodapé **Créditos das ilustrações** reúne as fontes disponíveis. A nova 
 
 A Conduta usa Tinos em branco e reserva a textura de tinta para bordas e divisórias. JoJo usa Bangers nos títulos. Shadowdark usa UnifrakturCook e IM Fell English SC. As fontes e suas licenças ficam em `assets/`.
 
+## Compartilhar uma campanha
+
+1. Em **Campanhas**, escolha a campanha em modo mestre. Em **Editar campanha** você pode incluir uma capa JPG, PNG ou WebP. Salve as alterações.
+2. Clique em **Compartilhar** e entre com ChatGPT na janela do [serviço de campanhas](https://biblioteca-hubpg.eternalflag256.chatgpt.site/campanhas). Se o login fechar a comunicação entre as abas, clique em **Compartilhar** de novo no HubPG.
+3. Confira a prévia. A cópia inclui capa, resumo, dados da campanha, personagens, frases, sessões e registros públicos da mesa. Missões secretas, diário privado, rolagens, mural, cenas e mapa ficam de fora. Evite incluir informações confidenciais nos campos públicos.
+4. Clique em **Criar link de leitura** e depois em **Copiar link**. Qualquer pessoa que receber o endereço pode ler a cópia sem login. O serviço aceita até 50 campanhas por conta e 1,8 MB por cópia.
+5. Para publicar mudanças no mesmo link, use a mesma conta, a mesma campanha e o mesmo navegador com os dados do site preservados. Selecione **Compartilhar** e **Atualizar link existente**. Em **Revogar link**, o autor exclui a cópia do serviço. Quem já abriu o link pode ter guardado o conteúdo.
+
+O compartilhamento é manual e funciona sem Firebase. O link de leitura não dá acesso à edição nem substitui o convite para jogar ao vivo. Faça backup antes de limpar os dados do navegador.
+
+### Ferramentas de sessão
+
+- Na mesa, use **Mestre · trocar** ou **Jogador · trocar** antes de entrar. A troca local organiza as ferramentas. Na sala, o mestre aprova participantes e controla o que chega a cada um. A estrela fixa ferramentas e efeitos sonoros favoritos. **Meu perfil** guarda avatar, apelido, conquistas e histórico neste navegador.
+- Em **Campanha**, organize a enciclopédia, os acontecimentos, os vínculos, as homenagens e as missões. Na sala, jogadores podem somar ou consumir itens do inventário. Só o mestre cria e edita registros. Os espectadores podem consultar os registros públicos.
+- Em **Cenas e NPCs**, salve uma imagem, um texto e uma trilha. **Prévia** é local. **Apresentar** envia a cena para quem está conectado. Se o navegador bloquear o áudio automático, use o controle de reprodução.
+- Na mesa, marque **Rolagem secreta** para enviar o pedido ao mestre. O navegador dele sorteia e registra o resultado. Para voltar às rolagens públicas, desmarque a opção.
+- No mapa, atribua um token em **Controlado por** e escolha a visão individual ou do grupo em **Mapa e iluminação**. Na visão individual, quem não tem peça atribuída vê o mapa escuro. Ao reconectar, reatribua a peça em **Editar token**. O modo manual mantém a névoa pintada pelo mestre.
+- Na visão automática, paredes e portas fechadas bloqueiam a linha de visão. Use a ferramenta de porta na mesma casa para abrir ou fechar. Destranque portas vermelhas antes de abrir. O mestre pode reposicionar as peças livremente. Use **Editar token** para mudar a vida e as condições. A régua e as áreas de magia são locais.
+
 ## Mesa de jogo
 
 Abra [Mesa](https://felipevalbonetti.github.io/hubpg/mesa.html) ou **Abrir mesa da campanha**. Cada campanha guarda sua sessão por ID, separada da mesa avulsa. Trocar o sistema muda as ferramentas de preparação. Os arquivos da biblioteca e a galeria de tokens são compartilhados entre suas mesas neste navegador.
@@ -50,7 +69,7 @@ O site é público. A instrução `noindex` pede aos buscadores que não o liste
 
 1. Abra **Campanhas**, escolha uma campanha e clique em **Editar campanha**. O mesmo botão aparece no topo da mesa vinculada. Para criar uma campanha, abra **Gerenciar campanhas**. Sem Firebase, o painel começa com as campanhas publicadas.
 2. Escolha o status, edite o resumo e registre as frases marcantes de cada personagem, uma por linha. Clique em **Salvar campanha**. O painel grava a lista completa só neste navegador e neste endereço. A página inicial e as fichas passam a usar essa cópia.
-3. Clique em **Ver campanhas** para conferir o resultado. Para publicar para a mesa, use **Baixar campanhas.js**, confira o conteúdo e substitua o arquivo de mesmo nome na raiz do repositório, na branch publicada pelo GitHub Pages.
+3. Clique em **Ver campanhas** para conferir o resultado. Para publicar a lista inteira no repositório público, use **Baixar campanhas.js**, confira o conteúdo e substitua o arquivo de mesmo nome na raiz do repositório, na branch publicada pelo GitHub Pages.
 4. Depois que o Pages atualizar, confira o site em uma janela anônima. **Voltar à versão publicada** apaga a cópia local das campanhas e volta a acompanhar as atualizações do site. As fichas individuais continuam no navegador.
 
 Se limpar os dados do navegador, você perde a cópia local. Baixe o arquivo antes. Ao configurar o Firebase, o site passa a consultar a nuvem. Para levar as alterações locais para um banco vazio, publique o arquivo antes de ativar o Firebase e importe as campanhas no painel.

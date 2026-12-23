@@ -1,7 +1,7 @@
 import { online, reference } from "./acervo-sonoro.js?v=mesa12";
 let browserAudio;
 import { $, area, notice, get, put, download } from "./base.js";
-import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=acervo9";
+import { gm, transmit, radio, spectator, roomOpen } from "./sala.js?v=13";
 // A ordem dos dez primeiros sons também define os atalhos e o protocolo da sala.
 const bank = [
   ["Chuva", "chuva", "Clima", true],
@@ -532,12 +532,55 @@ export function audioPage() {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "")
       .toLowerCase();
+  const favorites = new Set(JSON.parse(localStorage.getItem("hubpg-audio-fav") || "[]"));
+  const bins = new Map(),
+    container = $(".pads");
+  container.className = "soundGroups";
+  const onlyFav = document.createElement("button");
+  onlyFav.className = "mini";
+  onlyFav.textContent = "☆ Favoritos";
+  onlyFav.setAttribute("aria-pressed", "false");
+  onlyFav.onclick = () => {
+    const on = onlyFav.getAttribute("aria-pressed") !== "true";
+    onlyFav.setAttribute("aria-pressed", on);
+    onlyFav.textContent = on ? "★ Favoritos" : "☆ Favoritos";
+    filterSounds();
+  };
+  $("#groupSound").after(onlyFav);
+  bank.forEach(([title, , category], i) => {
+    if (!bins.has(category)) {
+      const box = document.createElement("details");
+      box.open = true;
+      box.innerHTML = "<summary>" + category + '</summary><div class="pads"></div>';
+      bins.set(category, box);
+      container.append(box);
+    }
+    const pad = $("#pad" + i).parentElement;
+    const star = document.createElement("button");
+    star.className = "starSound";
+    star.setAttribute("aria-label", "Favoritar " + title);
+    function state() {
+      star.textContent = favorites.has(i) ? "★" : "☆";
+      star.setAttribute("aria-pressed", favorites.has(i));
+    }
+    star.onclick = () => {
+      if (favorites.has(i)) favorites.delete(i);
+      else favorites.add(i);
+      localStorage.setItem("hubpg-audio-fav", JSON.stringify([...favorites]));
+      state();
+      filterSounds();
+    };
+    state();
+    pad.append(star);
+    bins.get(category).lastChild.append(pad);
+  });
   function filterSounds() {
     const cat = $("#groupSound").value,
       q = norm($("#findSound").value);
     let count = 0;
     bank.forEach(([n, , g], i) => {
       const show =
+        (onlyFav.getAttribute("aria-pressed") !== "true" || favorites.has(i)) &&
         (!cat || (cat === "playing" ? loops.has(i) : cat === g)) &&
         norm(
           n +
@@ -550,6 +593,10 @@ export function audioPage() {
       $("#pad" + i).parentElement.hidden = !show;
       if (show) count++;
     });
+    for (const box of bins.values()) {
+      box.hidden = !box.querySelector(".pads > div:not([hidden])");
+      if (q || cat || onlyFav.getAttribute("aria-pressed") === "true") box.open = true;
+    }
     $("#noSounds").hidden = !!count;
   }
   $("#findSound").oninput = $("#groupSound").onchange = filterSounds;
@@ -557,7 +604,7 @@ export function audioPage() {
   const observer = new MutationObserver(() => {
     if (group.isConnected && group.value === "playing") filterSounds();
   });
-  observer.observe($(".pads"), { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
+  observer.observe(container, { subtree: true, attributes: true, attributeFilter: ["aria-pressed"] });
   function enable() {
     init();
     mix.gain.value = +$("#volume").value / 100;

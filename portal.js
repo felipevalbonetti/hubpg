@@ -110,6 +110,8 @@
     event.preventDefault();
     const form = new FormData(event.target);
     const n = Number(form.get("quantidade")), faces = Number(form.get("faces")), mod = Number(form.get("modificador"));
+    const pedido=new CustomEvent("hubpg-pedido",{cancelable:true,detail:{n,faces,mod}});
+    if(!window.dispatchEvent(pedido)){previa();saida.textContent=pedido.detail.message;return;}
     const resultados = Array.from({length:n}, () => Math.floor(Math.random() * faces) + 1);
     const total = resultados.reduce((t,x) => t+x, mod);
     const bonus = mod ? (mod < 0 ? " − " : " + ") + Math.abs(mod) : "";

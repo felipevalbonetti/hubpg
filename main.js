@@ -1,3 +1,4 @@
+import {publish,shared} from "./partilha.js?v=13";
 (function () {
   "use strict";
 
@@ -71,6 +72,10 @@
     const anterior=slides.lastElementChild;
     if(anterior && pos===atual) return;
     atual=pos;
+    if(!location.hash){
+      if(pos)document.body.dataset.sistema=artes[pos].dataset.sistema;
+      else delete document.body.dataset.sistema;
+    }
     const card=artes[pos], novo=el("div","arte-ativa");
     if(card){
       const img=card.querySelector("img");
@@ -218,7 +223,11 @@
     });
   }
 
-  function montarCampanha(c) {
+  const player=()=>localStorage.getItem("hubpg-modo")==="player";
+  document.querySelector("#papel").onclick=()=>{
+    localStorage.setItem("hubpg-modo",player()?"gm":"player");mostrar()
+  };
+  function montarCampanha(c,leitura=false) {
     var sec = el("section", "campanha");
     sec.id = "campanha-" + c.id;
 
@@ -236,6 +245,9 @@
     var acoes = el("div", "acoes");
     var s = (typeof HubPGSistemas !== "undefined") ? HubPGSistemas.daCampanha(c) : null;
     sec.dataset.sistema = s.id;
+    if(/^data:image\/(webp|png|jpeg);base64,[a-z0-9+/=]+$/i.test(c.capa)){
+      const cover=sec.querySelector("h2");cover.style.setProperty("--arte",'url("'+c.capa+'")');cover.classList.add("capa-personalizada");
+    }
     var rotuloBotao = "Criar personagem" + (s ? " · " + (s.id === "livre" ? "ficha livre" : s.nome) : "");
     var criar = el("a", "btn", rotuloBotao);
     criar.href = "personagem.html?campanha=" + encodeURIComponent(c.id);
@@ -245,8 +257,12 @@
     acoes.appendChild(mesa);
     const editar=el("a","btn btn-claro","Editar campanha");
     editar.href="admin.html?"+new URLSearchParams({editar:c.id});
-    acoes.appendChild(editar);
-    sec.appendChild(acoes);
+    if(!player()&&!leitura){
+      const enviar=el("button","btn btn-claro","Compartilhar");
+      enviar.onclick=()=>publish(c);
+      acoes.append(editar,enviar)
+    }
+    if(!leitura)sec.appendChild(acoes);
 
     var bResumo = el("div", "bloco");
     bResumo.appendChild(el("h3", "faixa", "Resumo"));
@@ -299,6 +315,12 @@
   var carregado = false;
 
   function mostrar() {
+    const link=location.hash.startsWith("#partilha/");
+    document.getElementById("gestao").hidden=link;
+    document.querySelector("#papel").textContent=player()?"Modo jogador · trocar":"Modo mestre · trocar";
+    document.querySelector("#gestao a").hidden=player();
+    menu.hidden=link;
+    delete document.body.dataset.sistema;
     var biblioteca = location.hash === "#/fichas";
     document.getElementById("inicio").hidden = !!location.hash;
     document.getElementById("mesas").hidden = biblioteca;
@@ -315,6 +337,11 @@
       return;
     }
 
+    if(link){
+      conteudo.textContent="Abrindo campanha…";
+      shared(location.hash.slice(10),conteudo,montarCampanha);
+      return;
+    }
     if (origem.origem === "local") {
       conteudo.appendChild(el("p", "aviso ok", "Você está vendo sua cópia local. Só este navegador mostra essas alterações."));
     } else if (origem.erroLocal) {
@@ -339,7 +366,9 @@
     var atual = lista.filter(function (c) { return c.id === id; })[0] || lista[0];
 
     montarMenu(lista, atual.id);
-    conteudo.appendChild(montarCampanha(atual));
+    const sec=montarCampanha(atual);
+    conteudo.appendChild(sec);
+    if(location.hash)document.body.dataset.sistema=sec.dataset.sistema;
     document.getElementById("mesas").setAttribute("data-tema", atual.tema || "ordem");
     if (location.hash) document.title = atual.titulo + " · HubPG";
   }

@@ -222,7 +222,7 @@
   function fecharEditor() {
     var box = $("n-editor");
     box.textContent = "";
-    box.hidden = true;
+    box.hidden = true;delete document.body.dataset.sistema;
     $("n-campanhas").hidden = false;
   }
 
@@ -311,7 +311,7 @@
     box.hidden = false;
     box.appendChild(el("h2", "faixa", novo ? "Nova campanha" : "Editar campanha"));
 
-    if(local) box.appendChild(el("p","ajuda","Salvo neste navegador. O painel permite exportar as campanhas para publicação."));
+    if(local) box.appendChild(el("p","ajuda","Salvo neste navegador. Para enviar ao grupo, abra Campanhas e escolha Compartilhar."));
     var g = el("div", "grade-campos");
     g.appendChild(campo("Título *", entrada("text", c.titulo, function (v) { c.titulo = v; })));
     var sis = entrada("text", c.sistema, function (v) { c.sistema = v; });
@@ -324,6 +324,30 @@
     g.appendChild(campo("Tema visual", seletor(A.TEMAS, c.tema || "ordem", function (v) { c.tema = v; })));
     box.appendChild(g);
 
+    const cover=el("input"),preview=el("img","previa-capa"),clear=botao("Remover capa","mini",()=>{delete c.capa;cover.value="";refreshCover()});
+    cover.type="file";cover.accept="image/jpeg,image/png,image/webp";
+    function refreshCover(){
+      preview.hidden=clear.hidden=!c.capa;
+      if(c.capa)preview.src=c.capa;
+    }
+    refreshCover();
+    cover.onchange=async()=>{
+      if(!cover.files[0])return;
+      const saveButton=box.querySelector(".acoes-editor button");
+      saveButton.disabled=true;
+      try{
+        const img=await createImageBitmap(cover.files[0]),cv=document.createElement("canvas");
+        const scale=Math.min(1,1280/img.width,900/img.height);
+        cv.width=Math.round(img.width*scale);cv.height=Math.round(img.height*scale);
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);img.close();
+        c.capa=cv.toDataURL("image/webp",.82);
+        refreshCover();
+      }catch{aviso("Não foi possível abrir esta imagem.")}
+      finally{saveButton.disabled=false}
+    };
+    box.append(campo("Capa da campanha",cover),preview,clear);
+    function theme(){document.body.dataset.sistema=HubPGSistemas.acharSistema(sis.value).id}
+    sis.addEventListener("input",theme);theme();
     var resumo = el("textarea");
     resumo.value = c.resumo || "";
     resumo.addEventListener("input", function () { c.resumo = resumo.value; });

@@ -17,9 +17,12 @@ import {
   uid,
   textDialog,
 } from "./base.js";
-import { gm, transmit, roomOpen } from "./sala.js?v=acervo9";
+import { gm, transmit, roomOpen } from "./sala.js?v=13";
 const kinds = [
   "Personagem",
+  "Criatura",
+  "Facção",
+  "Localidade",
   "NPC",
   "Local",
   "Organização",
@@ -321,7 +324,7 @@ export function journal() {
 }
 export function clues() {
   let first = null;
-  area.innerHTML = `<article><h2>Mural de investigação</h2><p>Arraste os cartões. Toque no alfinete de duas pistas para ligar ou desligar o fio vermelho. O mural é privado.</p><form id="pin"><div class="campos"><label>Pista<input name="note" maxlength="100" required></label><label>Foto opcional${readFile}</label></div><button class="btn">Fixar pista</button></form></article>
+  area.innerHTML = `<article><h2>Mural de investigação</h2><p>Arraste os cartões. Dê dois cliques para editar o texto. Toque no alfinete de duas pistas para ligar ou desligar o fio vermelho. O mural é privado.</p><form id="pin"><div class="campos"><label>Pista<input name="note" maxlength="100" required></label><label>Foto opcional${readFile}</label></div><button class="btn">Fixar pista</button></form></article>
  <div class="scroll"><div id="cork"><svg width="930" height="650" id="threads"></svg></div></div>`;
   form("#pin", async (v, f) => {
     const file = f.querySelector("[type=file]").files[0];
@@ -395,6 +398,15 @@ export function clues() {
           first = null;
           data.clues.splice(data.clues.indexOf(x), 1);
           data.lines = data.lines.filter((p) => !p.includes(x.id));
+          save();
+          draw();
+        }
+      };
+      el.ondblclick = (ev) => {
+        if (ev.target.closest("button")) return;
+        const note = prompt("Editar pista", x.note);
+        if (note?.trim()) {
+          x.note = note.trim().slice(0, 100);
           save();
           draw();
         }
