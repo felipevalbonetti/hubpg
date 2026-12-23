@@ -543,10 +543,19 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 /* Galeria de sistemas */
 .capa {position:relative;isolation:isolate;overflow:hidden}
 .capa {background:var(--fundo)}
-.artes-capa {position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.trilho-arte {position:absolute;inset:0;display:flex;animation:deslizar-capa .95s cubic-bezier(.4,0,.35,1) both}
+.artes-capa {position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--fundo)}
+.trilho-arte {position:absolute;inset:0;display:flex;animation:deslizar-capa .95s ease-in-out both}
+.trilho-arte.avancar {animation-direction:reverse}
 @keyframes deslizar-capa {from{transform:translate3d(-100%,0,0)}to{transform:translate3d(0,0,0)}}
-.arte-ativa {position:absolute;inset:0;background:var(--fundo) url(assets/aventura.webp?v=arte4) center 53%/cover no-repeat}
+.arte-ativa {
+  position:absolute;
+  inset:0;
+  background:var(--fundo) url(assets/aventura.webp?v=arte4) center 53%/cover no-repeat;
+  /* O degradê acompanha as bordas de cada arte durante a passagem. */
+  --laterais:linear-gradient(90deg,transparent,#0002 3%,#000c 11%,#000 17% 83%,#000c 89%,#0002 97%,transparent);
+  -webkit-mask-image:var(--laterais);
+  mask-image:var(--laterais);
+}
 .trilho-arte > .arte-ativa {position:relative;flex:0 0 100%;min-width:0}
 .artes-capa::after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--fundo),transparent 35%),linear-gradient(90deg,#0c0b10cc,transparent 66%)}
 .capa .limite {position:relative}
@@ -555,7 +564,6 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
 .posicoes-arte {display:flex;align-items:center;gap:5px;height:4px}
 .posicoes-arte i {height:4px;width:4px;border-radius:6px;background:#ffffff66;transition:width .35s,background .35s}
 .posicoes-arte .arte-selecionada {width:18px;background:var(--ouro)}
-.movimento-arte {position:absolute;bottom:calc(100% + 6px);right:0;padding:6px 12px;color:var(--ouro);background:#100f16ed;border:1px solid #ffffff38;border-radius:22px;font:500 .8rem DM,sans-serif;cursor:pointer}
 .troca-arte {border:0;color:var(--ouro);background:none;font:29px/1 serif;cursor:pointer;width:42px;height:42px;border-radius:50%;touch-action:manipulation}
 .troca-arte:hover,.troca-arte:focus-visible {background:#ffcf8026}
 @media(max-width:740px){
@@ -563,7 +571,6 @@ input[type=checkbox],input[type=radio] { width: 18px; height: 18px; margin: 0; f
  .artes-capa::after {background:linear-gradient(0deg,var(--fundo),#0e0e11d9 36%,transparent 92%)}
  .capa .limite {padding-top:clamp(154px,43vw,204px)}
  .artes-capa > .arte-ativa, .trilho-arte {bottom:12%}
- .movimento-arte {bottom:auto;top:calc(100% + 6px)}
 }
 .linha-topo:has(.nome-ativo) {position:relative}
 .nome-ativo {position:absolute;left:0;max-width:58%;font:600 clamp(1.25rem,2.2vw,2rem) var(--titulo);color:var(--ouro);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0}

@@ -76,22 +76,7 @@ import {publish,shared} from "./partilha.js?v=14";
   controles.setAttribute("aria-label", "Carrossel de ilustrações");
   slides.setAttribute("aria-hidden", "true");
 
-  // Em aparelhos com movimento reduzido, o visitante pode optar pelo deslize.
-  const alternar = el("button", "movimento-arte");
-  alternar.type = "button";
-  let permitirMovimento = false;
-  function atualizarPreferencia() {
-    alternar.hidden = !reduzir.matches;
-    alternar.textContent = permitirMovimento ? "Desativar deslize" : "Ativar deslize";
-  }
-  alternar.onclick = () => {
-    permitirMovimento = !permitirMovimento;
-    atualizarPreferencia();
-  };
-  reduzir.addEventListener?.("change", atualizarPreferencia);
-  atualizarPreferencia();
-
-  let atual = 0, destino = 0, emMovimento;
+  let atual = 0, destino = 0, sentido = 1, emMovimento;
   function mostrarArte() {
     if (emMovimento || (slides.firstChild && atual === destino)) return;
     atual = destino;
@@ -106,14 +91,19 @@ import {publish,shared} from "./partilha.js?v=14";
     Array.from(marcadores.children).forEach((ponto, i) => ponto.classList.toggle("arte-selecionada", i === atual));
 
     const anterior = slides.firstElementChild;
-    if (!anterior || (reduzir.matches && !permitirMovimento)) {
+    if (!anterior) {
       slides.replaceChildren(nova);
       return;
     }
 
-    // A nova ilustração entra pela esquerda e empurra a anterior para a direita.
+    // A imagem entra pelo lado da seta, inclusive na volta ao início ou ao fim.
     const trilho = el("div", "trilho-arte");
-    trilho.append(nova, anterior);
+    if (sentido > 0) {
+      trilho.classList.add("avancar");
+      trilho.append(anterior, nova);
+    } else {
+      trilho.append(nova, anterior);
+    }
     slides.append(trilho);
     emMovimento = trilho;
     function concluir() {
@@ -127,7 +117,8 @@ import {publish,shared} from "./partilha.js?v=14";
     if (getComputedStyle(trilho).animationName === "none") concluir();
   }
 
-  function selecionar(posicao) {
+  function selecionar(posicao, passo = posicao - atual) {
+    sentido = Math.sign(passo);
     destino = posicao;
     // Ao percorrer vários cartões, encurte o deslize e siga para o último escolhido.
     if (emMovimento && destino !== atual) {
@@ -140,11 +131,10 @@ import {publish,shared} from "./partilha.js?v=14";
     const botao = el("button", "troca-arte", delta < 0 ? "‹" : "›");
     botao.type = "button";
     botao.setAttribute("aria-label", delta < 0 ? "Ilustração anterior" : "Próxima ilustração");
-    botao.onclick = () => selecionar((destino + delta + artes.length) % artes.length);
+    botao.onclick = () => selecionar((destino + delta + artes.length) % artes.length, delta);
     controles.append(botao);
     if (delta < 0) controles.append(legenda);
   }
-  legenda.append(alternar);
   capa.querySelector(".limite").append(controles);
   mostrarArte();
 
