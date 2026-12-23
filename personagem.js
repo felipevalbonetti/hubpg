@@ -45,10 +45,11 @@
   function configurar(lista) {
     campanha = porId(lista, params.get("campanha"));
     sis = params.get("sistema") ? H.acharSistema(params.get("sistema")) : H.daCampanha(campanha);
-    document.body.dataset.sistema = sis.id;
+    const moldura = document.querySelector(".moldura");
+    moldura.dataset.sistema = sis.id;
     campanhaId = campanha ? campanha.id : (params.get("ficha") && params.get("campanha")) || "";
 
-    document.body.setAttribute("data-tema", (campanha && campanha.tema) || sis.tema || "ordem");
+    moldura.setAttribute("data-tema", (campanha && campanha.tema) || sis.tema || "ordem");
     document.title = "Criar personagem · " + sis.nome + " · HubPG";
     document.getElementById("sistema-ficha").textContent = sis.nome;
     if (sis.modelo) sub.after(el("p", "modelo-pdf", sis.modelo));

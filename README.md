@@ -2,7 +2,7 @@
 
 [HubPG](https://felipevalbonetti.github.io/hubpg/) reúne fichas de personagens, campanhas e um rolador de dados.
 
-- **Início** permite buscar um sistema e criar uma ficha avulsa. Passe o mouse sobre os cartões, use as setas da capa ou deslize sobre ela no celular. A animação respeita a preferência por movimento reduzido.
+- **Início** permite buscar um sistema e criar uma ficha avulsa. A ilustração da capa desliza para a direita somente ao acionar uma das setas. Os cartões e as fichas mantêm a identidade de cada RPG, e os menus usam o visual do HubPG. A animação respeita a preferência por movimento reduzido.
 - **Minhas fichas** mostra os personagens salvos neste navegador, inclusive os de campanhas. O link de uma ficha só abre os dados no navegador em que ela foi salva. **Excluir ficha** pede confirmação e apaga a cópia local. Resumos já publicados nas campanhas permanecem lá.
 - **Campanhas** reúne o resumo, os personagens e o diário de cada mesa. Para vincular uma nova ficha à campanha, use **Criar personagem** dentro dela.
 - **Rolar dados** permite escolher o dado de d4 a d100, a quantidade e o modificador. O d100 usa dezenas e unidades, com 00 e 0 valendo 100. O total considera todos os resultados, mesmo quando a bandeja mostra apenas os primeiros dados. O botão **Rolar** anima os dados até pararem no resultado. A opção **Animar rolagem** segue a preferência de movimento reduzido até você fazer uma escolha própria neste navegador.

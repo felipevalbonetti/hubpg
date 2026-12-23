@@ -93,7 +93,6 @@ function help() {
 }
 function heading() {
   const session = view();
-  document.body.dataset.sistema = Object.hasOwn(systems, session.system) ? session.system : "livre";
   role.textContent =
     (gm() ? "Mestre" : spectator() ? "Espectador" : "Jogador") + (isBusy() ? "" : " · trocar");
   role.disabled = isBusy();

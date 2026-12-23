@@ -1,4 +1,4 @@
-import {publish,shared} from "./partilha.js?v=13";
+import {publish,shared} from "./partilha.js?v=14";
 (function () {
   "use strict";
 
@@ -51,7 +51,7 @@ import {publish,shared} from "./partilha.js?v=13";
     document.getElementById("sem-resultado").hidden = !!grade.querySelector("a:not([hidden])");
   });
 
-  // Revela o nome e a arte do sistema ativo sem alterar o destino dos links.
+  // A capa só muda pelas setas. O destaque dos cartões é independente.
   const titulo = document.querySelector("#titulo-sistemas");
   const nome = el("span", "nome-ativo");
   nome.setAttribute("aria-hidden","true");
@@ -67,72 +67,61 @@ import {publish,shared} from "./partilha.js?v=13";
   const controles=el("div","controle-arte");
   const indice=el("span");
   indice.setAttribute("aria-live","polite");
-  let ativo, retorno, atual = 0, fixa = 0;
-  function deslizar(pos,direcao = pos < atual ? -1 : 1) {
-    const anterior=slides.lastElementChild;
-    if(anterior && pos===atual) return;
-    atual=pos;
-    if(!location.hash){
-      if(pos)document.body.dataset.sistema=artes[pos].dataset.sistema;
-      else delete document.body.dataset.sistema;
+  const trilho = el("div", "trilho-arte");
+  slides.append(trilho);
+  slides.setAttribute("aria-hidden", "true");
+  let atual = 0, destino = 0, animando = false;
+
+  function mostrarArte() {
+    if (animando || (trilho.firstChild && atual === destino)) return;
+    atual = destino;
+    const card = artes[atual];
+    const nova = el("div", "arte-ativa");
+    if (card) {
+      const img = card.querySelector("img");
+      nova.style.backgroundImage = 'url("' + img.src + '")';
+      nova.style.backgroundPosition = getComputedStyle(img).objectPosition;
     }
-    const card=artes[pos], novo=el("div","arte-ativa");
-    if(card){
-      const img=card.querySelector("img");
-      novo.style.backgroundImage='url("'+img.src+'")';
-      novo.style.backgroundPosition=getComputedStyle(img).objectPosition;
+    indice.textContent = card ? card.querySelector("strong").textContent : "HubPG";
+    if (!trilho.firstChild || reduzir.matches || !trilho.animate) {
+      trilho.replaceChildren(nova);
+      return;
     }
-    indice.textContent=card ? card.querySelector("strong").textContent : "HubPG";
-    if(anterior){
-      for(const a of anterior.getAnimations()) a.cancel();
-      slides.replaceChildren(anterior);
-    }
-    slides.append(novo);
-    if(!anterior||reduzir.matches){anterior?.remove();return;}
-    // As duas imagens se movem juntas, sem sobreposição translúcida.
-    const opts={duration:760,easing:"cubic-bezier(.65,0,.25,1)"};
-    const x=n=>({transform:"translate3d("+n+"%,0,0)"});
-    anterior.animate([x(0),x(-100*direcao)],{...opts,fill:"forwards"});
-    const anim=novo.animate([x(100*direcao),x(0)],opts);
-    anim.onfinish=()=>anterior.remove();
+
+    // Um único trilho mantém as imagens encostadas durante todo o deslize.
+    animando = true;
+    trilho.append(nova);
+    const movimento = trilho.animate(
+      [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }],
+      { duration: 700, easing: "cubic-bezier(.65,0,.25,1)", fill: "forwards" }
+    );
+    movimento.onfinish = () => {
+      trilho.replaceChildren(nova);
+      movimento.cancel();
+      animando = false;
+      // Agrupa cliques rápidos sem interromper a transição em andamento.
+      if (atual !== destino) mostrarArte();
+    };
   }
-  function avancar(delta){
-    clearTimeout(retorno);
-    fixa=(atual+delta+artes.length)%artes.length;
-    deslizar(fixa,delta);
-  }
-  for(const delta of [-1,1]){
-    const botao=el("button","troca-arte",delta<0?"‹":"›");
-    botao.type="button";
-    botao.setAttribute("aria-label",delta<0?"Ilustração anterior":"Próxima ilustração");
-    botao.dataset.passo=delta;
-    botao.onclick=()=>avancar(delta);
+
+  for (const delta of [-1, 1]) {
+    const botao = el("button", "troca-arte", delta < 0 ? "‹" : "›");
+    botao.type = "button";
+    botao.setAttribute("aria-label", delta < 0 ? "Ilustração anterior" : "Próxima ilustração");
+    botao.onclick = () => {
+      destino = (destino + delta + artes.length) % artes.length;
+      mostrarArte();
+    };
     controles.append(botao);
-    if(delta<0)controles.append(indice);
+    if (delta < 0) controles.append(indice);
   }
   capa.querySelector(".limite").append(controles);
-  let toque;
-  capa.addEventListener("touchstart",e=>{toque=e.touches.length===1?e.touches[0]:null},{passive:true});
-  capa.addEventListener("touchend",e=>{
-    if(!toque)return;
-    const fim=e.changedTouches[0],dx=fim.clientX-toque.clientX,dy=fim.clientY-toque.clientY;
-    const passo=e.target.closest(".troca-arte")?.dataset.passo;
-    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.6) {
-      if(e.cancelable)e.preventDefault();
-      avancar(dx<0?1:-1);
-    }else if(passo && e.cancelable && Math.hypot(dx,dy)<12) {
-      // O navegador pode suprimir o primeiro clique após um gesto de deslize.
-      e.preventDefault();
-      avancar(Number(passo));
-    }
-    toque=null;
-  },{passive:false});
-  capa.addEventListener("touchcancel",()=>{toque=null});
-  deslizar(0);
+  mostrarArte();
+
+  let ativo, retorno;
   function revelar(link) {
     clearTimeout(retorno);
     if(link===ativo)return;
-    deslizar(link ? artes.indexOf(link) : fixa);
     ativo=link;
     grade.classList.toggle("explorando",!!link);
     for (const item of grade.children) item.classList.toggle("em-foco",item===link);
@@ -320,7 +309,6 @@ import {publish,shared} from "./partilha.js?v=13";
     document.querySelector("#papel").textContent=player()?"Modo jogador · trocar":"Modo mestre · trocar";
     document.querySelector("#gestao a").hidden=player();
     menu.hidden=link;
-    delete document.body.dataset.sistema;
     var biblioteca = location.hash === "#/fichas";
     document.getElementById("inicio").hidden = !!location.hash;
     document.getElementById("mesas").hidden = biblioteca;
@@ -368,7 +356,6 @@ import {publish,shared} from "./partilha.js?v=13";
     montarMenu(lista, atual.id);
     const sec=montarCampanha(atual);
     conteudo.appendChild(sec);
-    if(location.hash)document.body.dataset.sistema=sec.dataset.sistema;
     document.getElementById("mesas").setAttribute("data-tema", atual.tema || "ordem");
     if (location.hash) document.title = atual.titulo + " · HubPG";
   }

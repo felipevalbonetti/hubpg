@@ -222,7 +222,7 @@
   function fecharEditor() {
     var box = $("n-editor");
     box.textContent = "";
-    box.hidden = true;delete document.body.dataset.sistema;
+    box.hidden = true;
     $("n-campanhas").hidden = false;
   }
 
@@ -346,8 +346,6 @@
       finally{saveButton.disabled=false}
     };
     box.append(campo("Capa da campanha",cover),preview,clear);
-    function theme(){document.body.dataset.sistema=HubPGSistemas.acharSistema(sis.value).id}
-    sis.addEventListener("input",theme);theme();
     var resumo = el("textarea");
     resumo.value = c.resumo || "";
     resumo.addEventListener("input", function () { c.resumo = resumo.value; });

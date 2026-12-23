@@ -63,7 +63,6 @@ export async function shared(key, node, render) {
     const head = document.createElement("p");
     head.className = "aviso ok";
     head.textContent = "Campanha compartilhada · leitura";
-    document.body.dataset.sistema = sec.dataset.sistema;
     node.replaceChildren(head, sec);
     for (const r of c.registros || []) {
       const block = document.createElement("section");
