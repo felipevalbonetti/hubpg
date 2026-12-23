@@ -51,7 +51,7 @@ import {publish,shared} from "./partilha.js?v=14";
     document.getElementById("sem-resultado").hidden = !!grade.querySelector("a:not([hidden])");
   });
 
-  // A capa só muda pelas setas. O destaque dos cartões é independente.
+  // Cartões e setas controlam a mesma ilustração da capa.
   const titulo = document.querySelector("#titulo-sistemas");
   const nome = el("span", "nome-ativo");
   nome.setAttribute("aria-hidden","true");
@@ -67,13 +67,33 @@ import {publish,shared} from "./partilha.js?v=14";
   const controles=el("div","controle-arte");
   const indice=el("span");
   indice.setAttribute("aria-live","polite");
-  const trilho = el("div", "trilho-arte");
-  slides.append(trilho);
+  const marcadores = el("div", "posicoes-arte");
+  marcadores.setAttribute("aria-hidden", "true");
+  for (const _ of artes) marcadores.append(el("i"));
+  const legenda = el("div", "legenda-arte");
+  legenda.append(indice, marcadores);
+  controles.setAttribute("role", "group");
+  controles.setAttribute("aria-label", "Carrossel de ilustrações");
   slides.setAttribute("aria-hidden", "true");
-  let atual = 0, destino = 0, animando = false;
 
+  // Em aparelhos com movimento reduzido, o visitante pode optar pelo deslize.
+  const alternar = el("button", "movimento-arte");
+  alternar.type = "button";
+  let permitirMovimento = false;
+  function atualizarPreferencia() {
+    alternar.hidden = !reduzir.matches;
+    alternar.textContent = permitirMovimento ? "Desativar deslize" : "Ativar deslize";
+  }
+  alternar.onclick = () => {
+    permitirMovimento = !permitirMovimento;
+    atualizarPreferencia();
+  };
+  reduzir.addEventListener?.("change", atualizarPreferencia);
+  atualizarPreferencia();
+
+  let atual = 0, destino = 0, emMovimento;
   function mostrarArte() {
-    if (animando || (trilho.firstChild && atual === destino)) return;
+    if (emMovimento || (slides.firstChild && atual === destino)) return;
     atual = destino;
     const card = artes[atual];
     const nova = el("div", "arte-ativa");
@@ -83,38 +103,48 @@ import {publish,shared} from "./partilha.js?v=14";
       nova.style.backgroundPosition = getComputedStyle(img).objectPosition;
     }
     indice.textContent = card ? card.querySelector("strong").textContent : "HubPG";
-    if (!trilho.firstChild || reduzir.matches || !trilho.animate) {
-      trilho.replaceChildren(nova);
+    Array.from(marcadores.children).forEach((ponto, i) => ponto.classList.toggle("arte-selecionada", i === atual));
+
+    const anterior = slides.firstElementChild;
+    if (!anterior || (reduzir.matches && !permitirMovimento)) {
+      slides.replaceChildren(nova);
       return;
     }
 
-    // Um único trilho mantém as imagens encostadas durante todo o deslize.
-    animando = true;
-    trilho.append(nova);
-    const movimento = trilho.animate(
-      [{ transform: "translateX(0)" }, { transform: "translateX(100%)" }],
-      { duration: 700, easing: "cubic-bezier(.65,0,.25,1)", fill: "forwards" }
-    );
-    movimento.onfinish = () => {
-      trilho.replaceChildren(nova);
-      movimento.cancel();
-      animando = false;
-      // Agrupa cliques rápidos sem interromper a transição em andamento.
-      if (atual !== destino) mostrarArte();
-    };
+    // A nova ilustração entra pela esquerda e empurra a anterior para a direita.
+    const trilho = el("div", "trilho-arte");
+    trilho.append(nova, anterior);
+    slides.append(trilho);
+    emMovimento = trilho;
+    function concluir() {
+      if (emMovimento !== trilho) return;
+      slides.replaceChildren(nova);
+      emMovimento = null;
+      if (destino !== atual) mostrarArte();
+    }
+    trilho.addEventListener("animationend", concluir);
+    trilho.addEventListener("animationcancel", concluir);
+    if (getComputedStyle(trilho).animationName === "none") concluir();
+  }
+
+  function selecionar(posicao) {
+    destino = posicao;
+    // Ao percorrer vários cartões, encurte o deslize e siga para o último escolhido.
+    if (emMovimento && destino !== atual) {
+      for (const anim of emMovimento.getAnimations?.() || []) anim.playbackRate = 3;
+    }
+    mostrarArte();
   }
 
   for (const delta of [-1, 1]) {
     const botao = el("button", "troca-arte", delta < 0 ? "‹" : "›");
     botao.type = "button";
     botao.setAttribute("aria-label", delta < 0 ? "Ilustração anterior" : "Próxima ilustração");
-    botao.onclick = () => {
-      destino = (destino + delta + artes.length) % artes.length;
-      mostrarArte();
-    };
+    botao.onclick = () => selecionar((destino + delta + artes.length) % artes.length);
     controles.append(botao);
-    if (delta < 0) controles.append(indice);
+    if (delta < 0) controles.append(legenda);
   }
+  legenda.append(alternar);
   capa.querySelector(".limite").append(controles);
   mostrarArte();
 
@@ -130,8 +160,9 @@ import {publish,shared} from "./partilha.js?v=14";
       cursor.hidden=true;
       return;
     }
+    selecionar(artes.indexOf(link));
     nome.textContent=link.querySelector("strong").textContent;
-    if (!reduzir.matches) {
+    if (!reduzir.matches && nome.animate) {
       nome.animate([{opacity:0,transform:"translateY(55%)"},{opacity:1,transform:"translateY(0)"}],{duration:360,easing:"cubic-bezier(.15,.74,.3,1)"});
     }
   }
